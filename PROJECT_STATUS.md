@@ -20,7 +20,6 @@ Spend: none
 - [x] Drill and station models with docked display (w:4)
 - [x] Assembly table block, model and recipe (w:2)
 - [ ] Assembly table screen: fit upgrades and build parts (w:4)
-- [ ] Station screen with upgrade slots (w:3)
 - [ ] Six upgrade types, five sequential tiers each, with recipes (w:4)
 - [ ] Cyan lightning grows more intense with upgrade tier (w:2)
 - [ ] Item filter and void toggle (w:2)
