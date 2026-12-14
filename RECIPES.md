@@ -1,6 +1,7 @@
 # Recipes and the Assembly Table
 
-A design, not built yet. Vanilla items are named plainly; **bold** items are Arc Driller's.
+The items, the recipe type and the recipes are built; the table's screen is not, so nothing can be built on the table yet.
+Until it is, the crafting table recipes of the two blocks, the eight first parts, the drill and the Battery Packs stay. Vanilla items are named plainly; **bold** items are Arc Driller's.
 
 ## The two blocks (vanilla crafting table)
 
@@ -123,7 +124,7 @@ Rules:
 - Items for the eight new parts, three assemblies and the chips (the chips share the icons already cut).
 - The recipe type, the table menu, and the augment data on the drill.
 - Recipe viewer pages (BEI, JEI, REI, EMI) for the assembly category and ModJS support, then KubeJS.
-- What each tier actually does (speed, reach, cut size, energy) is not decided yet.
+- Tier effects: see UPGRADES.md.
 
 ## Battery Pack as a carried battery
 

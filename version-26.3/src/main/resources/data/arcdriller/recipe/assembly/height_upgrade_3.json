@@ -1,0 +1,30 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:height_upgrade_2",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:diamond",
+      "count": 2
+    },
+    {
+      "ingredient": "arcdriller:capacitor_bank_cell",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:focusing_prongs",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:sticky_piston",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:height_upgrade_3",
+    "count": 1
+  }
+}

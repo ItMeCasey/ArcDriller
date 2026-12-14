@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:range_upgrade_1",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:gold_ingot",
+      "count": 4
+    },
+    {
+      "ingredient": "arcdriller:quartz_lens",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:range_upgrade_2",
+    "count": 1
+  }
+}

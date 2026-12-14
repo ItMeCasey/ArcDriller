@@ -1,0 +1,26 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:depth_upgrade_4",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:singularity_lens",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:emitter_barrel",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:depth_upgrade_5",
+    "count": 1
+  }
+}

@@ -8,6 +8,7 @@ import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.DrillMining;
 import com.itmecasey.arcdriller.net.HarvestPayload;
+import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.api.distmarker.Dist;
@@ -75,6 +76,8 @@ public final class NeoForgeArcDriller {
         });
         event.register(Registries.ITEM, helper -> ModContent.items().forEach((name, item) -> helper.register(ModContent.id(name), item)));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> helper.register(ModContent.id("charging_station"), ModContent.STATION_ENTITY));
+        event.register(Registries.RECIPE_TYPE, helper -> helper.register(ModContent.id("assembly"), ModContent.ASSEMBLY));
+        event.register(Registries.RECIPE_SERIALIZER, helper -> helper.register(ModContent.id("assembly"), AssemblyRecipe.SERIALIZER));
         event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(ModContent.id("main"), ModContent.creativeTab()));
     }
 

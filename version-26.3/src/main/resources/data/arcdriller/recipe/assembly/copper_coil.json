@@ -1,0 +1,18 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 8
+    },
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:copper_coil",
+    "count": 1
+  }
+}

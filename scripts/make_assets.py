@@ -15,6 +15,16 @@ PARTS = ["copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_
          "singularity_lens", "cryo_coil", "battery_pack"]
 
 
+NEW_PARTS = {"drill_chassis": "Drill Chassis", "pistol_grip": "Pistol Grip", "trigger_assembly": "Trigger Assembly",
+             "power_conduit": "Power Conduit", "control_board": "Control Board", "emitter_barrel": "Emitter Barrel",
+             "focusing_prongs": "Focusing Prongs", "emitter_head": "Emitter Head", "grip_assembly": "Grip Assembly",
+             "power_pack": "Power Pack"}
+TIERED = {"speed": "Speed", "fortune": "Fortune", "capacity": "Capacity", "range": "Range", "width": "Width",
+          "height": "Height", "depth": "Depth", "efficiency": "Efficiency"}
+SINGLE = {"silk_touch": "Silk Touch", "auto_smelt": "Auto-smelt"}
+ROMAN = ["I", "II", "III", "IV", "V"]
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -187,6 +197,10 @@ write(ASSETS / "lang/en_us.json", {
     "item.arcdriller.singularity_lens": "Singularity Phase Lens",
     "item.arcdriller.cryo_coil": "Cryo-Coil",
     "tooltip.arcdriller.energy": "%s / %s FE",
+    **{f"item.arcdriller.{part}": name for part, name in NEW_PARTS.items()},
+    **{f"item.arcdriller.{augment}_upgrade_{tier}": f"{name} Upgrade {ROMAN[tier - 1]}"
+       for augment, name in TIERED.items() for tier in range(1, 6)},
+    **{f"item.arcdriller.{augment}_upgrade": f"{name} Upgrade" for augment, name in SINGLE.items()},
     "subtitles.arcdriller.beam_hum": "Drill beam hums",
     "subtitles.arcdriller.dock_hum": "Charging Station hums",
     "subtitles.arcdriller.block_pop": "Block pops",
@@ -208,10 +222,91 @@ shaped("cryo_coil", ["BBB", "BCB", "BBB"], {"B": mc + "blue_ice", "C": f"{MOD}:c
 shaped("arc_drill", ["LX ", "FSB", "  I"],
        {"L": f"{MOD}:quartz_lens", "X": f"{MOD}:arc_exciter", "F": f"{MOD}:flux_resonator", "S": f"{MOD}:insulated_casing",
         "B": f"{MOD}:capacitor_bank_cell", "I": iron})
-shaped("assembly_table", ["CTC", "IKI", "I I"],
-       {"C": f"{MOD}:copper_coil", "T": mc + "crafting_table", "I": iron, "K": f"{MOD}:insulated_casing"})
+shaped("assembly_table", ["CTC", "IKI", "I I"], {"C": copper, "T": mc + "crafting_table", "I": iron, "K": mc + "iron_block"})
 shaped("charging_station", ["C C", "CBC", "ISI"],
        {"C": f"{MOD}:copper_coil", "B": f"{MOD}:capacitor_bank_cell", "I": iron, "S": f"{MOD}:insulated_casing"})
+
+
+# ---- parts and upgrade chips, and what the Assembly Table builds
+
+for part in NEW_PARTS:
+    item(part, "minecraft:item/generated", f"{MOD}:item/{part}")
+
+def tiered_chip(augment, tier):
+    """The augment's chip art with one pip for each tier along the bottom."""
+    source = f"{augment}_upgrade"
+    if augment in ("speed", "fortune"):
+        source += "_high" if tier > 3 else "_low"
+    image = Image.open(ASSETS / f"textures/item/{source}.png").convert("RGBA")
+    d = ImageDraw.Draw(image)
+    size = image.width // 16
+    left = (image.width - (tier * 2 - 1) * size * 3 // 2) // 2
+    for pip in range(tier):
+        x, y = left + pip * size * 3, image.height - size * 2
+        d.rectangle([x, y, x + size * 2 - 1, y + size * 2 - 1], fill=(20, 21, 27, 255))
+        d.rectangle([x + 1, y + 1, x + size * 2 - 2, y + size * 2 - 2], fill=(255, 214, 90, 255))
+    name = f"{augment}_upgrade_{tier}"
+    image.save(ASSETS / f"textures/item/{name}.png")
+    item(name, "minecraft:item/generated", f"{MOD}:item/{name}")
+
+
+for augment in TIERED:
+    for tier in range(1, 6):
+        tiered_chip(augment, tier)
+for augment in SINGLE:
+    item(f"{augment}_upgrade", "minecraft:item/generated", f"{MOD}:item/{augment}_upgrade")
+
+
+def assembly(name, category, *ingredients):
+    """An assembly recipe; each ingredient is (count, id), with a bare id meaning one of Arc Driller's."""
+    write(RES / f"data/{MOD}/recipe/assembly/{name}.json", {
+        "type": f"{MOD}:assembly", "category": category,
+        "ingredients": [{"ingredient": i if ":" in i else f"{MOD}:{i}", "count": n} for n, i in ingredients],
+        "result": {"id": f"{MOD}:{name}", "count": 1}})
+
+
+def assembly_recipes():
+    m = "minecraft:"
+    iron, copper, gold, redstone = m + "iron_ingot", m + "copper_ingot", m + "gold_ingot", m + "redstone"
+    block, diamond = m + "redstone_block", m + "diamond"
+    assembly("copper_coil", "part", (8, copper), (1, iron))
+    assembly("quartz_lens", "part", (4, m + "quartz"), (1, m + "glass"))
+    assembly("insulated_casing", "part", (4, iron), (4, m + "brick"))
+    assembly("arc_exciter", "part", (2, "copper_coil"), (2, redstone), (1, gold), (2, iron), (1, block))
+    assembly("flux_resonator", "part", (4, gold), (4, redstone), (1, m + "ender_pearl"))
+    assembly("capacitor_bank_cell", "part", (4, iron), (2, copper), (2, redstone), (1, block))
+    assembly("singularity_lens", "part", (4, diamond), (4, m + "ender_eye"), (1, "quartz_lens"))
+    assembly("cryo_coil", "part", (8, m + "blue_ice"), (1, "copper_coil"))
+    assembly("drill_chassis", "part", (6, iron), (1, "insulated_casing"))
+    assembly("pistol_grip", "part", (2, iron), (2, m + "leather"))
+    assembly("trigger_assembly", "part", (1, iron), (1, gold), (1, m + "tripwire_hook"))
+    assembly("power_conduit", "part", (1, "copper_coil"), (2, copper), (1, redstone))
+    assembly("control_board", "part", (2, copper), (2, redstone), (1, gold), (1, m + "green_dye"))
+    assembly("emitter_barrel", "part", (3, iron), (2, copper))
+    assembly("focusing_prongs", "part", (3, iron), (1, m + "amethyst_shard"))
+    assembly("battery_pack", "part", (4, iron), (1, copper), (2, block))
+    assembly("emitter_head", "assembly", (1, "emitter_barrel"), (1, "focusing_prongs"), (1, "arc_exciter"), (1, "quartz_lens"))
+    assembly("grip_assembly", "assembly", (1, "pistol_grip"), (1, "trigger_assembly"))
+    assembly("power_pack", "assembly", (1, "battery_pack"), (1, "capacitor_bank_cell"), (1, "power_conduit"))
+    assembly("arc_drill", "drill", (1, "drill_chassis"), (1, "emitter_head"), (1, "grip_assembly"), (1, "power_pack"),
+             (1, "flux_resonator"), (1, "control_board"))
+
+    own = {"speed": [(2, "copper_coil")], "fortune": [(1, m + "lapis_block")], "capacity": [(1, "battery_pack")],
+           "range": [(1, "quartz_lens")], "width": [(1, "focusing_prongs"), (1, m + "piston")],
+           "height": [(1, "focusing_prongs"), (1, m + "sticky_piston")], "depth": [(1, "emitter_barrel")],
+           "efficiency": [(2, "power_conduit")]}
+    materials = {1: [(1, "control_board"), (4, redstone)], 2: [(4, gold)], 3: [(2, diamond), (1, "capacitor_bank_cell")],
+                 4: [(4, diamond), (1, "cryo_coil")], 5: [(1, m + "netherite_ingot"), (1, "singularity_lens")]}
+    for augment, ingredients in own.items():
+        for tier in range(1, 6):
+            previous = [(1, f"{augment}_upgrade_{tier - 1}")] if tier > 1 else []
+            assembly(f"{augment}_upgrade_{tier}", "upgrade", *previous, *materials[tier], *ingredients)
+    assembly("silk_touch_upgrade", "upgrade", (1, "control_board"), (1, "quartz_lens"), (4, m + "feather"), (2, m + "emerald"))
+    assembly("auto_smelt_upgrade", "upgrade", (1, "control_board"), (1, m + "blast_furnace"), (2, m + "blaze_rod"),
+             (2, m + "magma_cream"))
+
+
+assembly_recipes()
 
 write(RES / f"data/{MOD}/loot_table/blocks/charging_station.json", {
     "type": "minecraft:block",

@@ -1,0 +1,26 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:control_board",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:blast_furnace",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:blaze_rod",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:magma_cream",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "arcdriller:auto_smelt_upgrade",
+    "count": 1
+  }
+}

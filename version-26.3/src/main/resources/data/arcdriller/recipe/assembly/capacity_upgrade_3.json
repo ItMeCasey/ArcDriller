@@ -1,0 +1,26 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:capacity_upgrade_2",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:diamond",
+      "count": 2
+    },
+    {
+      "ingredient": "arcdriller:capacitor_bank_cell",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:battery_pack",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:capacity_upgrade_3",
+    "count": 1
+  }
+}

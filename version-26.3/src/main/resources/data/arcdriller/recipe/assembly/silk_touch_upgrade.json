@@ -1,0 +1,26 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:control_board",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:quartz_lens",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:feather",
+      "count": 4
+    },
+    {
+      "ingredient": "minecraft:emerald",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "arcdriller:silk_touch_upgrade",
+    "count": 1
+  }
+}

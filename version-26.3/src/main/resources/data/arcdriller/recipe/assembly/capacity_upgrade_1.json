@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:control_board",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "ingredient": "arcdriller:battery_pack",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:capacity_upgrade_1",
+    "count": 1
+  }
+}

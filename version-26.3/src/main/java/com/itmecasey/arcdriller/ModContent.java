@@ -5,6 +5,8 @@ import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
+import com.itmecasey.arcdriller.item.UpgradeChipItem;
+import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.UseEffects;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -42,6 +45,19 @@ public final class ModContent {
     public static final DataComponentType<Map<String, Integer>> AUGMENTS = DataComponentType.<Map<String, Integer>>builder()
             .persistent(Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 5)))
             .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)).build();
+
+    /** The Assembly Table's recipe type, {@code arcdriller:assembly}. */
+    public static final RecipeType<AssemblyRecipe> ASSEMBLY = new RecipeType<>() {
+        @Override
+        public String toString() {
+            return MODID + ":assembly";
+        }
+    };
+
+    /** The augments with five tiers, then those with one. */
+    public static final List<String> TIERED_AUGMENTS = List.of("speed", "fortune", "capacity", "range", "width", "height",
+            "depth", "efficiency");
+    public static final List<String> SINGLE_AUGMENTS = List.of("silk_touch", "auto_smelt");
 
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 
@@ -79,12 +95,23 @@ public final class ModContent {
         ITEMS.put("assembly_table", new BlockItem(TABLE, itemProps("assembly_table").useBlockDescriptionPrefix()));
         STATION_ENTITY = new BlockEntityType<>(ChargingStationBlockEntity::new, Set.of(STATION));
         for (String name : new String[] {"copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_resonator",
-                "capacitor_bank_cell", "singularity_lens", "cryo_coil"}) {
+                "capacitor_bank_cell", "singularity_lens", "cryo_coil", "drill_chassis", "pistol_grip", "trigger_assembly", "power_conduit", "control_board",
+                "emitter_barrel", "focusing_prongs", "emitter_head", "grip_assembly", "power_pack"}) {
             ITEMS.put(name, new Item(itemProps(name)));
         }
+        for (String augment : TIERED_AUGMENTS) {
+            for (int tier = 1; tier <= 5; tier++) {
+                chip(augment + "_upgrade_" + tier, augment, tier);
+            }
+        }
+        SINGLE_AUGMENTS.forEach(augment -> chip(augment + "_upgrade", augment, 1));
     }
 
     private ModContent() {
+    }
+
+    private static void chip(String name, String augment, int tier) {
+        ITEMS.put(name, new UpgradeChipItem(itemProps(name).stacksTo(16), augment, tier));
     }
 
     private static Item.Properties itemProps(String name) {

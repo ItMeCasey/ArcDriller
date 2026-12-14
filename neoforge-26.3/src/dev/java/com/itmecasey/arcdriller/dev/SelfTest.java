@@ -1,5 +1,8 @@
 package com.itmecasey.arcdriller.dev;
 
+import net.minecraft.world.item.crafting.RecipeHolder;
+import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
+import com.itmecasey.arcdriller.recipe.AssemblyInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.Item;
@@ -135,7 +138,34 @@ public final class SelfTest {
         protectedPos = null;
         level.setBlock(stone, Blocks.AIR.defaultBlockState(), 3);
         upgrades(level, player, base.offset(0, 0, 8));
+        assemblyRecipes(level);
         battery(level, player, base.offset(0, 0, 8), stationPos);
+    }
+
+    /** Each assembly recipe builds from exactly its ingredients, and not from one item fewer. */
+    private static void assemblyRecipes(ServerLevel level) {
+        int count = 0;
+        List<String> wrong = new ArrayList<>();
+        for (RecipeHolder<?> holder : level.getServer().getRecipeManager().getRecipes()) {
+            if (!(holder.value() instanceof AssemblyRecipe recipe)) {
+                continue;
+            }
+            count++;
+            List<ItemStack> stacks = new ArrayList<>();
+            for (AssemblyRecipe.Counted counted : recipe.ingredients()) {
+                Item item = counted.ingredient().items().findFirst().orElseThrow().value();
+                stacks.add(new ItemStack(item, counted.count()));
+            }
+            ItemStack made = recipe.matches(new AssemblyInput(stacks), level) ? recipe.assemble(new AssemblyInput(stacks)) : ItemStack.EMPTY;
+            stacks.get(0).shrink(1);
+            if (made.isEmpty() || !holder.id().identifier().getPath().equals("assembly/" + BuiltInRegistries.ITEM.getKey(made.getItem()).getPath())
+                    || recipe.matches(new AssemblyInput(stacks), level)) {
+                wrong.add(holder.id().identifier().toString());
+            }
+        }
+        // 16 parts, 3 assemblies, the drill, 8 augments of five tiers and 2 of one
+        check("assembly_recipe_count_" + count, count == 62);
+        check("assembly_recipes_build " + wrong, wrong.isEmpty());
     }
 
     private static void battery(ServerLevel level, ServerPlayer player, BlockPos target, BlockPos stationPos) {

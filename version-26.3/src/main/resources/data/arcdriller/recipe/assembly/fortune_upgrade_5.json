@@ -1,0 +1,26 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:fortune_upgrade_4",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:netherite_ingot",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:singularity_lens",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:lapis_block",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:fortune_upgrade_5",
+    "count": 1
+  }
+}

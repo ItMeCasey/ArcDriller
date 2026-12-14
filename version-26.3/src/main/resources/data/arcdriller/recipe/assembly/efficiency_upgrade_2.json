@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:efficiency_upgrade_1",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:gold_ingot",
+      "count": 4
+    },
+    {
+      "ingredient": "arcdriller:power_conduit",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "arcdriller:efficiency_upgrade_2",
+    "count": 1
+  }
+}

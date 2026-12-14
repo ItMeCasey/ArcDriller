@@ -7,10 +7,10 @@
     "I I"
   ],
   "key": {
-    "C": "arcdriller:copper_coil",
+    "C": "minecraft:copper_ingot",
     "T": "minecraft:crafting_table",
     "I": "minecraft:iron_ingot",
-    "K": "arcdriller:insulated_casing"
+    "K": "minecraft:iron_block"
   },
   "result": {
     "id": "arcdriller:assembly_table",
