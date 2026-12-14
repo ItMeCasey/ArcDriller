@@ -6,6 +6,14 @@ import org.junit.jupiter.api.Test;
 
 class DrillRulesTest {
     @Test
+    void gaugeIsFullOnlyWhenTheDrillIs() {
+        assertEquals(0, DrillRules.gauge(0));
+        assertEquals(2, DrillRules.gauge(DrillRules.DRILL_CAPACITY / 2));
+        assertEquals(3, DrillRules.gauge(DrillRules.DRILL_CAPACITY - 1));
+        assertEquals(4, DrillRules.gauge(DrillRules.DRILL_CAPACITY));
+    }
+
+    @Test
     void breakTicksScaleWithHardnessAndStayInBounds() {
         assertEquals(4, DrillRules.breakTicks(0.0F));
         assertEquals(9, DrillRules.breakTicks(1.5F));

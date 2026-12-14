@@ -1,0 +1,47 @@
+{
+  "textures": {
+    "metal": "arcdriller:block/dock_metal",
+    "trim": "arcdriller:block/dock_trim",
+    "copper": "arcdriller:block/dock_copper",
+    "black": "arcdriller:block/dock_black",
+    "cyan": "arcdriller:block/dock_cyan",
+    "red": "arcdriller:block/dock_red",
+    "yellow": "arcdriller:block/dock_yellow",
+    "particle": "arcdriller:block/dock_metal"
+  },
+  "elements": [
+    {
+      "from": [
+        4.1,
+        3.0,
+        0.5
+      ],
+      "to": [
+        4.9,
+        5.0,
+        0.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#red"
+        },
+        "south": {
+          "texture": "#red"
+        },
+        "east": {
+          "texture": "#red"
+        },
+        "west": {
+          "texture": "#red"
+        },
+        "up": {
+          "texture": "#red"
+        },
+        "down": {
+          "texture": "#red"
+        }
+      },
+      "light_emission": 15
+    }
+  ]
+}

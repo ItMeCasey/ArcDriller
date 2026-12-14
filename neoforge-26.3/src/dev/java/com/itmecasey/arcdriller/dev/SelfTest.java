@@ -6,6 +6,7 @@ import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.DrillMining;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -94,6 +95,8 @@ public final class SelfTest {
             ChargingStationBlockEntity.serverTick(level, stationPos, level.getBlockState(stationPos), station);
         }
         check("station_charges_drill", ArcDrillItem.energy(station.drill()) == DrillRules.STATION_INPUT && station.energy() == 0);
+        BlockState charged = level.getBlockState(stationPos);
+        check("gauge_state", charged.getValue(ChargingStationBlock.CHARGE) == DrillRules.gauge(DrillRules.STATION_INPUT));
         ItemStack drill = station.undock();
         check("undock", !drill.isEmpty() && !level.getBlockState(stationPos).getValue(ChargingStationBlock.DOCKED));
 

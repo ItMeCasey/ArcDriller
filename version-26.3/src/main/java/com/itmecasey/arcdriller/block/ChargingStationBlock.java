@@ -2,6 +2,13 @@ package com.itmecasey.arcdriller.block;
 
 import com.itmecasey.arcdriller.ModContent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -25,16 +32,35 @@ import org.jetbrains.annotations.Nullable;
 /** The drill's dock. Use it with the drill to dock, with an empty hand to take the drill back. */
 public class ChargingStationBlock extends BaseEntityBlock {
     public static final BooleanProperty DOCKED = BooleanProperty.create("docked");
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 11, 15);
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+    public static final IntegerProperty CHARGE = IntegerProperty.create("charge", 0, 4);
+    public static final BooleanProperty CHARGING = BooleanProperty.create("charging");
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 10, 16);
 
     public ChargingStationBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(DOCKED, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(DOCKED, false)
+                .setValue(CHARGE, 0).setValue(CHARGING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(DOCKED);
+        builder.add(FACING, DOCKED, CHARGE, CHARGING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override

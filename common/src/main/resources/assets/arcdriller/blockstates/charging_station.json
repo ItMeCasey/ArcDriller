@@ -1,10 +1,297 @@
 {
-  "variants": {
-    "docked=false": {
-      "model": "arcdriller:block/charging_station"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "arcdriller:block/charging_station"
+      }
     },
-    "docked=true": {
-      "model": "arcdriller:block/charging_station_docked"
+    {
+      "when": {
+        "facing": "north",
+        "docked": "true",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "docked": "true",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "docked": "true",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "docked": "true",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charging": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_charging"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "docked": "true",
+        "charging": "false",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_full"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "arcdriller:block/charging_station",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "docked": "true",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "docked": "true",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "docked": "true",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "docked": "true",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charging": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_charging",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "docked": "true",
+        "charging": "false",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_full",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "arcdriller:block/charging_station",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "docked": "true",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "docked": "true",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "docked": "true",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "docked": "true",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charging": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_charging",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "docked": "true",
+        "charging": "false",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_full",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "arcdriller:block/charging_station",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "docked": "true",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "docked": "true",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "docked": "true",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "docked": "true",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_bar_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charging": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_charging",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "docked": "true",
+        "charging": "false",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_lamp_full",
+        "y": 270
+      }
     }
-  }
+  ]
 }

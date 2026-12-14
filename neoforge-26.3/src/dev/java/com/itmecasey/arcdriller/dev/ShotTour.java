@@ -1,5 +1,7 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import net.minecraft.core.BlockPos;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
@@ -161,6 +163,36 @@ public final class ShotTour {
             camera(false);
             hud(true);
         });
+        // the dock, outdoors: empty, charging, full
+        then(10, () -> {
+            server("kill @e[type=!player]", "clear @p",
+                    "fill -9 " + (g - 1) + " -4 9 " + (g + 6) + " 9 minecraft:air",
+                    "fill -9 " + (g - 1) + " -4 9 " + (g - 1) + " 9 minecraft:smooth_stone",
+                    "setblock 0 " + g + " 3 arcdriller:charging_station[facing=north]",
+                    "summon minecraft:armor_stand -0.2 " + (g + 1.35) + " 2.0 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-27f,28f]}");
+            server("tp @p 0.5 " + g + " -3.0 0 0");
+        });
+        then(30, () -> {
+            camera(true);
+            hud(false);
+        });
+        shot(30, "dock_empty");
+        then(5, () -> dock(g, 30_000));
+        shot(20, "dock_charging_1");
+        shot(3, "dock_charging_2");
+        shot(3, "dock_charging_3");
+        for (int i = 0; i < 24; i++) {
+            shot(1, String.format("dock_anim_%02d", i));
+        }
+        then(1, () -> dock(g, DrillRules.DRILL_CAPACITY));
+        shot(20, "dock_full");
+        then(5, () -> {
+            server("kill @e[type=minecraft:armor_stand]",
+                    "summon minecraft:armor_stand -0.8 " + (g + 1.45) + " 3.3 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-83f,33f]}");
+            dock(g, 55_000);
+        });
+        then(30, () -> camera(true));
+        shot(5, "dock_side");
         then(40, () -> {
             LOGGER.info("ARCDRILLER-SHOTS done");
             Minecraft.getInstance().stop();
@@ -179,6 +211,17 @@ public final class ShotTour {
             player.getInventory().setSelectedSlot(0);
         }));
         Minecraft.getInstance().player.getInventory().setSelectedSlot(0);
+    }
+
+    private static void dock(int g, int drillEnergy) {
+        onServer(server -> {
+            if (server.overworld().getBlockEntity(new BlockPos(0, g, 3)) instanceof ChargingStationBlockEntity station) {
+                ItemStack drill = new ItemStack(ModContent.DRILL);
+                ArcDrillItem.setEnergy(drill, drillEnergy);
+                station.setEnergy(DrillRules.STATION_CAPACITY);
+                station.dock(drill);
+            }
+        });
     }
 
     private static void camera(boolean side) {

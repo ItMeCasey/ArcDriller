@@ -47,8 +47,20 @@ public class ChargingStationBlockEntity extends BlockEntity {
 
     private void changed() {
         setChanged();
-        if (level != null && getBlockState().getValue(ChargingStationBlock.DOCKED) == drill.isEmpty()) {
-            level.setBlock(worldPosition, getBlockState().setValue(ChargingStationBlock.DOCKED, !drill.isEmpty()), 3);
+        refresh(false);
+    }
+
+    /** Puts what the dock shows (drill, gauge, lamps and arcs) into the block state, which clients already receive. */
+    private void refresh(boolean charging) {
+        if (level == null) {
+            return;
+        }
+        BlockState now = getBlockState();
+        BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty())
+                .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill)))
+                .setValue(ChargingStationBlock.CHARGING, charging);
+        if (wanted != now) {
+            level.setBlock(worldPosition, wanted, 3);
         }
     }
 
@@ -62,6 +74,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
             ArcDrillItem.setEnergy(station.drill, ArcDrillItem.energy(station.drill) + moved);
             station.setChanged();
         }
+        station.refresh(moved > 0);
     }
 
     @Override

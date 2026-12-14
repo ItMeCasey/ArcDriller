@@ -37,8 +37,8 @@ public final class BeamRenderer {
     private static final int PLASMA_HALO = 0x7A1FB8;
     private static final int PLASMA = 0xFF2E5C;
     private static final int PLASMA_CORE = 0xFFC9C0;
-    private static final int ARC_GLOW = 0x16B8E8;
-    private static final int ARC_CORE = 0xD8FFFF;
+    static final int ARC_GLOW = 0x16B8E8;
+    static final int ARC_CORE = 0xD8FFFF;
 
     private BeamRenderer() {
     }
