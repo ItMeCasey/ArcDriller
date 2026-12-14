@@ -49,22 +49,32 @@ def drill_texture():
 
 
 def drill_model():
-    atlas, models = detail_models.bake({"drill": detail_models.drill()})
+    pieces = detail_models.augments()
+    atlas, models = detail_models.bake({"drill": detail_models.drill(), **pieces})
     atlas.save(ASSETS / "textures/item/arc_drill_model.png")
     texture = f"{MOD}:item/arc_drill_model"
     hand = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.55, 0.55, 0.55]}
     other = {"rotation": [0, 0, 0], "translation": [0, 1, -2.5], "scale": [0.7, 0.7, 0.7]}
-    write(ASSETS / "models/item/arc_drill_held.json", {
-        "textures": {"atlas": texture, "particle": texture},
-        "elements": models["drill"],
-        "display": {"firstperson_righthand": hand, "firstperson_lefthand": hand,
-                    "thirdperson_righthand": other, "thirdperson_lefthand": other}})
+    display = {"firstperson_righthand": hand, "firstperson_lefthand": hand,
+               "thirdperson_righthand": other, "thirdperson_lefthand": other}
+
+    def piece(path, elements):
+        write(ASSETS / f"models/item/{path}.json", {
+            "textures": {"atlas": texture, "particle": texture}, "elements": elements, "display": display})
+        return {"type": "minecraft:model", "model": f"{MOD}:item/{path}"}
+
+    held = [piece("arc_drill_held", models["drill"])]
+    for name, tiers in detail_models.AUGMENT_TIERS.items():
+        held.append({"type": "minecraft:range_dispatch", "property": f"{MOD}:augment_tier", "augment": name,
+                     "entries": [{"threshold": tier, "model": piece(f"augment/{name}_{tier}", models[f"{name}_{tier}"])}
+                                 for tier in range(1, tiers + 1)],
+                     "fallback": {"type": "minecraft:empty"}})
     write(ASSETS / "models/item/arc_drill.json",
           {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/arc_drill"}})
     write(RES / f"assets/{MOD}/items/arc_drill.json", {"model": {
         "type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": ["gui", "ground", "fixed"], "model": {"type": "minecraft:model", "model": f"{MOD}:item/arc_drill"}}],
-        "fallback": {"type": "minecraft:model", "model": f"{MOD}:item/arc_drill_held"}}})
+        "fallback": {"type": "minecraft:composite", "models": held}}})
 
 
 def table_model():

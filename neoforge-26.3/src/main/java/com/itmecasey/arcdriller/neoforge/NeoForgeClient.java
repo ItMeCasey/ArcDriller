@@ -2,6 +2,7 @@ package com.itmecasey.arcdriller.neoforge;
 
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.client.AugmentTierProperty;
 import com.itmecasey.arcdriller.client.BeamPipeline;
 import com.itmecasey.arcdriller.client.BeamRenderer;
 import com.itmecasey.arcdriller.client.DockRenderer;
@@ -15,6 +16,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -30,6 +32,11 @@ public final class NeoForgeClient {
     @SubscribeEvent
     public static void sounds(ClientTickEvent.Post event) {
         MachineSounds.tick();
+    }
+
+    @SubscribeEvent
+    public static void itemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
+        event.register(ModContent.id("augment_tier"), AugmentTierProperty.MAP_CODEC);
     }
 
     @SubscribeEvent

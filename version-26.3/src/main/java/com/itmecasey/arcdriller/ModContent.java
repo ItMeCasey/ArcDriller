@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.mojang.serialization.Codec;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
@@ -33,6 +34,11 @@ public final class ModContent {
     /** FE stored in a drill. */
     public static final DataComponentType<Integer> ENERGY = DataComponentType.<Integer>builder()
             .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build();
+
+    /** The augments fitted to a drill: augment name to tier. */
+    public static final DataComponentType<Map<String, Integer>> AUGMENTS = DataComponentType.<Map<String, Integer>>builder()
+            .persistent(Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 5)))
+            .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)).build();
 
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 

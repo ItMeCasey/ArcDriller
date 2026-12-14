@@ -25,6 +25,13 @@ MATERIALS = {
     "red": ((250, 62, 96), 10, "soft", False),
     "lamp": ((255, 96, 70), 8, "soft", False),
     "glass": ((196, 236, 246), 0, None, False),
+    "hot": ((255, 150, 80), 10, "soft", False),
+    "crimson": ((255, 36, 84), 12, "soft", False),
+    "violet": ((172, 92, 255), 10, "soft", False),
+    "sun": ((255, 204, 64), 10, "soft", False),
+    "frost": ((158, 206, 255), 6, "bevel", False),
+    "white": ((230, 236, 246), 4, "soft", False),
+    "ember": ((255, 126, 32), 16, "soft", False),
 }
 
 
@@ -343,3 +350,104 @@ def table():
             e.append(box([x, y, 6.5], [x + 0.25, y + 0.45, 9.5], "gold"))
     e.append(box([4, 3.5, 15], [12, 6.5, 15.2], "vent"))
     return e
+
+
+# ---- augments: extra pieces stacked on the drill, one model per augment and tier
+
+AUGMENT_TIERS = {"speed": 5, "fortune": 5, "capacity": 5, "range": 5, "width": 5, "height": 5, "depth": 5,
+                 "efficiency": 5, "silk_touch": 1, "auto_smelt": 1}
+
+
+def mirrored(element, axis=0):
+    """The same box on the other side of the barrel axis."""
+    start, end = list(element["from"]), list(element["to"])
+    start[axis], end[axis] = 16 - element["to"][axis], 16 - element["from"][axis]
+    return box(start, end, element["material"], element["glows"])
+
+
+def pair(element, axis=0):
+    return [element, mirrored(element, axis)]
+
+
+def pips(count, x, y, z):
+    """One small light per tier, in a row along the barrel, on both sides."""
+    out = []
+    for i in range(count):
+        out += pair(box([x, y, z + i * 0.36], [x + 0.14, y + 0.22, z + i * 0.36 + 0.22], "white", True))
+    return out
+
+
+def augment(name, tier):
+    """The pieces for one augment. Shapes step up at tiers 3 and 5; the lights give the exact tier."""
+    level = 1 if tier < 3 else 2 if tier < 5 else 3
+    e = []
+    if name == "speed":
+        for i in range(level + 1):
+            z = 6.2 + i * 0.68
+            e += octagon(z, z + 0.2, 2.58, "hot", True)
+        e += pips(tier, 5.06, 8.0, 5.4)
+    elif name == "fortune":
+        e.append(box([6.96, 6.96, 10.05], [9.04, 9.04, 12.55], ["crimson", "violet", "sun"][level - 1], True))
+        e += pips(tier, 5.7, 5.78, 10.25)
+    elif name == "capacity":
+        for x in [[7.4], [6.1, 8.7], [5.0, 7.4, 9.8]][level - 1]:
+            e += [box([x, 11.4, 13.1], [x + 1.2, 12.6, 15.2], "gold"),
+                  box([x - 0.06, 11.45, 13.7], [x + 1.26, 12.66, 14.6], "cyan", True),
+                  box([x + 0.3, 11.7, 12.85], [x + 0.9, 12.3, 13.1], "trim")]
+        for i in range(tier):
+            e.append(box([6.2 + i * 0.75, 10.3, 16.05], [6.7 + i * 0.75, 10.8, 16.2], "white", True))
+    elif name == "range":
+        e += [box([7.6, 12.15, 7.0], [8.4, 12.7, 7.4], "trim"), box([7.6, 12.15, 8.5], [8.4, 12.7, 8.9], "trim"),
+              box([7.35, 12.7, 6.6], [8.65, 13.8, 9.4], "dark"), box([7.6, 12.95, 6.45], [8.4, 13.55, 6.6], "cyan", True)]
+        if level > 1:
+            e.append(box([7.15, 12.55, 5.6], [8.85, 13.95, 6.45], "trim"))
+        if level > 2:
+            e.append(box([7.7, 13.8, 7.2], [8.3, 14.4, 8.8], "cyan", True))
+        front = [-0.5, -1.1, -1.8][level - 1]
+        for x in (6.72, 8.92):
+            for y in (6.72, 8.92):
+                e += [box([x, y, front], [x + 0.36, y + 0.36, 0.0], "steel"),
+                      box([x - 0.04, y - 0.04, front - 0.3], [x + 0.4, y + 0.4, front], "cyan", True)]
+        e += pips(tier, 7.2, 13.1, 7.2)
+    elif name in ("width", "height"):
+        out = [5.2, 4.5, 3.8][level - 1]
+        arm = [box([out + 0.5, 7.7, 0.9], [6.65, 8.3, 1.45], "bronze"),
+               box([out, 7.6, -0.5], [out + 0.5, 8.4, 1.5], "steel"),
+               box([out + 0.06, 7.7, -0.95], [out + 0.56, 8.3, -0.5], "cyan", True)]
+        lights = [box([out - 0.12, 7.9, -0.35 + i * 0.36], [out, 8.12, -0.13 + i * 0.36], "white", True)
+                  for i in range(tier)]
+        for piece in arm + lights:
+            if name == "height":  # the same arm, turned from the side to the bottom
+                (x0, y0, z0), (x1, y1, z1) = piece["from"], piece["to"]
+                piece = box([y0, x0, z0], [y1, x1, z1], piece["material"], piece["glows"])
+            e += pair(piece, 1 if name == "height" else 0)
+    elif name == "depth":
+        for i in range(level):
+            r, z = 1.15 - i * 0.18, -0.75 - i * 0.75
+            e += pair(box([8 - r, 8 - r, z], [8 + r, 8 - r + 0.28, z + 0.28], "violet", True), 1)
+            e += pair(box([8 - r, 8 - r + 0.28, z], [8 - r + 0.28, 8 + r - 0.28, z + 0.28], "violet", True), 0)
+            e.append(box([8 - r + 0.28, 8 - r + 0.28, z + 0.1], [8 + r - 0.28, 8 + r - 0.28, z + 0.18], "glass"))
+        for i in range(tier):
+            e.append(box([7.15 + i * 0.36, 6.4, 0.15], [7.37 + i * 0.36, 6.6, 0.4], "white", True))
+    elif name == "efficiency":
+        levels = level + 1
+        for i in range(levels):
+            y = 8 - (levels - 1) * 0.4 + i * 0.8 - 0.14
+            e += pair(box([4.25, y, 9.15], [5.35, y + 0.28, 10.0], "frost", True))
+        e += pips(tier, 4.11, 8.0 - (levels - 1) * 0.4 - 0.1, 9.15) if tier < 3 else pips(tier, 4.11, 7.9, 8.6)
+    elif name == "silk_touch":
+        e += octagon(0.62, 1.08, 1.85, "white", True)
+        e += octagon(1.15, 1.35, 1.65, "white")
+    elif name == "auto_smelt":
+        for i in range(3):
+            e.append(box([5.9 + i * 1.6, 6.7, 16.06], [6.9 + i * 1.6, 9.5, 16.18], "ember", True))
+        for i in range(4):  # over the side grilles of the battery pack, where they are seen
+            e += pair(box([4.45, 6.1, 13.63 + i * 0.5], [4.62, 7.8, 13.93 + i * 0.5], "ember", True))
+        for i in range(4):
+            e += pair(box([6.42, 5.2, 8.9 + i], [6.6, 5.85, 9.5 + i], "ember", True))
+    return e
+
+
+def augments():
+    return {f"{name}_{tier}": augment(name, tier)
+            for name, tiers in AUGMENT_TIERS.items() for tier in range(1, tiers + 1)}

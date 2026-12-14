@@ -220,10 +220,50 @@ public final class ShotTour {
         });
         then(30, () -> camera(true));
         shot(10, "machines");
+        augments(g);
         then(40, () -> {
             LOGGER.info("ARCDRILLER-SHOTS done");
             Minecraft.getInstance().stop();
         });
+    }
+
+    /** The drill on its own against a dark wall: bare, each augment at its top tier, then everything at once. */
+    private static void augments(int g) {
+        String[] names = {"speed", "fortune", "capacity", "range", "width", "height", "depth", "efficiency", "silk_touch", "auto_smelt"};
+        then(5, () -> {
+            server("kill @e[type=!player]", "fill -9 " + g + " -4 9 " + (g + 6) + " 9 minecraft:air",
+                    "fill 3 " + g + " -2 3 " + (g + 5) + " 8 minecraft:black_concrete",
+                    "summon minecraft:armor_stand -0.75 " + (g + 2.1) + " 1.85 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-59f,20f]}");
+        });
+        then(20, () -> camera(true));
+        augmentShot(g, "aug_none", "");
+        StringBuilder low = new StringBuilder();
+        StringBuilder high = new StringBuilder();
+        for (String name : names) {
+            boolean single = name.equals("silk_touch") || name.equals("auto_smelt");
+            augmentShot(g, "aug_" + name, name + ":" + (single ? 1 : 5));
+            low.append(name).append(":1,");
+            high.append(name).append(':').append(single ? 1 : 5).append(',');
+        }
+        augmentShot(g, "aug_all_1", low.substring(0, low.length() - 1));
+        augmentShot(g, "aug_all_5", high.substring(0, high.length() - 1));
+        then(2, () -> {
+            server("kill @e[type=!player]", "clear @p",
+                    "item replace entity @p weapon.mainhand with arcdriller:arc_drill[arcdriller:augments={"
+                            + high.substring(0, high.length() - 1) + "}]");
+            camera(false);
+            hud(true);
+            stand(-20.0F, 8.0F);
+            Minecraft.getInstance().player.getInventory().setSelectedSlot(0);
+        });
+        shot(30, "aug_hand");
+    }
+
+    private static void augmentShot(int g, String name, String fitted) {
+        then(2, () -> server("kill @e[type=minecraft:item_display]",
+                "summon minecraft:item_display 0.5 " + (g + 1.6) + " 2.6 {Rotation:[180f,0f],item_display:\"none\",item:{id:\"arcdriller:arc_drill\","
+                        + "components:{\"arcdriller:augments\":{" + fitted + "}}}}"));
+        shot(12, name);
     }
 
     private static void stand(float yaw, float pitch) {
