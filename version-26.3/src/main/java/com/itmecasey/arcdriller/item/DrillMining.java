@@ -1,6 +1,8 @@
 package com.itmecasey.arcdriller.item;
 
 import com.itmecasey.arcdriller.DrillRules;
+import com.itmecasey.arcdriller.net.HarvestPayload;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
@@ -22,6 +24,13 @@ public final class DrillMining {
     }
 
     public static Permission permission = (level, player, pos, state) -> true;
+
+    /** Tells the loader what a drill harvested, for the clients' beam effect. */
+    public interface Harvest {
+        void show(ServerPlayer player, BlockPos pos, List<ItemStack> drops);
+    }
+
+    public static Harvest harvest = (player, pos, drops) -> { };
 
     private record Progress(BlockPos pos, long gameTime, int ticks) {
     }
@@ -67,6 +76,11 @@ public final class DrillMining {
         }
         if (!creative) {
             state.spawnAfterBreak(level, pos, stack, true);
+            // copied first: adding to the inventory empties the stacks
+            List<ItemStack> shown = drops.stream().limit(HarvestPayload.MAX_DROPS).map(ItemStack::copy).toList();
+            if (!shown.isEmpty()) {
+                harvest.show(player, pos.immutable(), shown);
+            }
             for (ItemStack drop : drops) {
                 if (!player.getInventory().add(drop) && !drop.isEmpty()) {
                     Block.popResource(level, player.blockPosition(), drop);

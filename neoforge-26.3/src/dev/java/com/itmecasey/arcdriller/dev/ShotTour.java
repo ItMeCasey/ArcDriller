@@ -1,0 +1,230 @@
+package com.itmecasey.arcdriller.dev;
+
+import com.itmecasey.arcdriller.DrillRules;
+import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.item.ArcDrillItem;
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelStorageSource;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * A development-only camera tour of the beam: a flat world, a wall to drill, screenshots into {@code run/screenshots}, then
+ * quit. Runs only when {@code ARCDRILLER_SHOTS} is set. It drives the game through its own key mapping and never touches the
+ * real mouse or keyboard.
+ */
+public final class ShotTour {
+    private static final Logger LOGGER = LoggerFactory.getLogger("ArcDriller");
+    private static final String WORLD = "arcdriller_shots";
+
+    private record Step(int delay, Runnable action) {
+    }
+
+    private static final Deque<Step> STEPS = new ArrayDeque<>();
+    private static boolean loading;
+    private static boolean planned;
+    private static boolean drilling;
+    private static int idle;
+    private static int wait;
+    private static int ground;
+
+    private ShotTour() {
+    }
+
+    public static void install() {
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+    }
+
+    private static void tick() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.mouseHandler.isMouseGrabbed()) {
+            minecraft.mouseHandler.releaseMouse();
+        }
+        if (!loading) {
+            createWorld(minecraft);
+        } else if (!planned) {
+            if (minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null && ++idle > 60) {
+                planned = true;
+                ground = minecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                plan();
+            }
+        } else {
+            minecraft.options.keyUse.setDown(drilling);
+            if (wait > 0) {
+                wait--;
+                return;
+            }
+            Step step = STEPS.poll();
+            if (step != null) {
+                step.action().run();
+                wait = STEPS.isEmpty() ? 0 : STEPS.peek().delay();
+            }
+        }
+    }
+
+    private static void createWorld(Minecraft minecraft) {
+        if (minecraft.gui.overlay() != null || minecraft.level != null || minecraft.gui.screen() == null || ++idle < 20) {
+            return;
+        }
+        minecraft.options.pauseOnLostFocus = false;
+        minecraft.options.chatVisibility().set(ChatVisiblity.HIDDEN);
+        LevelStorageSource source = minecraft.getLevelSource();
+        if (source.levelExists(WORLD)) {
+            try (LevelStorageSource.LevelStorageAccess access = source.createAccess(WORLD)) {
+                access.deleteLevel();
+            } catch (IOException e) {
+                LOGGER.warn("ARCDRILLER-SHOTS could not delete the old world", e);
+            }
+        }
+        LevelSettings settings = new LevelSettings(WORLD, GameType.SURVIVAL,
+                new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT);
+        loading = true;
+        idle = 0;
+        minecraft.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(0L, false, false),
+                registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+                new TitleScreen());
+    }
+
+    private static void plan() {
+        int g = ground;
+        // open air: a mixed wall five blocks in front of the player
+        then(1, () -> {
+            server("time set noon", "weather clear", "kill @e[type=!player]", "clear @p",
+                    "fill -4 " + g + " 5 4 " + (g + 4) + " 8 minecraft:deepslate",
+                    "setblock 0 " + (g + 1) + " 5 minecraft:deepslate_redstone_ore",
+                    "setblock 1 " + (g + 1) + " 5 minecraft:deepslate_diamond_ore",
+                    "setblock -1 " + (g + 2) + " 5 minecraft:deepslate_gold_ore",
+                    "setblock 0 " + (g + 2) + " 5 minecraft:deepslate_iron_ore");
+            stand(0.0F, 4.0F);
+            charge();
+        });
+        then(60, () -> drilling = true);
+        for (int i = 1; i <= 3; i++) {
+            shot(i == 1 ? 6 : 7, "first_person_day_" + i);
+        }
+        then(1, () -> drilling = false);
+        // a dim room, watched from the side
+        then(10, () -> {
+            server("fill -9 " + (g - 1) + " -4 9 " + (g + 6) + " 9 minecraft:deepslate_bricks hollow",
+                    "fill -3 " + g + " 5 3 " + (g + 4) + " 8 minecraft:deepslate",
+                    "setblock 0 " + (g + 1) + " 5 minecraft:deepslate_redstone_ore",
+                    "setblock -3 " + (g + 4) + " 2 minecraft:light[level=12]",
+                    "setblock 3 " + (g + 4) + " -1 minecraft:light[level=9]",
+                    "setblock -2 " + (g + 3) + " 3 minecraft:light[level=10]",
+                    "summon minecraft:armor_stand -4.2 " + (g + 1.3) + " 2.8 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-90f,4f]}",
+                    "clear @p");
+            stand(0.0F, 4.0F);
+            charge();
+        });
+        shot(40, "idle_room");
+        then(5, () -> drilling = true);
+        shot(8, "first_person_dark");
+        then(1, () -> {
+            drilling = false;
+            camera(true);
+            hud(false);
+        });
+        String refill = "fill -3 " + g + " 5 3 " + (g + 4) + " 8 minecraft:stone";
+        then(20, () -> {
+            server(refill);
+            charge();
+        });
+        then(20, () -> drilling = true);
+        // one frame per tick, for an animation
+        for (int i = 0; i < 40; i++) {
+            shot(i == 0 ? 5 : 1, String.format("side_%02d", i));
+            if (i % 6 == 5) {
+                then(0, () -> server(refill));
+            }
+        }
+        then(10, () -> {
+            drilling = false;
+            camera(false);
+            hud(true);
+        });
+        then(40, () -> {
+            LOGGER.info("ARCDRILLER-SHOTS done");
+            Minecraft.getInstance().stop();
+        });
+    }
+
+    private static void stand(float yaw, float pitch) {
+        server("tp @p 0.5 " + ground + " 0.5 " + yaw + " " + pitch);
+    }
+
+    private static void charge() {
+        onServer(server -> server.getPlayerList().getPlayers().forEach(player -> {
+            ItemStack drill = new ItemStack(ModContent.DRILL);
+            ArcDrillItem.setEnergy(drill, DrillRules.DRILL_CAPACITY);
+            player.getInventory().setItem(0, drill);
+            player.getInventory().setSelectedSlot(0);
+        }));
+        Minecraft.getInstance().player.getInventory().setSelectedSlot(0);
+    }
+
+    private static void camera(boolean side) {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.setCameraEntity(minecraft.player);
+        if (side) {
+            for (var entity : minecraft.level.entitiesForRendering()) {
+                if (entity instanceof ArmorStand) {
+                    minecraft.setCameraEntity(entity);
+                }
+            }
+        }
+    }
+
+    private static void hud(boolean visible) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.gui.hud.isHidden() == visible) {
+            minecraft.gui.hud.toggle();
+        }
+    }
+
+    private static void then(int delay, Runnable action) {
+        STEPS.add(new Step(delay, action));
+    }
+
+    private static void shot(int delay, String name) {
+        then(delay, () -> {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.gui.hud.getChat().clearMessages(false);
+            Screenshot.grab(minecraft.gameDirectory, "arcdriller_" + name + ".png", minecraft.gameRenderer.mainRenderTarget(), 1,
+                    message -> LOGGER.info("ARCDRILLER-SHOTS saved {}", name));
+        });
+    }
+
+    private static void onServer(java.util.function.Consumer<MinecraftServer> action) {
+        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> action.accept(server));
+        }
+    }
+
+    private static void server(String... commands) {
+        onServer(server -> {
+            for (String command : commands) {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+            }
+        });
+    }
+}

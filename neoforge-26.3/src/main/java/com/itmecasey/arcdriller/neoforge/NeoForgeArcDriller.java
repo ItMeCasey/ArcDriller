@@ -3,13 +3,19 @@ package com.itmecasey.arcdriller.neoforge;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.item.DrillMining;
+import com.itmecasey.arcdriller.net.HarvestPayload;
 import net.minecraft.core.registries.Registries;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
@@ -24,19 +30,33 @@ public final class NeoForgeArcDriller {
         modBus.addListener(NeoForgeArcDriller::capabilities);
         DrillMining.permission = (level, player, pos, state) ->
                 !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled();
+        modBus.addListener(NeoForgeArcDriller::payloads);
+        DrillMining.harvest = (player, pos, drops) ->
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HarvestPayload(player.getId(), pos, drops));
         devTools();
     }
 
-    /** Runs the server self test when the build has it (-PdevTools) and it was asked for. */
+    /** Starts the dev checks when the build has them (-PdevTools) and they were asked for. */
     private static void devTools() {
-        if (!Boolean.getBoolean("arcdriller.selftest")) {
-            return;
+        if (Boolean.getBoolean("arcdriller.selftest")) {
+            installDev("SelfTest");
         }
+        if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_SHOTS") != null) {
+            installDev("ShotTour");
+        }
+    }
+
+    private static void installDev(String name) {
         try {
-            Class.forName("com.itmecasey.arcdriller.dev.SelfTest").getMethod("install").invoke(null);
+            Class.forName("com.itmecasey.arcdriller.dev." + name).getMethod("install").invoke(null);
         } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("arcdriller.selftest is set but the build has no self test; add -PdevTools", e);
+            throw new IllegalStateException("The build has no " + name + "; add -PdevTools", e);
         }
+    }
+
+    private static void payloads(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").playToClient(HarvestPayload.TYPE, HarvestPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> ReturningItems.add(payload)));
     }
 
     private static void register(RegisterEvent event) {

@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: The NeoForge 26.3 core loop (drill, charging station, components) is built and passes its headless self test; not yet seen in a real client.
+Summary: The NeoForge 26.3 core loop (drill, charging station, components) is built and passes its headless self test; the beam effect works and was checked with screenshots from a hidden test client.
 Spend: none
 
 ## Foundation
@@ -23,9 +23,9 @@ Spend: none
 - [ ] Item filter and void toggle (w:2)
 
 ## Beam and audio
-- [ ] Straight additive beam (w:2)
-- [ ] Sine plasma stream, lightning arcs and hotspots (w:5)
-- [ ] Returning items inside the stream (w:3)
+- [x] Straight additive beam (w:2)
+- [x] Sine plasma stream, lightning arcs and hotspots (w:5)
+- [x] Returning items inside the stream (w:3)
 - [ ] Laser audio (w:1)
 
 ## Compatibility and tooling
@@ -43,7 +43,7 @@ Spend: none
 ## Testing and release
 - [x] Unit tests (w:2)
 - [x] Headless self test (w:3)
-- [ ] Client check with screenshots (w:2)
+- [~] Client check with screenshots (w:2)
 - [ ] First CurseForge release live (w:2)
 
 ## Documentation and branding
