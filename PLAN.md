@@ -19,5 +19,7 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
   Efficiency (less FE per block; five tiers), Depth (cuts further into the wall per pass; five tiers),
   Silk Touch (returns the block itself; one tier; cannot be fitted with Fortune),
   Auto-smelt (ores return as ingots; one tier).
+- Drill settings page (Casey, 2026-12-14): shift + right-click with the drill in hand opens it. It shows the fitted
+  augments and upgrades and sets the drill's sound volume, including mute. Built with Barely Core.
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.
