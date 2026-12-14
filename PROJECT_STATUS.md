@@ -2,7 +2,7 @@
 <!-- status-format: 1 -->
 Updated: 2026-12-14
 Summary: The NeoForge 26.3 core loop (drill, charging station, components) is built and passes its headless self test; the beam effect works and was checked with screenshots from a hidden test client.
-Spend: none
+Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
 - [x] Design plan and decisions written (w:1)
