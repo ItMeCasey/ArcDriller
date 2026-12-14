@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.block;
 
+import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import net.minecraft.core.BlockPos;
@@ -33,8 +34,8 @@ import org.jetbrains.annotations.Nullable;
 /** The drill's dock. Use it with a drill or battery pack to charge it, with an empty hand to take it back. */
 public class ChargingStationBlock extends BaseEntityBlock {
     public static final BooleanProperty DOCKED = BooleanProperty.create("docked");
-    /** A battery pack is in the cradle; {@link #DOCKED} is for a drill. */
-    public static final BooleanProperty BATTERY = BooleanProperty.create("battery");
+    /** The tier of the battery pack in the cradle, 0 for none; {@link #DOCKED} is for a drill. */
+    public static final IntegerProperty BATTERY = IntegerProperty.create("battery", 0, DrillRules.BATTERY_TIERS);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty CHARGE = IntegerProperty.create("charge", 0, 4);
     public static final BooleanProperty CHARGING = BooleanProperty.create("charging");
@@ -43,7 +44,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
     public ChargingStationBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(DOCKED, false)
-                .setValue(CHARGE, 0).setValue(CHARGING, false).setValue(BATTERY, false));
+                .setValue(CHARGE, 0).setValue(CHARGING, false).setValue(BATTERY, 0));
     }
 
     @Override
@@ -93,7 +94,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ModContent.DRILL) && !(stack.getItem() instanceof BatteryPackItem) || state.getValue(DOCKED) || state.getValue(BATTERY)) {
+        if (!stack.is(ModContent.DRILL) && !(stack.getItem() instanceof BatteryPackItem) || state.getValue(DOCKED) || state.getValue(BATTERY) > 0) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ChargingStationBlockEntity station) {
@@ -104,7 +105,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!state.getValue(DOCKED) && !state.getValue(BATTERY)) {
+        if (!state.getValue(DOCKED) && state.getValue(BATTERY) == 0) {
             return InteractionResult.PASS;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ChargingStationBlockEntity station) {

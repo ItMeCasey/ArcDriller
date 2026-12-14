@@ -12,11 +12,17 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 /** A carried store of FE. A drill that is drilling tops itself up from any in its holder's inventory. */
 public class BatteryPackItem extends Item {
+    private final int tier;
     private final int capacity;
 
     public BatteryPackItem(Properties properties, int tier) {
         super(properties);
+        this.tier = tier;
         this.capacity = DrillRules.batteryCapacity(tier);
+    }
+
+    public int tier() {
+        return tier;
     }
 
     public int capacity() {

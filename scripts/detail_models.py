@@ -32,6 +32,10 @@ MATERIALS = {
     "frost": ((158, 206, 255), 6, "bevel", False),
     "white": ((230, 236, 246), 4, "soft", False),
     "ember": ((255, 126, 32), 16, "soft", False),
+    # the cells of battery pack tiers II to IV, matching their icons
+    "cell_2": ((110, 255, 110), 8, "soft", False),
+    "cell_3": ((205, 130, 255), 8, "soft", False),
+    "cell_4": ((255, 90, 80), 8, "soft", False),
 }
 
 
@@ -64,7 +68,7 @@ def patch(material, width, height, rng):
         for x in range(3, width - 3, 4):
             d.rectangle([x, 3, x + 1, height - 4], fill=(18, 19, 24, 255))
             d.line([x + 2, 3, x + 2, height - 4], fill=shade(base, 34) + (255,))
-    if material in ("cyan", "lamp", "red") and min(width, height) >= 3:
+    if material in ("cyan", "lamp", "red", "cell_2", "cell_3", "cell_4") and min(width, height) >= 3:
         inset = min(width, height) // 4
         d.rectangle([inset, inset, width - 1 - inset, height - 1 - inset], fill=shade(base, 70) + (255,))
     if material == "red" and height >= 3:
@@ -289,13 +293,14 @@ def dock_parts():
     for level in range(1, 5):
         x = 13.2 - level * 1.45
         parts[f"dock_bar_{level}"] = [box([x, 3.15, 0.5], [x + 1.05, 5.05, 0.75], "cyan", True)]
-    # a battery pack lying in the cradle
-    parts["dock_battery"] = [box([5.9, 6.45, 3.0], [10.1, 9.2, 12.0], "dark"),
-                             box([5.8, 6.45, 4.0], [10.2, 9.35, 4.8], "gold"),
-                             box([5.8, 6.45, 10.2], [10.2, 9.35, 11.0], "gold"),
-                             box([6.8, 9.2, 5.6], [9.2, 9.45, 9.4], "cyan", True),
-                             box([6.5, 7.0, 12.0], [7.4, 8.4, 12.6], "copper"),
-                             box([8.6, 7.0, 12.0], [9.5, 8.4, 12.6], "copper")]
+    # a battery pack lying in the cradle, its cells in the color of its tier
+    for tier, cells in enumerate(("cyan", "cell_2", "cell_3", "cell_4"), 1):
+        parts[f"dock_battery_{tier}"] = [box([5.9, 6.45, 3.0], [10.1, 9.2, 12.0], "dark"),
+                                         box([5.8, 6.45, 4.0], [10.2, 9.35, 4.8], "gold"),
+                                         box([5.8, 6.45, 10.2], [10.2, 9.35, 11.0], "gold"),
+                                         box([6.8, 9.2, 5.6], [9.2, 9.45, 9.4], cells, True),
+                                         box([6.5, 7.0, 12.0], [7.4, 8.4, 12.6], "copper"),
+                                         box([8.6, 7.0, 12.0], [9.5, 8.4, 12.6], "copper")]
     parts["dock_lamp_charging"] = [box([4.15, 3.05, 0.4], [4.85, 4.95, 0.6], "lamp", True)]
     parts["dock_lamp_full"] = [box([2.25, 3.05, 0.4], [2.95, 4.95, 0.6], "cyan", True)]
     return parts

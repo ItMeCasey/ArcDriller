@@ -62,8 +62,8 @@ public class ChargingStationBlockEntity extends BlockEntity {
             return;
         }
         BlockState now = getBlockState();
-        boolean battery = drill.getItem() instanceof BatteryPackItem;
-        BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty() && !battery)
+        int battery = drill.getItem() instanceof BatteryPackItem pack ? pack.tier() : 0;
+        BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty() && battery == 0)
                 .setValue(ChargingStationBlock.BATTERY, battery)
                 .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill), ArcDrillItem.capacity(drill)))
                 .setValue(ChargingStationBlock.CHARGING, charging);

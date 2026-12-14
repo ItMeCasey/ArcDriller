@@ -196,16 +196,19 @@ public final class ShotTour {
         });
         then(30, () -> camera(true));
         shot(5, "dock_side");
-        then(1, () -> onServer(server -> {
-            if (server.overworld().getBlockEntity(new BlockPos(0, g, 3)) instanceof ChargingStationBlockEntity station) {
-                station.undock();
-                ItemStack pack = new ItemStack(ModContent.BATTERIES.get(0));
-                ArcDrillItem.setEnergy(pack, DrillRules.BATTERY_CAPACITY / 2);
-                station.setEnergy(DrillRules.STATION_CAPACITY);
-                station.dock(pack);
-            }
-        }));
-        shot(20, "dock_battery");
+        for (int tier = 1; tier <= DrillRules.BATTERY_TIERS; tier++) {
+            int docked = tier;
+            then(1, () -> onServer(server -> {
+                if (server.overworld().getBlockEntity(new BlockPos(0, g, 3)) instanceof ChargingStationBlockEntity station) {
+                    station.undock();
+                    ItemStack pack = new ItemStack(ModContent.BATTERIES.get(docked - 1));
+                    ArcDrillItem.setEnergy(pack, DrillRules.batteryCapacity(docked) / 2);
+                    station.setEnergy(DrillRules.STATION_CAPACITY);
+                    station.dock(pack);
+                }
+            }));
+            shot(20, "dock_battery_" + tier);
+        }
         // the assembly table, from the front corner
         then(5, () -> {
             server("kill @e[type=!player]", "setblock 0 " + g + " 3 arcdriller:assembly_table[facing=north]",

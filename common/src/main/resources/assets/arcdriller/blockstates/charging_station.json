@@ -66,10 +66,37 @@
     {
       "when": {
         "facing": "north",
-        "battery": "true"
+        "battery": "1"
       },
       "apply": {
-        "model": "arcdriller:block/dock_battery"
+        "model": "arcdriller:block/dock_battery_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "battery": "2"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "battery": "3"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "battery": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_4"
       }
     },
     {
@@ -145,10 +172,40 @@
     {
       "when": {
         "facing": "east",
-        "battery": "true"
+        "battery": "1"
       },
       "apply": {
-        "model": "arcdriller:block/dock_battery",
+        "model": "arcdriller:block/dock_battery_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "battery": "2"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "battery": "3"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "battery": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_4",
         "y": 90
       }
     },
@@ -225,10 +282,40 @@
     {
       "when": {
         "facing": "south",
-        "battery": "true"
+        "battery": "1"
       },
       "apply": {
-        "model": "arcdriller:block/dock_battery",
+        "model": "arcdriller:block/dock_battery_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "battery": "2"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "battery": "3"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "battery": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_4",
         "y": 180
       }
     },
@@ -305,10 +392,40 @@
     {
       "when": {
         "facing": "west",
-        "battery": "true"
+        "battery": "1"
       },
       "apply": {
-        "model": "arcdriller:block/dock_battery",
+        "model": "arcdriller:block/dock_battery_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "battery": "2"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "battery": "3"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "battery": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery_4",
         "y": 270
       }
     }

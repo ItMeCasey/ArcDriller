@@ -118,7 +118,8 @@ def dock_models():
             part(f"dock_bar_{level}", charge="|".join(str(v) for v in range(level, 5)))
         part("dock_lamp_charging", charging="true")
         part("dock_lamp_full", charging="false", charge="4")
-        part("dock_battery", battery="true")
+        for tier in range(1, 5):
+            part(f"dock_battery_{tier}", battery=str(tier))
     write(ASSETS / "blockstates/charging_station.json", {"multipart": parts})
 
 

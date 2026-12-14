@@ -176,9 +176,14 @@ public final class SelfTest {
         ChargingStationBlockEntity.serverTick(level, stationPos, level.getBlockState(stationPos), station);
         BlockState docked = level.getBlockState(stationPos);
         check("dock_charges_battery", ArcDrillItem.energy(station.drill()) == DrillRules.CHARGE_RATE);
-        check("dock_shows_battery", docked.getValue(ChargingStationBlock.BATTERY) && !docked.getValue(ChargingStationBlock.DOCKED));
+        check("dock_shows_battery", docked.getValue(ChargingStationBlock.BATTERY) == 1 && !docked.getValue(ChargingStationBlock.DOCKED));
         check("dock_returns_battery", station.undock().is(ModContent.BATTERIES.get(0))
-                && !level.getBlockState(stationPos).getValue(ChargingStationBlock.BATTERY));
+                && level.getBlockState(stationPos).getValue(ChargingStationBlock.BATTERY) == 0);
+        for (int tier = 2; tier <= DrillRules.BATTERY_TIERS; tier++) {
+            station.dock(new ItemStack(ModContent.BATTERIES.get(tier - 1)));
+            check("dock_shows_tier_" + tier, level.getBlockState(stationPos).getValue(ChargingStationBlock.BATTERY) == tier);
+            station.undock();
+        }
         level.setBlock(stationPos, Blocks.AIR.defaultBlockState(), 3);
     }
 
