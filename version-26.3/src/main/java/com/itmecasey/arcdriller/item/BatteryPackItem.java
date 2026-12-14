@@ -12,13 +12,20 @@ import net.minecraft.world.item.component.TooltipDisplay;
 
 /** A carried store of FE. A drill that is drilling tops itself up from any in its holder's inventory. */
 public class BatteryPackItem extends Item {
-    public BatteryPackItem(Properties properties) {
+    private final int capacity;
+
+    public BatteryPackItem(Properties properties, int tier) {
         super(properties);
+        this.capacity = DrillRules.batteryCapacity(tier);
+    }
+
+    public int capacity() {
+        return capacity;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.arcdriller.energy", ArcDrillItem.energy(stack), DrillRules.BATTERY_CAPACITY)
+        tooltip.accept(Component.translatable("tooltip.arcdriller.energy", ArcDrillItem.energy(stack), capacity)
                 .withStyle(ChatFormatting.AQUA));
     }
 
@@ -29,7 +36,7 @@ public class BatteryPackItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.min(13, Math.round(13.0F * ArcDrillItem.energy(stack) / DrillRules.BATTERY_CAPACITY));
+        return Math.min(13, Math.round(13.0F * ArcDrillItem.energy(stack) / capacity));
     }
 
     @Override

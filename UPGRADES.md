@@ -28,10 +28,19 @@ Silk Touch and Auto-smelt: +50% energy each.
   right, or above.
 - Blocks the drill cannot break are left standing. It stops when the energy runs out.
 - The settings page can turn Width, Height and Depth down without removing the chip.
-- The dock charges at 20,000 FE a tick, so a Capacity V drill takes about two minutes from empty, if the power keeps up.
+- The dock charges at 100,000 FE a tick, so a Capacity V drill takes about 25 seconds from empty, if the power keeps up.
 
-## Battery Pack
+## Battery Packs
 
-A carried item holding 25,000,000 FE. While a drill is drilling it tops itself up from any battery pack in the inventory, up to
-100,000 FE a tick. The Charging Station charges one in its cradle the same way it charges a drill. The station holds 2,000,000 FE and
-takes in 20,000 FE/tick.
+Carried items. While a drill is drilling it tops itself up from any battery pack in the inventory, up to 100,000 FE a tick.
+The Charging Station charges one in its cradle the same way it charges a drill. The station holds 10,000,000 FE and takes in
+100,000 FE/tick.
+
+| Tier | FE | Made from |
+|---|---|---|
+| I | 25,000,000 | 4 iron ingot, 2 redstone block, 1 copper ingot |
+| II | 75,000,000 | Battery Pack I, 4 gold ingot |
+| III | 200,000,000 | Battery Pack II, 4 diamond |
+| IV | 500,000,000 | Battery Pack III, 2 netherite ingot |
+
+Upgrading a pack keeps its charge.

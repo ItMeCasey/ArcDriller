@@ -4,18 +4,20 @@ package com.itmecasey.arcdriller;
 public final class DrillRules {
     public static final int DRILL_CAPACITY = 1_000_000;
     public static final int BATTERY_CAPACITY = 25_000_000;
+    public static final int BATTERY_TIERS = 4;
     /** The most a drill takes from carried batteries in one tick of drilling. */
     public static final int BATTERY_RATE = 100_000;
     public static final int FE_PER_BLOCK = 200;
     /** How far the drill reaches, in blocks. */
     public static final double RANGE = 6.0;
-    public static final int STATION_CAPACITY = 2_000_000;
-    public static final int STATION_INPUT = 20_000;
-    public static final int CHARGE_RATE = 20_000;
+    public static final int STATION_CAPACITY = 10_000_000;
+    public static final int STATION_INPUT = 100_000;
+    public static final int CHARGE_RATE = 100_000;
 
     private static final int MIN_TICKS = 4;
     private static final int MAX_TICKS = 40;
     private static final int MAX_POPS = 8;
+    private static final int[] BATTERY_CAPACITIES = {BATTERY_CAPACITY, 75_000_000, 200_000_000, 500_000_000};
 
     private DrillRules() {
     }
@@ -26,6 +28,11 @@ public final class DrillRules {
             return -1;
         }
         return Math.clamp(Math.round(hardness * 6.0F), MIN_TICKS, MAX_TICKS);
+    }
+
+    /** FE a battery pack of this tier holds, 1 to {@link #BATTERY_TIERS}. */
+    public static int batteryCapacity(int tier) {
+        return BATTERY_CAPACITIES[tier - 1];
     }
 
     /** Pops heard for a cut: one for one block, and only slowly more as the cut grows. */

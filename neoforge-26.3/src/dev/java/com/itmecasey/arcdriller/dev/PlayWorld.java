@@ -106,8 +106,8 @@ public final class PlayWorld {
                     "speed", 3, "fortune", 3)));
             player.getInventory().setItem(2, drill(Map.of("capacity", 5, "width", 5, "height", 5, "depth", 5, "range", 5,
                     "speed", 5, "fortune", 5, "efficiency", 5, "auto_smelt", 1)));
-            for (int slot = 3; slot <= 4; slot++) {
-                ItemStack pack = new ItemStack(ModContent.BATTERY);
+            for (int slot = 3; slot < 3 + DrillRules.BATTERY_TIERS; slot++) {
+                ItemStack pack = new ItemStack(ModContent.BATTERIES.get(slot - 3));
                 ArcDrillItem.setEnergy(pack, Integer.MAX_VALUE);
                 player.getInventory().setItem(slot, pack);
             }

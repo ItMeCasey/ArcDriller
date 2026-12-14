@@ -3,6 +3,7 @@ package com.itmecasey.arcdriller.block;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
+import com.itmecasey.arcdriller.item.BatteryPackItem;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
@@ -61,7 +62,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
             return;
         }
         BlockState now = getBlockState();
-        boolean battery = drill.is(ModContent.BATTERY);
+        boolean battery = drill.getItem() instanceof BatteryPackItem;
         BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty() && !battery)
                 .setValue(ChargingStationBlock.BATTERY, battery)
                 .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill), ArcDrillItem.capacity(drill)))

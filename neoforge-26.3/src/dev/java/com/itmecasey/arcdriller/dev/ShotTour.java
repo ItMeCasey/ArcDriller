@@ -199,7 +199,7 @@ public final class ShotTour {
         then(1, () -> onServer(server -> {
             if (server.overworld().getBlockEntity(new BlockPos(0, g, 3)) instanceof ChargingStationBlockEntity station) {
                 station.undock();
-                ItemStack pack = new ItemStack(ModContent.BATTERY);
+                ItemStack pack = new ItemStack(ModContent.BATTERIES.get(0));
                 ArcDrillItem.setEnergy(pack, DrillRules.BATTERY_CAPACITY / 2);
                 station.setEnergy(DrillRules.STATION_CAPACITY);
                 station.dock(pack);

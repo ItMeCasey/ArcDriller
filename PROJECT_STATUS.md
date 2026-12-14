@@ -24,7 +24,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Cyan lightning grows more intense with upgrade tier (w:2)
 - [x] Upgrade chip icons for all ten augments (w:1)
 - [x] Augment effects by tier: speed, fortune, capacity, range, cut size, efficiency, silk touch, auto-smelt (w:5)
-- [x] Battery Pack: carried, feeds the drill, charged at the dock (w:3)
+- [x] Battery Packs, four tiers: carried, feed the drill, charged at the dock (w:3)
 - [x] Augments and their tiers visible on the drill model (w:4)
 - [x] Recipes and assembly table design, RECIPES.md (w:2)
 - [ ] Assembly table recipe type and the part, assembly and chip recipes (w:4)

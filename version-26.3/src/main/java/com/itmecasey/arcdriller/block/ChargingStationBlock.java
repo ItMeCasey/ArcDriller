@@ -1,6 +1,7 @@
 package com.itmecasey.arcdriller.block;
 
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.item.BatteryPackItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -92,7 +93,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ModContent.DRILL) && !stack.is(ModContent.BATTERY) || state.getValue(DOCKED) || state.getValue(BATTERY)) {
+        if (!stack.is(ModContent.DRILL) && !(stack.getItem() instanceof BatteryPackItem) || state.getValue(DOCKED) || state.getValue(BATTERY)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ChargingStationBlockEntity station) {

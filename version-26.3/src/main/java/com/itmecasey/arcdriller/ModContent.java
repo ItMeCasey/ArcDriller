@@ -6,8 +6,10 @@ import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.component.DataComponentType;
@@ -51,7 +53,8 @@ public final class ModContent {
     public static final SoundEvent TABLE_WORK = sound("assembly_table");
 
     public static final ArcDrillItem DRILL;
-    public static final BatteryPackItem BATTERY;
+    /** The battery packs, tier I first. */
+    public static final List<BatteryPackItem> BATTERIES = new ArrayList<>();
     public static final ChargingStationBlock STATION;
     public static final AssemblyTableBlock TABLE;
     public static final BlockEntityType<ChargingStationBlockEntity> STATION_ENTITY;
@@ -60,8 +63,12 @@ public final class ModContent {
         DRILL = new ArcDrillItem(itemProps("arc_drill").stacksTo(1)
                 .component(DataComponents.USE_EFFECTS, new UseEffects(true, true, 1.0F)));
         ITEMS.put("arc_drill", DRILL);
-        BATTERY = new BatteryPackItem(itemProps("battery_pack").stacksTo(1));
-        ITEMS.put("battery_pack", BATTERY);
+        for (int tier = 1; tier <= DrillRules.BATTERY_TIERS; tier++) {
+            String name = tier == 1 ? "battery_pack" : "battery_pack_" + tier;
+            BatteryPackItem battery = new BatteryPackItem(itemProps(name).stacksTo(1), tier);
+            BATTERIES.add(battery);
+            ITEMS.put(name, battery);
+        }
         STATION = new ChargingStationBlock(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id("charging_station")))
                 .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());

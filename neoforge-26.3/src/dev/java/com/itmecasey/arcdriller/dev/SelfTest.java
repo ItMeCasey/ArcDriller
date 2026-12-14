@@ -1,5 +1,12 @@
 package com.itmecasey.arcdriller.dev;
 
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.Item;
+import net.minecraft.resources.Identifier;
+import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.List;
+import java.util.ArrayList;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
@@ -133,7 +140,7 @@ public final class SelfTest {
 
     private static void battery(ServerLevel level, ServerPlayer player, BlockPos target, BlockPos stationPos) {
         player.getInventory().clearContent();
-        ItemStack pack = new ItemStack(ModContent.BATTERY);
+        ItemStack pack = new ItemStack(ModContent.BATTERIES.get(0));
         ArcDrillItem.setEnergy(pack, Integer.MAX_VALUE);
         check("battery_fills", ArcDrillItem.energy(pack) == DrillRules.BATTERY_CAPACITY);
         player.getInventory().setItem(9, pack);
@@ -144,15 +151,33 @@ public final class SelfTest {
                 && ArcDrillItem.energy(pack) + ArcDrillItem.energy(empty) == DrillRules.BATTERY_CAPACITY - DrillRules.FE_PER_BLOCK);
         player.getInventory().clearContent();
 
+        String[] materials = {"gold_ingot", "diamond", "netherite_ingot"};
+        int[] counts = {4, 4, 2};
+        for (int tier = 2; tier <= DrillRules.BATTERY_TIERS; tier++) {
+            ItemStack old = new ItemStack(ModContent.BATTERIES.get(tier - 2));
+            ArcDrillItem.setEnergy(old, 1234);
+            Item material = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(materials[tier - 2]));
+            List<ItemStack> grid = new ArrayList<>();
+            grid.add(old);
+            for (int i = 0; i < 8; i++) {
+                grid.add(i < counts[tier - 2] ? new ItemStack(material) : ItemStack.EMPTY);
+            }
+            CraftingInput input = CraftingInput.of(3, 3, grid);
+            ItemStack made = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level)
+                    .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+            check("battery_tier_" + tier + "_keeps_charge",
+                    made.is(ModContent.BATTERIES.get(tier - 1)) && ArcDrillItem.energy(made) == 1234);
+        }
+
         level.setBlock(stationPos, ModContent.STATION.defaultBlockState(), 3);
         ChargingStationBlockEntity station = (ChargingStationBlockEntity) level.getBlockEntity(stationPos);
         station.setEnergy(DrillRules.STATION_CAPACITY);
-        station.dock(new ItemStack(ModContent.BATTERY));
+        station.dock(new ItemStack(ModContent.BATTERIES.get(0)));
         ChargingStationBlockEntity.serverTick(level, stationPos, level.getBlockState(stationPos), station);
         BlockState docked = level.getBlockState(stationPos);
         check("dock_charges_battery", ArcDrillItem.energy(station.drill()) == DrillRules.CHARGE_RATE);
         check("dock_shows_battery", docked.getValue(ChargingStationBlock.BATTERY) && !docked.getValue(ChargingStationBlock.DOCKED));
-        check("dock_returns_battery", station.undock().is(ModContent.BATTERY)
+        check("dock_returns_battery", station.undock().is(ModContent.BATTERIES.get(0))
                 && !level.getBlockState(stationPos).getValue(ChargingStationBlock.BATTERY));
         level.setBlock(stationPos, Blocks.AIR.defaultBlockState(), 3);
     }

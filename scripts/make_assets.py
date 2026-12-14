@@ -127,6 +127,33 @@ def dock_models():
 for part in PARTS:
     item(part, "minecraft:item/generated", f"{MOD}:item/{part}")
 
+def battery_tiers():
+    """Tiers II to IV: the tier I art with its glowing cells recolored, and their upgrade recipes."""
+    base = Image.open(ASSETS / "textures/item/battery_pack.png").convert("RGBA")
+    colors = {2: (110, 255, 110), 3: (205, 130, 255), 4: (255, 90, 80)}
+    materials = {2: "gold_ingot", 3: "diamond", 4: "netherite_ingot"}
+    counts = {2: 4, 3: 4, 4: 2}
+    for tier, color in colors.items():
+        image = base.copy()
+        pixels = image.load()
+        for y in range(image.height):
+            for x in range(image.width):
+                r, g, b, a = pixels[x, y]
+                if a and g > 120 and b > 120 and g - r > 50:  # the cyan cells
+                    light = max(g, b) / 255
+                    pale = r / 255  # keep the near-white highlights pale
+                    pixels[x, y] = tuple(int(c * light + (255 - c) * pale * light) for c in color) + (a,)
+        image.save(ASSETS / f"textures/item/battery_pack_{tier}.png")
+        item(f"battery_pack_{tier}", "minecraft:item/generated", f"{MOD}:item/battery_pack_{tier}")
+        previous = "battery_pack" if tier == 2 else f"battery_pack_{tier - 1}"
+        # transmute keeps the charge of the pack being upgraded
+        write(RES / f"data/{MOD}/recipe/battery_pack_{tier}.json", {
+            "type": "minecraft:crafting_transmute", "category": "misc", "input": f"{MOD}:{previous}",
+            "material": f"minecraft:{materials[tier]}", "material_count": counts[tier],
+            "result": {"id": f"{MOD}:battery_pack_{tier}"}})
+
+
+battery_tiers()
 drill_texture().save(ASSETS / "textures/item/arc_drill.png")
 drill_model()
 
@@ -144,7 +171,10 @@ write(ASSETS / "sounds.json", {name: {"subtitle": f"subtitles.{MOD}.{name}",
 write(ASSETS / "lang/en_us.json", {
     "itemGroup.arcdriller": "Arc Driller",
     "item.arcdriller.arc_drill": "Arc Drill",
-    "item.arcdriller.battery_pack": "Battery Pack",
+    "item.arcdriller.battery_pack": "Battery Pack I",
+    "item.arcdriller.battery_pack_2": "Battery Pack II",
+    "item.arcdriller.battery_pack_3": "Battery Pack III",
+    "item.arcdriller.battery_pack_4": "Battery Pack IV",
     "block.arcdriller.charging_station": "Charging Station",
     "block.arcdriller.assembly_table": "Assembly Table",
     "item.arcdriller.copper_coil": "Copper Coil",

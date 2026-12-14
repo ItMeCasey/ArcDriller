@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.client.ReturningItems;
+import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.DrillMining;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import java.util.Map;
@@ -84,10 +85,12 @@ public final class NeoForgeArcDriller {
                         new Upgrades(access.getResource().getOrDefault(ModContent.AUGMENTS, Map.of())).capacity(), DrillRules.CHARGE_RATE, 0),
                 ModContent.DRILL);
         // a battery pack can also give its energy back to other mods' machines
-        event.registerItem(Capabilities.Energy.ITEM,
-                (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY, DrillRules.BATTERY_CAPACITY,
-                        DrillRules.BATTERY_RATE, DrillRules.BATTERY_RATE),
-                ModContent.BATTERY);
+        for (BatteryPackItem battery : ModContent.BATTERIES) {
+            event.registerItem(Capabilities.Energy.ITEM,
+                    (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY, battery.capacity(),
+                            DrillRules.BATTERY_RATE, DrillRules.BATTERY_RATE),
+                    battery);
+        }
     }
 
     /** The station as cables see it: energy goes in, none comes out. */

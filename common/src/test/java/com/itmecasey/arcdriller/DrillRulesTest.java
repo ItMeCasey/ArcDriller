@@ -14,6 +14,13 @@ class DrillRulesTest {
     }
 
     @Test
+    void eachBatteryTierHoldsMore() {
+        for (int tier = 2; tier <= DrillRules.BATTERY_TIERS; tier++) {
+            assertEquals(true, DrillRules.batteryCapacity(tier) > DrillRules.batteryCapacity(tier - 1));
+        }
+    }
+
+    @Test
     void popsGrowSlowlyWithTheCut() {
         assertEquals(1, DrillRules.pops(1));
         assertEquals(3, DrillRules.pops(8));
@@ -31,9 +38,9 @@ class DrillRulesTest {
 
     @Test
     void chargingNeverOverfillsOrOverdraws() {
-        assertEquals(DrillRules.CHARGE_RATE, DrillRules.chargeAmount(100_000, 0, DrillRules.DRILL_CAPACITY));
+        assertEquals(DrillRules.CHARGE_RATE, DrillRules.chargeAmount(1_000_000, 0, DrillRules.DRILL_CAPACITY));
         assertEquals(30, DrillRules.chargeAmount(30, 0, DrillRules.DRILL_CAPACITY));
-        assertEquals(7, DrillRules.chargeAmount(100_000, DrillRules.DRILL_CAPACITY - 7, DrillRules.DRILL_CAPACITY));
+        assertEquals(7, DrillRules.chargeAmount(1_000_000, DrillRules.DRILL_CAPACITY - 7, DrillRules.DRILL_CAPACITY));
         assertEquals(0, DrillRules.chargeAmount(10_000, DrillRules.DRILL_CAPACITY, DrillRules.DRILL_CAPACITY));
     }
 }
