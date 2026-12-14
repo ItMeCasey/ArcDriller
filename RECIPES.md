@@ -121,7 +121,6 @@ Rules:
 ## What building this needs
 
 - Items for the eight new parts, three assemblies and the chips (the chips share the icons already cut).
-- Icons for Emitter Head, Grip Assembly and Power Pack.
 - The recipe type, the table menu, and the augment data on the drill.
 - Recipe viewer pages (BEI, JEI, REI, EMI) for the assembly category and ModJS support, then KubeJS.
 - What each tier actually does (speed, reach, cut size, energy) is not decided yet.
