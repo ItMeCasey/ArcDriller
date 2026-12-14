@@ -6,7 +6,7 @@ Spend: none
 
 ## Foundation
 - [x] Design plan and decisions written (w:1)
-- [~] Local repository, license and readme (w:1)
+- [x] Local repository, license and readme (w:1)
 - [ ] GitHub repository (w:1)
 - [ ] NeoForge 26.3 module builds (w:2)
 - [ ] CI and release workflows (w:2)
