@@ -48,18 +48,10 @@ The drill comes out empty and is charged at the dock. Its crafting table recipe 
 
 ## Upgrades (Assembly Table)
 
-Tier I is a **Control Board** plus 4 redstone dust plus the augment's own ingredient. Each later tier is the previous
-chip, the tier's material, and the augment's ingredient again.
+One chip per augment. The level is how many of that chip are fitted: a stack of 3 Speed chips is Speed III. Silk Touch and
+Auto-smelt have one level. Every chip is a **Control Board**, 4 redstone dust and the augment's own ingredient.
 
-| Tier | Tier material |
-|---|---|
-| I | **Control Board**, 4 redstone dust |
-| II | previous chip, 4 gold ingot |
-| III | previous chip, 2 diamond, **Capacitor Bank Cell** |
-| IV | previous chip, 4 diamond, **Cryo Coil** |
-| V | previous chip, netherite ingot, **Singularity Lens** |
-
-| Augment (tiers I to V) | Own ingredient, added at every tier |
+| Augment | Own ingredient |
 |---|---|
 | Speed | 2 **Copper Coil** |
 | Fortune | 1 lapis block |
@@ -70,7 +62,7 @@ chip, the tier's material, and the augment's ingredient again.
 | Depth | 1 **Emitter Barrel** |
 | Efficiency | 2 **Power Conduit** |
 
-| One-tier augment | Ingredients |
+| One-level augment | Ingredients |
 |---|---|
 | Silk Touch | **Control Board**, **Quartz Lens**, 4 feather, 2 emerald |
 | Auto-smelt | **Control Board**, blast furnace, 2 blaze rod, 2 magma cream |
@@ -112,8 +104,7 @@ Nothing has to be laid out by hand. The server checks the ingredients again befo
 4. Taking the chip out removes the upgrade and gives the chip back.
 
 Rules:
-- A slot holds one chip of any tier. Swapping in a higher tier returns the old one.
-- Tiers are gated by crafting only: a tier V chip was built from the tier IV chip.
+- A slot holds a stack of its chip, up to 5; the count is the level.
 - Silk Touch and Fortune exclude each other: with one fitted, the other slot refuses.
 - The fitted chips are stored on the drill, so they stay with it everywhere.
 - Lowering Capacity trims the stored charge to the new size.
@@ -121,7 +112,7 @@ Rules:
 
 ## What building this needs
 
-- Items for the eight new parts, three assemblies and the chips (the chips share the icons already cut).
+- Items for the eight new parts, three assemblies and the ten chips (built).
 - The recipe type, the table menu, and the augment data on the drill.
 - Recipe viewer pages (BEI, JEI, REI, EMI) for the assembly category and ModJS support, then KubeJS.
 - Tier effects: see UPGRADES.md.

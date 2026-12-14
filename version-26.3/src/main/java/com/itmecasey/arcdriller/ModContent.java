@@ -54,7 +54,7 @@ public final class ModContent {
         }
     };
 
-    /** The augments with five tiers, then those with one. */
+    /** The augments with five levels, then those with one. */
     public static final List<String> TIERED_AUGMENTS = List.of("speed", "fortune", "capacity", "range", "width", "height",
             "depth", "efficiency");
     public static final List<String> SINGLE_AUGMENTS = List.of("silk_touch", "auto_smelt");
@@ -99,19 +99,17 @@ public final class ModContent {
                 "emitter_barrel", "focusing_prongs", "emitter_head", "grip_assembly", "power_pack"}) {
             ITEMS.put(name, new Item(itemProps(name)));
         }
-        for (String augment : TIERED_AUGMENTS) {
-            for (int tier = 1; tier <= 5; tier++) {
-                chip(augment + "_upgrade_" + tier, augment, tier);
-            }
-        }
-        SINGLE_AUGMENTS.forEach(augment -> chip(augment + "_upgrade", augment, 1));
+        // a stack of chips is one level a chip
+        TIERED_AUGMENTS.forEach(augment -> chip(augment, 5));
+        SINGLE_AUGMENTS.forEach(augment -> chip(augment, 1));
     }
 
     private ModContent() {
     }
 
-    private static void chip(String name, String augment, int tier) {
-        ITEMS.put(name, new UpgradeChipItem(itemProps(name).stacksTo(16), augment, tier));
+    private static void chip(String augment, int levels) {
+        String name = augment + "_upgrade";
+        ITEMS.put(name, new UpgradeChipItem(itemProps(name).stacksTo(levels), augment));
     }
 
     private static Item.Properties itemProps(String name) {

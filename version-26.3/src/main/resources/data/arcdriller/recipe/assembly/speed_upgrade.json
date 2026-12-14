@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:control_board",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "ingredient": "arcdriller:copper_coil",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "arcdriller:speed_upgrade",
+    "count": 1
+  }
+}

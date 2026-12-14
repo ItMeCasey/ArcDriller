@@ -32,6 +32,7 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
   emitter head (barrel, prongs, Arc Exciter, Quartz Lens), grip (pistol grip, trigger), power pack (battery pack,
   Capacitor Bank Cell, conduit), then the Laser Drill (chassis, those three, Flux Resonator, control board). Copper
   Coil and Insulated Casing go into the smaller parts; Singularity Lens and Cryo Coil are for high-tier upgrades.
+- Chips (Casey, 2026-12-14): no tier pips and no tier items; one chip per augment, and the stack size is the level.
 - Recipes and the assembly table design: see RECIPES.md.
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.

@@ -163,8 +163,10 @@ public final class SelfTest {
                 wrong.add(holder.id().identifier().toString());
             }
         }
-        // 16 parts, 3 assemblies, the drill, 8 augments of five tiers and 2 of one
-        check("assembly_recipe_count_" + count, count == 62);
+        // 16 parts, 3 assemblies, the drill and a chip for each of the 10 augments
+        check("assembly_recipe_count_" + count, count == 30);
+        check("chips_stack_to_their_levels", new ItemStack(BuiltInRegistries.ITEM.getValue(ModContent.id("speed_upgrade"))).getMaxStackSize() == 5
+                && new ItemStack(BuiltInRegistries.ITEM.getValue(ModContent.id("silk_touch_upgrade"))).getMaxStackSize() == 1);
         check("assembly_recipes_build " + wrong, wrong.isEmpty());
     }
 

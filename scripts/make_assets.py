@@ -22,7 +22,6 @@ NEW_PARTS = {"drill_chassis": "Drill Chassis", "pistol_grip": "Pistol Grip", "tr
 TIERED = {"speed": "Speed", "fortune": "Fortune", "capacity": "Capacity", "range": "Range", "width": "Width",
           "height": "Height", "depth": "Depth", "efficiency": "Efficiency"}
 SINGLE = {"silk_touch": "Silk Touch", "auto_smelt": "Auto-smelt"}
-ROMAN = ["I", "II", "III", "IV", "V"]
 
 
 def write(path, data):
@@ -198,9 +197,7 @@ write(ASSETS / "lang/en_us.json", {
     "item.arcdriller.cryo_coil": "Cryo-Coil",
     "tooltip.arcdriller.energy": "%s / %s FE",
     **{f"item.arcdriller.{part}": name for part, name in NEW_PARTS.items()},
-    **{f"item.arcdriller.{augment}_upgrade_{tier}": f"{name} Upgrade {ROMAN[tier - 1]}"
-       for augment, name in TIERED.items() for tier in range(1, 6)},
-    **{f"item.arcdriller.{augment}_upgrade": f"{name} Upgrade" for augment, name in SINGLE.items()},
+    **{f"item.arcdriller.{augment}_upgrade": f"{name} Upgrade" for augment, name in {**TIERED, **SINGLE}.items()},
     "subtitles.arcdriller.beam_hum": "Drill beam hums",
     "subtitles.arcdriller.dock_hum": "Charging Station hums",
     "subtitles.arcdriller.block_pop": "Block pops",
@@ -232,29 +229,26 @@ shaped("charging_station", ["C C", "CBC", "ISI"],
 for part in NEW_PARTS:
     item(part, "minecraft:item/generated", f"{MOD}:item/{part}")
 
-def tiered_chip(augment, tier):
-    """The augment's chip art with one pip for each tier along the bottom."""
-    source = f"{augment}_upgrade"
+def counted_art_chip(augment):
+    """Speed and Fortune have two pictures: the plainer one for levels I to III, the brighter one from IV."""
+    name = f"{augment}_upgrade"
+    for suffix in ("low", "high"):
+        write(ASSETS / f"models/item/{name}_{suffix}.json",
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{name}_{suffix}"}})
+
+    def model(suffix):
+        return {"type": "minecraft:model", "model": f"{MOD}:item/{name}_{suffix}"}
+
+    write(RES / f"assets/{MOD}/items/{name}.json", {"model": {
+        "type": "minecraft:range_dispatch", "property": "minecraft:count", "normalize": False,
+        "entries": [{"threshold": 4, "model": model("high")}], "fallback": model("low")}})
+
+
+for augment in [*TIERED, *SINGLE]:
     if augment in ("speed", "fortune"):
-        source += "_high" if tier > 3 else "_low"
-    image = Image.open(ASSETS / f"textures/item/{source}.png").convert("RGBA")
-    d = ImageDraw.Draw(image)
-    size = image.width // 16
-    left = (image.width - (tier * 2 - 1) * size * 3 // 2) // 2
-    for pip in range(tier):
-        x, y = left + pip * size * 3, image.height - size * 2
-        d.rectangle([x, y, x + size * 2 - 1, y + size * 2 - 1], fill=(20, 21, 27, 255))
-        d.rectangle([x + 1, y + 1, x + size * 2 - 2, y + size * 2 - 2], fill=(255, 214, 90, 255))
-    name = f"{augment}_upgrade_{tier}"
-    image.save(ASSETS / f"textures/item/{name}.png")
-    item(name, "minecraft:item/generated", f"{MOD}:item/{name}")
-
-
-for augment in TIERED:
-    for tier in range(1, 6):
-        tiered_chip(augment, tier)
-for augment in SINGLE:
-    item(f"{augment}_upgrade", "minecraft:item/generated", f"{MOD}:item/{augment}_upgrade")
+        counted_art_chip(augment)
+    else:
+        item(f"{augment}_upgrade", "minecraft:item/generated", f"{MOD}:item/{augment}_upgrade")
 
 
 def assembly(name, category, *ingredients):
@@ -295,12 +289,8 @@ def assembly_recipes():
            "range": [(1, "quartz_lens")], "width": [(1, "focusing_prongs"), (1, m + "piston")],
            "height": [(1, "focusing_prongs"), (1, m + "sticky_piston")], "depth": [(1, "emitter_barrel")],
            "efficiency": [(2, "power_conduit")]}
-    materials = {1: [(1, "control_board"), (4, redstone)], 2: [(4, gold)], 3: [(2, diamond), (1, "capacitor_bank_cell")],
-                 4: [(4, diamond), (1, "cryo_coil")], 5: [(1, m + "netherite_ingot"), (1, "singularity_lens")]}
     for augment, ingredients in own.items():
-        for tier in range(1, 6):
-            previous = [(1, f"{augment}_upgrade_{tier - 1}")] if tier > 1 else []
-            assembly(f"{augment}_upgrade_{tier}", "upgrade", *previous, *materials[tier], *ingredients)
+        assembly(f"{augment}_upgrade", "upgrade", (1, "control_board"), (4, redstone), *ingredients)
     assembly("silk_touch_upgrade", "upgrade", (1, "control_board"), (1, "quartz_lens"), (4, m + "feather"), (2, m + "emerald"))
     assembly("auto_smelt_upgrade", "upgrade", (1, "control_board"), (1, m + "blast_furnace"), (2, m + "blaze_rod"),
              (2, m + "magma_cream"))

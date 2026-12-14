@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "upgrade",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:control_board",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 4
+    },
+    {
+      "ingredient": "arcdriller:emitter_barrel",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:depth_upgrade",
+    "count": 1
+  }
+}
