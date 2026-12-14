@@ -9,8 +9,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 
-/** Tells clients what a drill just pulled out of a block, so they can show it flying back along the beam. */
-public record HarvestPayload(int playerId, BlockPos pos, List<ItemStack> drops) implements CustomPacketPayload {
+/**
+ * Tells clients what a drill just broke: how many blocks, for one pop each, and what came out of them, to show flying back
+ * along the beam.
+ */
+public record HarvestPayload(int playerId, BlockPos pos, List<ItemStack> drops, int blocks) implements CustomPacketPayload {
     /** More stacks than this are not worth drawing. */
     public static final int MAX_DROPS = 8;
     public static final Type<HarvestPayload> TYPE = new Type<>(ModContent.id("harvest"));
@@ -18,6 +21,7 @@ public record HarvestPayload(int playerId, BlockPos pos, List<ItemStack> drops) 
             ByteBufCodecs.VAR_INT, HarvestPayload::playerId,
             BlockPos.STREAM_CODEC, HarvestPayload::pos,
             ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_DROPS)), HarvestPayload::drops,
+            ByteBufCodecs.VAR_INT, HarvestPayload::blocks,
             HarvestPayload::new);
 
     @Override

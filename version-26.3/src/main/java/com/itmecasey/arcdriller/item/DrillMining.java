@@ -1,6 +1,5 @@
 package com.itmecasey.arcdriller.item;
 
-import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import java.util.ArrayList;
@@ -12,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -33,12 +31,12 @@ public final class DrillMining {
 
     public static Permission permission = (level, player, pos, state) -> true;
 
-    /** Tells the loader what a drill harvested, for the clients' beam effect. */
+    /** Tells the loader what a drill broke and harvested, for the clients' beam effect and pops. */
     public interface Harvest {
-        void show(ServerPlayer player, BlockPos pos, List<ItemStack> drops);
+        void show(ServerPlayer player, BlockPos pos, List<ItemStack> drops, int blocks);
     }
 
-    public static Harvest harvest = (player, pos, drops) -> { };
+    public static Harvest harvest = (player, pos, drops, blocks) -> { };
 
     private record Progress(BlockPos pos, long gameTime, int ticks) {
     }
@@ -112,13 +110,10 @@ public final class DrillMining {
         if (broken == 0) {
             return false;
         }
-        level.playSound(null, pos, ModContent.BLOCK_POP, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.25F);
+        // copied first: adding to the inventory empties the stacks
+        List<ItemStack> shown = haul.stream().limit(HarvestPayload.MAX_DROPS).map(ItemStack::copy).toList();
+        harvest.show(player, pos.immutable(), shown, broken);
         if (!creative) {
-            // copied first: adding to the inventory empties the stacks
-            List<ItemStack> shown = haul.stream().limit(HarvestPayload.MAX_DROPS).map(ItemStack::copy).toList();
-            if (!shown.isEmpty()) {
-                harvest.show(player, pos.immutable(), shown);
-            }
             for (ItemStack drop : haul) {
                 if (!player.getInventory().add(drop) && !drop.isEmpty()) {
                     Block.popResource(level, player.blockPosition(), drop);
@@ -129,17 +124,21 @@ public final class DrillMining {
         return true;
     }
 
-    /** The drillable blocks of the cut behind a face, the targeted block first. */
-    private static List<BlockPos> cut(ServerPlayer player, Upgrades upgrades, BlockPos pos, Direction face) {
+    /** Where a block of the cut is: {@code face} is the side drilled, {@code looking} the way the player is turned. */
+    public static BlockPos place(BlockPos pos, Direction face, Direction looking, Upgrades.Offset offset) {
         Direction forward = face.getOpposite();
         // on a floor or ceiling, "up" the cut is the way the player is looking
-        Direction heading = forward.getAxis().isHorizontal() ? forward : player.getDirection();
-        Direction right = heading.getClockWise();
+        Direction heading = forward.getAxis().isHorizontal() ? forward : looking;
         Direction up = forward.getAxis().isHorizontal() ? Direction.UP : heading;
+        return pos.relative(heading.getClockWise(), offset.right()).relative(up, offset.up()).relative(forward, offset.forward());
+    }
+
+    /** The drillable blocks of the cut behind a face, the targeted block first. */
+    private static List<BlockPos> cut(ServerPlayer player, Upgrades upgrades, BlockPos pos, Direction face) {
         ServerLevel level = player.level();
         List<BlockPos> blocks = new ArrayList<>();
         for (Upgrades.Offset offset : upgrades.cut()) {
-            BlockPos at = pos.relative(right, offset.right()).relative(up, offset.up()).relative(forward, offset.forward());
+            BlockPos at = place(pos, face, player.getDirection(), offset);
             if (level.isInWorldBounds(at) && level.isLoaded(at) && drillable(level, at, level.getBlockState(at))) {
                 blocks.add(at.immutable());
             }

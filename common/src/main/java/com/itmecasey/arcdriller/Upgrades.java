@@ -59,6 +59,16 @@ public record Upgrades(Map<String, Integer> fitted) {
         return DEPTH[tier("depth")];
     }
 
+    /** How far up the tiers the whole drill is, 0 bare to 1 with everything fitted. The beam grows with it. */
+    public double power() {
+        int total = 0;
+        for (String augment : fitted.keySet()) {
+            total += tier(augment);
+        }
+        // eight augments of five tiers, and two of one
+        return Math.min(1.0, total / 42.0);
+    }
+
     /** FE taken for each block broken. */
     public int energyPerBlock() {
         double cost = DrillRules.FE_PER_BLOCK

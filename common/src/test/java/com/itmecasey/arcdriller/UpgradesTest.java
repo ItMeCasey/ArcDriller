@@ -21,6 +21,8 @@ class UpgradesTest {
         assertEquals(DrillRules.breakTicks(50.0F), none.breakTicks(50.0F, 1));
         assertEquals(6, none.range());
         assertEquals(1, none.cut().size());
+        assertEquals(0.0, none.power());
+        assertEquals(5 / 42.0, with("speed", 5).power());
     }
 
     @Test

@@ -21,7 +21,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Assembly table block, model and recipe (w:2)
 - [ ] Assembly table screen: fit upgrades and build parts (w:4)
 - [ ] Upgrade chips as items with their recipes, all ten augments (w:4)
-- [ ] Cyan lightning grows more intense with upgrade tier (w:2)
+- [x] Cyan lightning grows more intense with upgrade tier (w:2)
 - [x] Upgrade chip icons for all ten augments (w:1)
 - [x] Augment effects by tier: speed, fortune, capacity, range, cut size, efficiency, silk touch, auto-smelt (w:5)
 - [x] Augments and their tiers visible on the drill model (w:4)

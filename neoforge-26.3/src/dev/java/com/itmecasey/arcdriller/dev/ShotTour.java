@@ -221,6 +221,7 @@ public final class ShotTour {
         then(30, () -> camera(true));
         shot(10, "machines");
         augments(g);
+        wideBeams(g);
         then(40, () -> {
             LOGGER.info("ARCDRILLER-SHOTS done");
             Minecraft.getInstance().stop();
@@ -257,6 +258,36 @@ public final class ShotTour {
             Minecraft.getInstance().player.getInventory().setSelectedSlot(0);
         });
         shot(30, "aug_hand");
+    }
+
+    /** The beam on a big wall as the cut grows: bare, 3x3, 7x7; in first person and from the side. */
+    private static void wideBeams(int g) {
+        String wall = "fill -6 " + g + " 6 6 " + (g + 8) + " 8 minecraft:obsidian";
+        then(5, () -> {
+            server("kill @e[type=!player]", "fill -9 " + g + " -4 9 " + (g + 9) + " 9 minecraft:air", wall,
+                    "summon minecraft:armor_stand -5.5 " + (g + 2.6) + " 0.5 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-50f,2f]}");
+        });
+        for (int tier : new int[] {0, 2, 5}) {
+            then(10, () -> {
+                server(wall, "item replace entity @p weapon.mainhand with arcdriller:arc_drill[arcdriller:energy=1000000,"
+                        + "arcdriller:augments={capacity:5" + (tier == 0 ? "" : ",width:" + tier + ",height:" + tier) + "}]");
+                camera(false);
+                hud(true);
+                stand(0.0F, -19.0F);
+            });
+            then(20, () -> drilling = true);
+            shot(8, "cut_" + tier);
+            then(0, () -> {
+                camera(true);
+                hud(false);
+            });
+            shot(3, "cut_side_" + tier);
+            then(1, () -> drilling = false);
+        }
+        then(1, () -> {
+            camera(false);
+            hud(true);
+        });
     }
 
     private static void augmentShot(int g, String name, String fitted) {

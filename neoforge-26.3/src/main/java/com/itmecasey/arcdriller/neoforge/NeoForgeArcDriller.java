@@ -33,8 +33,8 @@ public final class NeoForgeArcDriller {
         DrillMining.permission = (level, player, pos, state) ->
                 !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled();
         modBus.addListener(NeoForgeArcDriller::payloads);
-        DrillMining.harvest = (player, pos, drops) ->
-                PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HarvestPayload(player.getId(), pos, drops));
+        DrillMining.harvest = (player, pos, drops, blocks) ->
+                PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HarvestPayload(player.getId(), pos, drops, blocks));
         devTools();
     }
 

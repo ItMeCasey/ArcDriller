@@ -12,7 +12,7 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
 - Dependencies: none required. Optional: BEI, JEI, REI, EMI, SMWTI (or Jade), ModJS, KubeJS. Which have a 26.3 build is
   not checked yet.
 - Beam by tier (Casey, 2026-12-14): as the drill goes up in upgrade tiers the cyan lightning gets more intense.
-  To be built with the upgrades.
+  Built: a wide or tall cut adds bolts over its face, the red stream widens, and the bolts thicken with total tiers.
 - Assembly table (Casey, 2026-12-14): a block where upgrades are fitted to the drill and parts are built.
   Upgrades are fitted only here; the charging station has no upgrade slots (decided 2026-12-14).
 - Four augments added to the design's six (Casey, 2026-12-14):

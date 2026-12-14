@@ -157,7 +157,12 @@ public final class SelfTest {
     private static void upgrades(ServerLevel level, ServerPlayer player, BlockPos target) {
         ItemStack big = fitted(Map.of("width", 2, "height", 2, "depth", 2, "capacity", 5));
         check("capacity_fills_higher", ArcDrillItem.energy(big) == 1_000_000);
+        DrillMining.Harvest real = DrillMining.harvest;
+        int[] pops = new int[1];
+        DrillMining.harvest = (who, at, drops, blocks) -> pops[0] += blocks;
         check("cut_3x3x3", cut(player, big, target, Blocks.STONE) == 27);
+        DrillMining.harvest = real;
+        check("one_pop_per_block", pops[0] == 27);
         check("cut_drops", player.getInventory().countItem(Items.COBBLESTONE) == 27);
         check("cut_uses_energy", ArcDrillItem.energy(big) == 1_000_000 - 27 * DrillRules.FE_PER_BLOCK);
         ArcDrillItem.setEnergy(big, 5 * DrillRules.FE_PER_BLOCK);

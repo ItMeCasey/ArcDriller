@@ -25,6 +25,7 @@ public final class ReturningItems {
         if (minecraft.level == null) {
             return;
         }
+        MachineSounds.pops(payload.pos(), payload.blocks());
         double now = minecraft.level.getGameTime();
         for (int i = 0; i < payload.drops().size(); i++) {
             // stagger several drops so they string out along the stream

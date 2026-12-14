@@ -1,9 +1,11 @@
 package com.itmecasey.arcdriller.client;
 
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.beam.BeamMath;
 import com.itmecasey.arcdriller.beam.Vec;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
+import com.itmecasey.arcdriller.item.DrillMining;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +27,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Draws every active drill's beam: a red plasma stream flowing back to the drill, cyan arcs jumping forward to the block,
- * glows where they strike, and the harvested items riding the stream home.
+ * glows where they strike, and the harvested items riding the stream home. A wide or tall cut adds arcs that dance over
+ * its face, and the whole beam grows with the drill's tiers.
  */
 public final class BeamRenderer {
     private static final int FULL_BRIGHT = 0xF000F0;
@@ -38,6 +42,8 @@ public final class BeamRenderer {
     private static final int PLASMA_CORE = 0xFFC9C0;
     static final int ARC_GLOW = 0x16B8E8;
     static final int ARC_CORE = 0xD8FFFF;
+    /** More bolts than this turn into a solid sheet. */
+    private static final int MAX_SIDE_BOLTS = 14;
 
     private BeamRenderer() {
     }
@@ -58,8 +64,15 @@ public final class BeamRenderer {
             Vec3 face = Vec3.atLowerCornerOf(block.getDirection().getUnitVec3i());
             Vec to = local(block.getLocation().add(face.scale(0.03)), camera);
             long seed = player.getId() * 341873L;
-            collector.submitCustomGeometry(poseStack, BeamPipeline.TYPE,
-                    (pose, buffer) -> beam(new BeamQuads(pose, buffer), from, to, time, seed));
+            Upgrades upgrades = ArcDrillItem.upgrades(player.getUseItem());
+            List<Vec> sides = faceOfCut(player, upgrades, block, camera);
+            double power = upgrades.power();
+            double spread = 1.0 + 0.14 * (Math.max(upgrades.width(), upgrades.height()) - 1);
+            collector.submitCustomGeometry(poseStack, BeamPipeline.TYPE, (pose, buffer) -> {
+                BeamQuads quads = new BeamQuads(pose, buffer);
+                beam(quads, from, to, time, seed, spread, power);
+                sideArcs(quads, from, sides, time, seed, power);
+            });
         }
         items(poseStack, collector, camera, partialTick, time);
     }
@@ -75,19 +88,55 @@ public final class BeamRenderer {
         return hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block : null;
     }
 
-    private static void beam(BeamQuads quads, Vec from, Vec to, double time, long seed) {
+    /** The face of every block beside the targeted one that this cut will take, relative to the camera. */
+    private static List<Vec> faceOfCut(Player player, Upgrades upgrades, BlockHitResult hit, Vec3 camera) {
+        List<Vec> points = new ArrayList<>();
+        Vec3 normal = Vec3.atLowerCornerOf(hit.getDirection().getUnitVec3i());
+        for (Upgrades.Offset offset : upgrades.cut()) {
+            if (offset.forward() != 0 || offset.right() == 0 && offset.up() == 0) {
+                continue;
+            }
+            BlockPos at = DrillMining.place(hit.getBlockPos(), hit.getDirection(), player.getDirection(), offset);
+            if (!player.level().getBlockState(at).isAir()) {
+                points.add(local(Vec3.atCenterOf(at).add(normal.scale(0.53)), camera));
+            }
+        }
+        return points;
+    }
+
+    /** One thinner bolt for each block beside the target, or for a patch of them when there are too many. */
+    private static void sideArcs(BeamQuads quads, Vec from, List<Vec> face, double time, long seed, double power) {
+        int bolts = Math.min(face.size(), MAX_SIDE_BOLTS);
+        for (int i = 0; i < bolts; i++) {
+            double clock = time / (1.6 + (i % 3) * 0.4) + i * 0.29;
+            long strike = seed + (long) Math.floor(clock) * 31 + i * 7919L;
+            double strength = 1.0 - 0.45 * (clock - Math.floor(clock));
+            // each bolt keeps to its own stretch of the list, so they stay spread over the face
+            int first = i * face.size() / bolts;
+            int count = (i + 1) * face.size() / bolts - first;
+            Random random = new Random(strike);
+            Vec end = face.get(first + random.nextInt(count));
+            double size = Math.min(1.0, end.sub(from).length() / 3.0);
+            List<Vec> bolt = BeamMath.bolt(from, end, strike, 5, 0.22 * size);
+            streak(quads, bolt, t -> taper(t) * (0.7 + 0.5 * power), strength * 0.85);
+            quads.glow(end, ARC_GLOW, 0.2 + 0.1 * power, 0.7 * strength);
+            quads.glow(end, ARC_CORE, 0.06, 0.95 * strength);
+        }
+    }
+
+    private static void beam(BeamQuads quads, Vec from, Vec to, double time, long seed, double spread, double power) {
         // thin where it leaves the drill, so it does not swallow the first person view
         double flicker = 0.92 + 0.08 * Math.sin(time * 2.3);
         List<Vec> stream = stream(from, to, time, 0.0);
         List<Vec> second = stream(from, to, time, 2.4);
-        quads.ribbon(stream, PLASMA_HALO, t -> 0.36 * taper(t) * flicker, t -> 0.6 * pulse(t, time), 0.0);
-        quads.ribbon(stream, PLASMA, t -> 0.13 * taper(t) * flicker, t -> 0.9 * pulse(t, time), 0.004);
-        quads.ribbon(stream, PLASMA_CORE, t -> 0.045 * taper(t), t -> pulse(t, time), 0.008);
-        quads.ribbon(second, PLASMA, t -> 0.08 * taper(t), t -> 0.6 * pulse(t, time + 5), 0.002);
+        quads.ribbon(stream, PLASMA_HALO, t -> 0.36 * taper(t) * flicker * (1.0 + (spread - 1.0) * t), t -> 0.6 * pulse(t, time), 0.0);
+        quads.ribbon(stream, PLASMA, t -> 0.13 * taper(t) * flicker * (1.0 + (spread - 1.0) * t), t -> 0.9 * pulse(t, time), 0.004);
+        quads.ribbon(stream, PLASMA_CORE, t -> 0.045 * taper(t) * (1.0 + (spread - 1.0) * t), t -> pulse(t, time), 0.008);
+        quads.ribbon(second, PLASMA, t -> 0.08 * taper(t) * (1.0 + (spread - 1.0) * t), t -> 0.6 * pulse(t, time + 5), 0.002);
 
-        arcs(quads, from, to, time, seed);
-        quads.glow(to, PLASMA_HALO, 0.55 * flicker, 0.7);
-        quads.glow(to, ARC_GLOW, 0.3 * flicker, 0.75);
+        arcs(quads, from, to, time, seed, power);
+        quads.glow(to, PLASMA_HALO, 0.55 * flicker * spread, 0.7);
+        quads.glow(to, ARC_GLOW, 0.3 * flicker * (1.0 + 0.8 * power), 0.75);
         quads.glow(to, ARC_CORE, 0.11, 0.95);
         quads.glow(from, ARC_GLOW, 0.07, 0.8);
     }
@@ -96,7 +145,7 @@ public final class BeamRenderer {
      * Two main bolts and a faint third, each jumping to a new shape on its own clock, brightest at the instant it strikes,
      * with short forks spitting off the sides.
      */
-    private static void arcs(BeamQuads quads, Vec from, Vec to, double time, long seed) {
+    private static void arcs(BeamQuads quads, Vec from, Vec to, double time, long seed, double power) {
         // short beams get smaller zigzags, or they turn into a knot
         double size = Math.min(1.0, to.sub(from).length() / 3.0);
         for (int arc = 0; arc < 3; arc++) {
@@ -104,7 +153,7 @@ public final class BeamRenderer {
             double clock = time / period + arc * 0.37;
             long strike = seed + (long) Math.floor(clock) * 31 + arc * 977L;
             double strength = (1.0 - 0.45 * (clock - Math.floor(clock))) * (arc == 2 ? 0.55 : 1.0);
-            double weight = arc == 2 ? 0.6 : 1.0;
+            double weight = (arc == 2 ? 0.6 : 1.0) * (1.0 + 0.8 * power);
             List<Vec> bolt = BeamMath.bolt(from, to, strike, 5, (0.26 + 0.07 * arc) * size);
             streak(quads, bolt, t -> taper(t) * weight, strength);
             Random random = new Random(strike);

@@ -9,15 +9,20 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** The looping hums: one for each running beam and each charging dock, fading in and out. */
 public final class MachineSounds {
+    private static final int MAX_POPS_PER_TICK = 4;
     private static final Map<Object, Loop> LOOPS = new HashMap<>();
 
     private MachineSounds() {
@@ -43,6 +48,23 @@ public final class MachineSounds {
             return !station.isRemoved() && station.getLevel() == Minecraft.getInstance().level
                     && state.getValue(ChargingStationBlock.CHARGING);
         });
+    }
+
+    /** One pop for every block a drill broke, rippling out a few to a tick so that a big cut does not land as one blast. */
+    public static void pops(BlockPos pos, int blocks) {
+        SoundManager sounds = Minecraft.getInstance().getSoundManager();
+        RandomSource random = SoundInstance.createUnseededRandom();
+        int perTick = Math.clamp((blocks + 39) / 40, 1, MAX_POPS_PER_TICK);
+        float volume = blocks > 1 ? 0.7F : 1.0F;
+        for (int i = 0; i < blocks; i++) {
+            SoundInstance pop = new SimpleSoundInstance(ModContent.BLOCK_POP, SoundSource.BLOCKS, volume,
+                    0.9F + random.nextFloat() * 0.25F, SoundInstance.createUnseededRandom(), pos);
+            if (i < perTick) {
+                sounds.play(pop);
+            } else {
+                sounds.playDelayed(pop, i / perTick);
+            }
+        }
     }
 
     /** How many hums are playing, for the dev checks. */
