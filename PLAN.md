@@ -15,5 +15,9 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
   To be built with the upgrades.
 - Assembly table (Casey, 2026-12-14): a block where upgrades are fitted to the drill and parts are built.
   Upgrades are fitted only here; the charging station has no upgrade slots (decided 2026-12-14).
+- Four augments added to the design's six (Casey, 2026-12-14):
+  Efficiency (less FE per block; five tiers), Depth (cuts further into the wall per pass; five tiers),
+  Silk Touch (returns the block itself; one tier; cannot be fitted with Fortune),
+  Auto-smelt (ores return as ingots; one tier).
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.

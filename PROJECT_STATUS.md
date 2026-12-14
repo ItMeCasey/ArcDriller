@@ -21,6 +21,8 @@ Spend: none
 - [x] Assembly table block, model and recipe (w:2)
 - [ ] Assembly table screen: fit upgrades and build parts (w:4)
 - [ ] Six upgrade types, five sequential tiers each, with recipes (w:4)
+- [ ] Efficiency and Depth upgrades, five tiers each (w:2)
+- [ ] Silk Touch and Auto-smelt augments, one tier each (w:2)
 - [ ] Cyan lightning grows more intense with upgrade tier (w:2)
 - [ ] Item filter and void toggle (w:2)
 
