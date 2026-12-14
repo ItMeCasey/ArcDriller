@@ -27,7 +27,7 @@ class UpgradesTest {
 
     @Test
     void tiers() {
-        assertEquals(1_000_000, with("capacity", 5).capacity());
+        assertEquals(50_000_000, with("capacity", 5).capacity());
         assertEquals(20, with("range", 5).range());
         assertEquals(400, with("speed", 5).energyPerBlock());
         assertEquals(100, with("efficiency", 5).energyPerBlock());

@@ -11,7 +11,6 @@
     {
       "when": {
         "facing": "north",
-        "docked": "true",
         "charge": "1|2|3|4"
       },
       "apply": {
@@ -21,7 +20,6 @@
     {
       "when": {
         "facing": "north",
-        "docked": "true",
         "charge": "2|3|4"
       },
       "apply": {
@@ -31,7 +29,6 @@
     {
       "when": {
         "facing": "north",
-        "docked": "true",
         "charge": "3|4"
       },
       "apply": {
@@ -41,7 +38,6 @@
     {
       "when": {
         "facing": "north",
-        "docked": "true",
         "charge": "4"
       },
       "apply": {
@@ -60,12 +56,20 @@
     {
       "when": {
         "facing": "north",
-        "docked": "true",
         "charging": "false",
         "charge": "4"
       },
       "apply": {
         "model": "arcdriller:block/dock_lamp_full"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "battery": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery"
       }
     },
     {
@@ -80,7 +84,6 @@
     {
       "when": {
         "facing": "east",
-        "docked": "true",
         "charge": "1|2|3|4"
       },
       "apply": {
@@ -91,7 +94,6 @@
     {
       "when": {
         "facing": "east",
-        "docked": "true",
         "charge": "2|3|4"
       },
       "apply": {
@@ -102,7 +104,6 @@
     {
       "when": {
         "facing": "east",
-        "docked": "true",
         "charge": "3|4"
       },
       "apply": {
@@ -113,7 +114,6 @@
     {
       "when": {
         "facing": "east",
-        "docked": "true",
         "charge": "4"
       },
       "apply": {
@@ -134,12 +134,21 @@
     {
       "when": {
         "facing": "east",
-        "docked": "true",
         "charging": "false",
         "charge": "4"
       },
       "apply": {
         "model": "arcdriller:block/dock_lamp_full",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "battery": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery",
         "y": 90
       }
     },
@@ -155,7 +164,6 @@
     {
       "when": {
         "facing": "south",
-        "docked": "true",
         "charge": "1|2|3|4"
       },
       "apply": {
@@ -166,7 +174,6 @@
     {
       "when": {
         "facing": "south",
-        "docked": "true",
         "charge": "2|3|4"
       },
       "apply": {
@@ -177,7 +184,6 @@
     {
       "when": {
         "facing": "south",
-        "docked": "true",
         "charge": "3|4"
       },
       "apply": {
@@ -188,7 +194,6 @@
     {
       "when": {
         "facing": "south",
-        "docked": "true",
         "charge": "4"
       },
       "apply": {
@@ -209,12 +214,21 @@
     {
       "when": {
         "facing": "south",
-        "docked": "true",
         "charging": "false",
         "charge": "4"
       },
       "apply": {
         "model": "arcdriller:block/dock_lamp_full",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "battery": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery",
         "y": 180
       }
     },
@@ -230,7 +244,6 @@
     {
       "when": {
         "facing": "west",
-        "docked": "true",
         "charge": "1|2|3|4"
       },
       "apply": {
@@ -241,7 +254,6 @@
     {
       "when": {
         "facing": "west",
-        "docked": "true",
         "charge": "2|3|4"
       },
       "apply": {
@@ -252,7 +264,6 @@
     {
       "when": {
         "facing": "west",
-        "docked": "true",
         "charge": "3|4"
       },
       "apply": {
@@ -263,7 +274,6 @@
     {
       "when": {
         "facing": "west",
-        "docked": "true",
         "charge": "4"
       },
       "apply": {
@@ -284,12 +294,21 @@
     {
       "when": {
         "facing": "west",
-        "docked": "true",
         "charging": "false",
         "charge": "4"
       },
       "apply": {
         "model": "arcdriller:block/dock_lamp_full",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "battery": "true"
+      },
+      "apply": {
+        "model": "arcdriller:block/dock_battery",
         "y": 270
       }
     }

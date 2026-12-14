@@ -83,6 +83,11 @@ public final class NeoForgeArcDriller {
                 (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY,
                         new Upgrades(access.getResource().getOrDefault(ModContent.AUGMENTS, Map.of())).capacity(), DrillRules.CHARGE_RATE, 0),
                 ModContent.DRILL);
+        // a battery pack can also give its energy back to other mods' machines
+        event.registerItem(Capabilities.Energy.ITEM,
+                (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY, DrillRules.BATTERY_CAPACITY,
+                        DrillRules.BATTERY_RATE, DrillRules.BATTERY_RATE),
+                ModContent.BATTERY);
     }
 
     /** The station as cables see it: energy goes in, none comes out. */

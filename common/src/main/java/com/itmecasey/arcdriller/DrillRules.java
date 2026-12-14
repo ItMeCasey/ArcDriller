@@ -2,16 +2,20 @@ package com.itmecasey.arcdriller;
 
 /** The drill's and charging station's numbers. Plain Java, shared by every build. */
 public final class DrillRules {
-    public static final int DRILL_CAPACITY = 100_000;
+    public static final int DRILL_CAPACITY = 1_000_000;
+    public static final int BATTERY_CAPACITY = 25_000_000;
+    /** The most a drill takes from carried batteries in one tick of drilling. */
+    public static final int BATTERY_RATE = 100_000;
     public static final int FE_PER_BLOCK = 200;
     /** How far the drill reaches, in blocks. */
     public static final double RANGE = 6.0;
-    public static final int STATION_CAPACITY = 200_000;
-    public static final int STATION_INPUT = 2_000;
-    public static final int CHARGE_RATE = 500;
+    public static final int STATION_CAPACITY = 2_000_000;
+    public static final int STATION_INPUT = 20_000;
+    public static final int CHARGE_RATE = 20_000;
 
     private static final int MIN_TICKS = 4;
     private static final int MAX_TICKS = 40;
+    private static final int MAX_POPS = 8;
 
     private DrillRules() {
     }
@@ -22,6 +26,11 @@ public final class DrillRules {
             return -1;
         }
         return Math.clamp(Math.round(hardness * 6.0F), MIN_TICKS, MAX_TICKS);
+    }
+
+    /** Pops heard for a cut: one for one block, and only slowly more as the cut grows. */
+    public static int pops(int blocks) {
+        return Math.min(MAX_POPS, (int) Math.ceil(Math.sqrt(blocks)));
     }
 
     /** Bars lit on the dock's battery gauge, 0 to 4. All four only when the drill is full. */

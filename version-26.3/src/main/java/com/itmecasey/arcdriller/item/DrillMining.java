@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.item;
 
+import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import java.util.ArrayList;
@@ -12,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
@@ -66,6 +68,9 @@ public final class DrillMining {
         BlockState state = level.getBlockState(pos);
         Upgrades upgrades = ArcDrillItem.upgrades(stack);
         boolean creative = player.getAbilities().instabuild;
+        if (!creative) {
+            refill(player, stack);
+        }
         int cost = upgrades.energyPerBlock();
         if (!drillable(level, pos, state) || (!creative && ArcDrillItem.energy(stack) < cost)) {
             PROGRESS.remove(player);
@@ -122,6 +127,27 @@ public final class DrillMining {
             ArcDrillItem.setEnergy(stack, ArcDrillItem.energy(stack) - broken * cost);
         }
         return true;
+    }
+
+    /** Moves energy from carried battery packs into the drill, so it stays full while they last. */
+    private static void refill(ServerPlayer player, ItemStack drill) {
+        int energy = ArcDrillItem.energy(drill);
+        int wanted = Math.min(DrillRules.BATTERY_RATE, ArcDrillItem.upgrades(drill).capacity() - energy);
+        Inventory inventory = player.getInventory();
+        int taken = 0;
+        for (int slot = 0; slot < inventory.getContainerSize() && taken < wanted; slot++) {
+            ItemStack battery = inventory.getItem(slot);
+            if (battery.getItem() instanceof BatteryPackItem) {
+                int moved = Math.min(wanted - taken, ArcDrillItem.energy(battery));
+                if (moved > 0) {
+                    ArcDrillItem.setEnergy(battery, ArcDrillItem.energy(battery) - moved);
+                    taken += moved;
+                }
+            }
+        }
+        if (taken > 0) {
+            ArcDrillItem.setEnergy(drill, energy + taken);
+        }
     }
 
     /** Where a block of the cut is: {@code face} is the side drilled, {@code looking} the way the player is turned. */

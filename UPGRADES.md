@@ -2,7 +2,7 @@
 
 The effects are built and read from the drill's data. The chips, the table screen and the settings page are not.
 
-The bare drill: reach 6, cuts one block, holds 100,000 FE, 200 FE a block. A block takes its hardness x 6 ticks
+The bare drill: reach 6, cuts one block, holds 1,000,000 FE, 200 FE a block. A block takes its hardness x 6 ticks
 (4 to 40): stone 9 ticks, deepslate 18.
 
 | Augment | I | II | III | IV | V |
@@ -10,7 +10,7 @@ The bare drill: reach 6, cuts one block, holds 100,000 FE, 200 FE a block. A blo
 | Speed: break time | 80% | 65% | 50% | 40% | 30% |
 | Speed: energy a block | +10% | +25% | +45% | +70% | +100% |
 | Fortune level (energy +20% a tier) | 1 | 2 | 3 | 4 | 5 |
-| Capacity, FE | 150,000 | 250,000 | 400,000 | 650,000 | 1,000,000 |
+| Capacity, FE | 2,500,000 | 5,000,000 | 10,000,000 | 25,000,000 | 50,000,000 |
 | Range, blocks | 8 | 10 | 12 | 16 | 20 |
 | Width, blocks | 2 | 3 | 4 | 5 | 7 |
 | Height, blocks | 2 | 3 | 4 | 5 | 7 |
@@ -28,4 +28,10 @@ Silk Touch and Auto-smelt: +50% energy each.
   right, or above.
 - Blocks the drill cannot break are left standing. It stops when the energy runs out.
 - The settings page can turn Width, Height and Depth down without removing the chip.
-- The dock keeps charging at 500 FE a tick, so a Capacity V drill takes 100 seconds from empty.
+- The dock charges at 20,000 FE a tick, so a Capacity V drill takes about two minutes from empty, if the power keeps up.
+
+## Battery Pack
+
+A carried item holding 25,000,000 FE. While a drill is drilling it tops itself up from any battery pack in the inventory, up to
+100,000 FE a tick. The Charging Station charges one in its cradle the same way it charges a drill. The station holds 2,000,000 FE and
+takes in 20,000 FE/tick.

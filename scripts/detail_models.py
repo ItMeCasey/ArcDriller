@@ -284,11 +284,18 @@ def dock():
 
 
 def dock_parts():
-    """The pieces the block state adds: the four gauge bars and the two lamps."""
+    """The pieces the block state adds: the four gauge bars, the two lamps and a docked battery."""
     parts = {}
     for level in range(1, 5):
         x = 13.2 - level * 1.45
         parts[f"dock_bar_{level}"] = [box([x, 3.15, 0.5], [x + 1.05, 5.05, 0.75], "cyan", True)]
+    # a battery pack lying in the cradle
+    parts["dock_battery"] = [box([5.9, 6.45, 3.0], [10.1, 9.2, 12.0], "dark"),
+                             box([5.8, 6.45, 4.0], [10.2, 9.35, 4.8], "gold"),
+                             box([5.8, 6.45, 10.2], [10.2, 9.35, 11.0], "gold"),
+                             box([6.8, 9.2, 5.6], [9.2, 9.45, 9.4], "cyan", True),
+                             box([6.5, 7.0, 12.0], [7.4, 8.4, 12.6], "copper"),
+                             box([8.6, 7.0, 12.0], [9.5, 8.4, 12.6], "copper")]
     parts["dock_lamp_charging"] = [box([4.15, 3.05, 0.4], [4.85, 4.95, 0.6], "lamp", True)]
     parts["dock_lamp_full"] = [box([2.25, 3.05, 0.4], [2.95, 4.95, 0.6], "cyan", True)]
     return parts

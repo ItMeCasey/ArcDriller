@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** Holds FE and the docked drill, and moves energy from one into the other. */
+/** Holds FE and the docked drill or battery pack, and moves energy from one into the other. */
 public class ChargingStationBlockEntity extends BlockEntity {
     /** Set by the client, for the sound while charging. */
     public static Consumer<ChargingStationBlockEntity> clientTick = station -> { };
@@ -33,6 +33,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
         energy = Math.clamp(value, 0, DrillRules.STATION_CAPACITY);
     }
 
+    /** What is in the cradle: a drill or a battery pack. */
     public ItemStack drill() {
         return drill;
     }
@@ -60,8 +61,10 @@ public class ChargingStationBlockEntity extends BlockEntity {
             return;
         }
         BlockState now = getBlockState();
-        BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty())
-                .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill), ArcDrillItem.upgrades(drill).capacity()))
+        boolean battery = drill.is(ModContent.BATTERY);
+        BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty() && !battery)
+                .setValue(ChargingStationBlock.BATTERY, battery)
+                .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill), ArcDrillItem.capacity(drill)))
                 .setValue(ChargingStationBlock.CHARGING, charging);
         if (wanted != now) {
             level.setBlock(worldPosition, wanted, 3);
@@ -73,7 +76,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
             return;
         }
         int moved = DrillRules.chargeAmount(station.energy, ArcDrillItem.energy(station.drill),
-                ArcDrillItem.upgrades(station.drill).capacity());
+                ArcDrillItem.capacity(station.drill));
         if (moved > 0) {
             station.energy -= moved;
             ArcDrillItem.setEnergy(station.drill, ArcDrillItem.energy(station.drill) + moved);

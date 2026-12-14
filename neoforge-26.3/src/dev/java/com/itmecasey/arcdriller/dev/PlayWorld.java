@@ -1,6 +1,8 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import java.io.IOException;
 import java.util.Map;
@@ -104,6 +106,17 @@ public final class PlayWorld {
                     "speed", 3, "fortune", 3)));
             player.getInventory().setItem(2, drill(Map.of("capacity", 5, "width", 5, "height", 5, "depth", 5, "range", 5,
                     "speed", 5, "fortune", 5, "efficiency", 5, "auto_smelt", 1)));
+            for (int slot = 3; slot <= 4; slot++) {
+                ItemStack pack = new ItemStack(ModContent.BATTERY);
+                ArcDrillItem.setEnergy(pack, Integer.MAX_VALUE);
+                player.getInventory().setItem(slot, pack);
+            }
+            // a dock off to the side, already full of power
+            BlockPos dock = new BlockPos(3, ground, 2);
+            level.setBlock(dock, ModContent.STATION.defaultBlockState(), 3);
+            if (level.getBlockEntity(dock) instanceof ChargingStationBlockEntity station) {
+                station.setEnergy(DrillRules.STATION_CAPACITY);
+            }
             // so the inside of a tunnel can be seen
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, MobEffectInstance.INFINITE_DURATION, 0, false, false));
         }

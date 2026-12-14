@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.item;
 
+import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.Upgrades;
 import java.util.Map;
@@ -33,8 +34,13 @@ public class ArcDrillItem extends Item {
         return new Upgrades(stack.getOrDefault(ModContent.AUGMENTS, Map.of()));
     }
 
+    /** How much a drill or battery pack can hold. */
+    public static int capacity(ItemStack stack) {
+        return stack.getItem() instanceof BatteryPackItem ? DrillRules.BATTERY_CAPACITY : upgrades(stack).capacity();
+    }
+
     public static void setEnergy(ItemStack stack, int energy) {
-        stack.set(ModContent.ENERGY, Math.clamp(energy, 0, upgrades(stack).capacity()));
+        stack.set(ModContent.ENERGY, Math.clamp(energy, 0, capacity(stack)));
     }
 
     @Override

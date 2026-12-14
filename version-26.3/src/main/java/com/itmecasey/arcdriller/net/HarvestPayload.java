@@ -10,7 +10,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Tells clients what a drill just broke: how many blocks, for one pop each, and what came out of them, to show flying back
+ * Tells clients what a drill just broke: how many blocks, for its pops, and what came out of them, to show flying back
  * along the beam.
  */
 public record HarvestPayload(int playerId, BlockPos pos, List<ItemStack> drops, int blocks) implements CustomPacketPayload {

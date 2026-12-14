@@ -12,7 +12,7 @@ COMMON = ROOT / "common/src/main/resources"
 MOD = "arcdriller"
 ASSETS = COMMON / f"assets/{MOD}"
 PARTS = ["copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_resonator", "capacitor_bank_cell",
-         "singularity_lens", "cryo_coil"]
+         "singularity_lens", "cryo_coil", "battery_pack"]
 
 
 def write(path, data):
@@ -115,9 +115,10 @@ def dock_models():
             parts.append({"when": {"facing": facing, **when}, "apply": apply})
         part("charging_station")
         for level in range(1, 5):
-            part(f"dock_bar_{level}", docked="true", charge="|".join(str(v) for v in range(level, 5)))
+            part(f"dock_bar_{level}", charge="|".join(str(v) for v in range(level, 5)))
         part("dock_lamp_charging", charging="true")
-        part("dock_lamp_full", docked="true", charging="false", charge="4")
+        part("dock_lamp_full", charging="false", charge="4")
+        part("dock_battery", battery="true")
     write(ASSETS / "blockstates/charging_station.json", {"multipart": parts})
 
 
@@ -143,6 +144,7 @@ write(ASSETS / "sounds.json", {name: {"subtitle": f"subtitles.{MOD}.{name}",
 write(ASSETS / "lang/en_us.json", {
     "itemGroup.arcdriller": "Arc Driller",
     "item.arcdriller.arc_drill": "Arc Drill",
+    "item.arcdriller.battery_pack": "Battery Pack",
     "block.arcdriller.charging_station": "Charging Station",
     "block.arcdriller.assembly_table": "Assembly Table",
     "item.arcdriller.copper_coil": "Copper Coil",
@@ -170,6 +172,7 @@ shaped("arc_exciter", ["C C", "RGR", "IKI"],
 shaped("flux_resonator", ["GRG", "RER", "GRG"], {"G": mc + "gold_ingot", "R": redstone, "E": mc + "ender_pearl"})
 shaped("capacitor_bank_cell", ["ICI", "RKR", "ICI"], {"I": iron, "C": copper, "R": redstone, "K": mc + "redstone_block"})
 shaped("singularity_lens", ["DED", "ELE", "DED"], {"D": mc + "diamond", "E": mc + "ender_eye", "L": f"{MOD}:quartz_lens"})
+shaped("battery_pack", [" I ", "RCR", "III"], {"I": iron, "C": copper, "R": mc + "redstone_block"})
 shaped("cryo_coil", ["BBB", "BCB", "BBB"], {"B": mc + "blue_ice", "C": f"{MOD}:copper_coil"})
 shaped("arc_drill", ["LX ", "FSB", "  I"],
        {"L": f"{MOD}:quartz_lens", "X": f"{MOD}:arc_exciter", "F": f"{MOD}:flux_resonator", "S": f"{MOD}:insulated_casing",

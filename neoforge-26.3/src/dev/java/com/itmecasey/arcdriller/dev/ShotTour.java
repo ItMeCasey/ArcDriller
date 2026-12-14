@@ -179,7 +179,7 @@ public final class ShotTour {
             hud(false);
         });
         shot(30, "dock_empty");
-        then(5, () -> dock(g, 30_000));
+        then(5, () -> dock(g, 100_000));
         shot(20, "dock_charging_1");
         shot(3, "dock_charging_2");
         shot(3, "dock_charging_3");
@@ -192,10 +192,20 @@ public final class ShotTour {
         then(5, () -> {
             server("kill @e[type=minecraft:armor_stand]",
                     "summon minecraft:armor_stand -0.8 " + (g + 1.45) + " 3.3 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-83f,33f]}");
-            dock(g, 55_000);
+            dock(g, 550_000);
         });
         then(30, () -> camera(true));
         shot(5, "dock_side");
+        then(1, () -> onServer(server -> {
+            if (server.overworld().getBlockEntity(new BlockPos(0, g, 3)) instanceof ChargingStationBlockEntity station) {
+                station.undock();
+                ItemStack pack = new ItemStack(ModContent.BATTERY);
+                ArcDrillItem.setEnergy(pack, DrillRules.BATTERY_CAPACITY / 2);
+                station.setEnergy(DrillRules.STATION_CAPACITY);
+                station.dock(pack);
+            }
+        }));
+        shot(20, "dock_battery");
         // the assembly table, from the front corner
         then(5, () -> {
             server("kill @e[type=!player]", "setblock 0 " + g + " 3 arcdriller:assembly_table[facing=north]",

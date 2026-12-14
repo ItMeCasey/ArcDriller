@@ -124,3 +124,8 @@ Rules:
 - The recipe type, the table menu, and the augment data on the drill.
 - Recipe viewer pages (BEI, JEI, REI, EMI) for the assembly category and ModJS support, then KubeJS.
 - What each tier actually does (speed, reach, cut size, energy) is not decided yet.
+
+## Battery Pack as a carried battery
+
+Built: the Battery Pack part is also the battery a drill draws from (see UPGRADES.md). Shape ` I ` / `RCR` / `III`: 4 iron
+ingot (I), 2 redstone block (R), 1 copper ingot (C).

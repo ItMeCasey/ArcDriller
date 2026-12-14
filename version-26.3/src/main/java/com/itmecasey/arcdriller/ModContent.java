@@ -4,6 +4,7 @@ import com.itmecasey.arcdriller.block.AssemblyTableBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
+import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -50,6 +51,7 @@ public final class ModContent {
     public static final SoundEvent TABLE_WORK = sound("assembly_table");
 
     public static final ArcDrillItem DRILL;
+    public static final BatteryPackItem BATTERY;
     public static final ChargingStationBlock STATION;
     public static final AssemblyTableBlock TABLE;
     public static final BlockEntityType<ChargingStationBlockEntity> STATION_ENTITY;
@@ -58,6 +60,8 @@ public final class ModContent {
         DRILL = new ArcDrillItem(itemProps("arc_drill").stacksTo(1)
                 .component(DataComponents.USE_EFFECTS, new UseEffects(true, true, 1.0F)));
         ITEMS.put("arc_drill", DRILL);
+        BATTERY = new BatteryPackItem(itemProps("battery_pack").stacksTo(1));
+        ITEMS.put("battery_pack", BATTERY);
         STATION = new ChargingStationBlock(BlockBehaviour.Properties.of()
                 .setId(ResourceKey.create(Registries.BLOCK, id("charging_station")))
                 .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());

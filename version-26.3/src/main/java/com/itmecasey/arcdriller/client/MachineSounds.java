@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.client;
 
+import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
@@ -22,7 +23,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** The looping hums: one for each running beam and each charging dock, fading in and out. */
 public final class MachineSounds {
-    private static final int MAX_POPS_PER_TICK = 4;
     private static final Map<Object, Loop> LOOPS = new HashMap<>();
 
     private MachineSounds() {
@@ -50,19 +50,18 @@ public final class MachineSounds {
         });
     }
 
-    /** One pop for every block a drill broke, rippling out a few to a tick so that a big cut does not land as one blast. */
+    /** A short run of pops for the blocks a drill broke, one a tick: more for a bigger cut, but never one each. */
     public static void pops(BlockPos pos, int blocks) {
         SoundManager sounds = Minecraft.getInstance().getSoundManager();
         RandomSource random = SoundInstance.createUnseededRandom();
-        int perTick = Math.clamp((blocks + 39) / 40, 1, MAX_POPS_PER_TICK);
-        float volume = blocks > 1 ? 0.7F : 1.0F;
-        for (int i = 0; i < blocks; i++) {
-            SoundInstance pop = new SimpleSoundInstance(ModContent.BLOCK_POP, SoundSource.BLOCKS, volume,
+        int count = DrillRules.pops(blocks);
+        for (int i = 0; i < count; i++) {
+            SoundInstance pop = new SimpleSoundInstance(ModContent.BLOCK_POP, SoundSource.BLOCKS, count > 1 ? 0.8F : 1.0F,
                     0.9F + random.nextFloat() * 0.25F, SoundInstance.createUnseededRandom(), pos);
-            if (i < perTick) {
+            if (i == 0) {
                 sounds.play(pop);
             } else {
-                sounds.playDelayed(pop, i / perTick);
+                sounds.playDelayed(pop, i);
             }
         }
     }

@@ -128,6 +128,33 @@ public final class SelfTest {
         protectedPos = null;
         level.setBlock(stone, Blocks.AIR.defaultBlockState(), 3);
         upgrades(level, player, base.offset(0, 0, 8));
+        battery(level, player, base.offset(0, 0, 8), stationPos);
+    }
+
+    private static void battery(ServerLevel level, ServerPlayer player, BlockPos target, BlockPos stationPos) {
+        player.getInventory().clearContent();
+        ItemStack pack = new ItemStack(ModContent.BATTERY);
+        ArcDrillItem.setEnergy(pack, Integer.MAX_VALUE);
+        check("battery_fills", ArcDrillItem.energy(pack) == DrillRules.BATTERY_CAPACITY);
+        player.getInventory().setItem(9, pack);
+        ItemStack empty = new ItemStack(ModContent.DRILL);
+        check("battery_feeds_drill", drillFor(player, empty, target, Blocks.STONE, 0));
+        // nothing made or lost: what left the pack is in the drill, less the block
+        check("battery_drains", ArcDrillItem.energy(pack) < DrillRules.BATTERY_CAPACITY
+                && ArcDrillItem.energy(pack) + ArcDrillItem.energy(empty) == DrillRules.BATTERY_CAPACITY - DrillRules.FE_PER_BLOCK);
+        player.getInventory().clearContent();
+
+        level.setBlock(stationPos, ModContent.STATION.defaultBlockState(), 3);
+        ChargingStationBlockEntity station = (ChargingStationBlockEntity) level.getBlockEntity(stationPos);
+        station.setEnergy(DrillRules.STATION_CAPACITY);
+        station.dock(new ItemStack(ModContent.BATTERY));
+        ChargingStationBlockEntity.serverTick(level, stationPos, level.getBlockState(stationPos), station);
+        BlockState docked = level.getBlockState(stationPos);
+        check("dock_charges_battery", ArcDrillItem.energy(station.drill()) == DrillRules.CHARGE_RATE);
+        check("dock_shows_battery", docked.getValue(ChargingStationBlock.BATTERY) && !docked.getValue(ChargingStationBlock.DOCKED));
+        check("dock_returns_battery", station.undock().is(ModContent.BATTERY)
+                && !level.getBlockState(stationPos).getValue(ChargingStationBlock.BATTERY));
+        level.setBlock(stationPos, Blocks.AIR.defaultBlockState(), 3);
     }
 
     private static ItemStack fitted(Map<String, Integer> augments) {
@@ -156,15 +183,15 @@ public final class SelfTest {
 
     private static void upgrades(ServerLevel level, ServerPlayer player, BlockPos target) {
         ItemStack big = fitted(Map.of("width", 2, "height", 2, "depth", 2, "capacity", 5));
-        check("capacity_fills_higher", ArcDrillItem.energy(big) == 1_000_000);
+        check("capacity_fills_higher", ArcDrillItem.energy(big) == 50_000_000);
         DrillMining.Harvest real = DrillMining.harvest;
         int[] pops = new int[1];
         DrillMining.harvest = (who, at, drops, blocks) -> pops[0] += blocks;
         check("cut_3x3x3", cut(player, big, target, Blocks.STONE) == 27);
         DrillMining.harvest = real;
-        check("one_pop_per_block", pops[0] == 27);
+        check("reports_blocks_broken", pops[0] == 27);
         check("cut_drops", player.getInventory().countItem(Items.COBBLESTONE) == 27);
-        check("cut_uses_energy", ArcDrillItem.energy(big) == 1_000_000 - 27 * DrillRules.FE_PER_BLOCK);
+        check("cut_uses_energy", ArcDrillItem.energy(big) == 50_000_000 - 27 * DrillRules.FE_PER_BLOCK);
         ArcDrillItem.setEnergy(big, 5 * DrillRules.FE_PER_BLOCK);
         check("cut_stops_at_empty", cut(player, big, target, Blocks.STONE) == 5 && ArcDrillItem.energy(big) == 0);
         check("biggest_cut", cut(player, fitted(Map.of("width", 5, "height", 5, "depth", 5, "capacity", 5)), target, Blocks.STONE) == 392);
@@ -189,6 +216,9 @@ public final class SelfTest {
         BlockPos far = BlockPos.containing(eyes.x, eyes.y, eyes.z + 8);
         player.setYRot(0.0F);
         player.setXRot(0.0F);
+        // a living entity looks where its head points, so turn that too
+        player.setYHeadRot(0.0F);
+        player.yHeadRotO = 0.0F;
         for (int tier = 0; tier <= 1; tier++) {
             level.setBlock(far, Blocks.STONE.defaultBlockState(), 3);
             ItemStack drill = fitted(Map.of("range", tier));

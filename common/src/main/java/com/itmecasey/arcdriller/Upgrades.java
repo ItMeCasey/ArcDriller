@@ -12,7 +12,7 @@ public record Upgrades(Map<String, Integer> fitted) {
     // index 0 is the bare drill
     private static final double[] SPEED_TIME = {1.0, 0.8, 0.65, 0.5, 0.4, 0.3};
     private static final double[] SPEED_ENERGY = {0.0, 0.1, 0.25, 0.45, 0.7, 1.0};
-    private static final int[] CAPACITY = {DrillRules.DRILL_CAPACITY, 150_000, 250_000, 400_000, 650_000, 1_000_000};
+    private static final int[] CAPACITY = {DrillRules.DRILL_CAPACITY, 2_500_000, 5_000_000, 10_000_000, 25_000_000, 50_000_000};
     private static final int[] RANGE = {(int) DrillRules.RANGE, 8, 10, 12, 16, 20};
     private static final int[] SIDE = {1, 2, 3, 4, 5, 7};
     private static final int[] DEPTH = {1, 2, 3, 4, 6, 8};

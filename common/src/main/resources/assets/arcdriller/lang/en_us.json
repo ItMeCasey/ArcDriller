@@ -1,6 +1,7 @@
 {
   "itemGroup.arcdriller": "Arc Driller",
   "item.arcdriller.arc_drill": "Arc Drill",
+  "item.arcdriller.battery_pack": "Battery Pack",
   "block.arcdriller.charging_station": "Charging Station",
   "block.arcdriller.assembly_table": "Assembly Table",
   "item.arcdriller.copper_coil": "Copper Coil",
