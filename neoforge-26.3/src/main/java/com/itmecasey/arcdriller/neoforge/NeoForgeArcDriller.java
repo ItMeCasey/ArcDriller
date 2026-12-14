@@ -46,6 +46,9 @@ public final class NeoForgeArcDriller {
         if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_SHOTS") != null) {
             installDev("ShotTour");
         }
+        if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_PLAY") != null) {
+            installDev("PlayWorld");
+        }
     }
 
     private static void installDev(String name) {
