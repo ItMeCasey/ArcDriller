@@ -12,14 +12,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Where upgrades will be fitted and parts built. For now it only stands there. */
 public class AssemblyTableBlock extends Block {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
-    private static final VoxelShape TOP = Block.box(0, 9, 0, 16, 11, 16);
-    private static final VoxelShape SHAPE = Shapes.or(TOP, Block.box(1, 0, 1, 15, 9, 15));
+    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 11, 16);
 
     public AssemblyTableBlock(Properties properties) {
         super(properties);
