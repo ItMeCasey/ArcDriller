@@ -1,0 +1,20 @@
+.gradle/
+build/
+out/
+run/
+run-data/
+runs/
+logs/
+crash-reports/
+release/
+dist/
+*.class
+*.log
+.idea/
+.vscode/
+*.iml
+__pycache__/
+*.pyc
+
+# Third-party style reference, kept local
+laser_miner_mod_complete/graphics/reference_beam.png

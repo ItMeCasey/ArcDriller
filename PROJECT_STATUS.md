@@ -1,0 +1,52 @@
+# Project Status
+<!-- status-format: 1 -->
+Updated: 2026-12-14
+Summary: New mod; the repository is set up and the NeoForge 26.3 core loop is being built.
+Spend: none
+
+## Foundation
+- [x] Design plan and decisions written (w:1)
+- [~] Local repository, license and readme (w:1)
+- [ ] GitHub repository (w:1)
+- [ ] NeoForge 26.3 module builds (w:2)
+- [ ] CI and release workflows (w:2)
+
+## Core loop
+- [ ] Handheld drill with energy buffer, block breaking and item return (w:4)
+- [ ] Charging station block with FE input that charges the docked drill (w:4)
+- [ ] Component items and base recipes (w:2)
+
+## Docking and upgrades
+- [ ] Drill and station models with docked display (w:4)
+- [ ] Station screen with upgrade slots (w:3)
+- [ ] Six upgrade types, five sequential tiers each, with recipes (w:4)
+- [ ] Item filter and void toggle (w:2)
+
+## Beam and audio
+- [ ] Straight additive beam (w:2)
+- [ ] Sine plasma stream, lightning arcs and hotspots (w:5)
+- [ ] Returning items inside the stream (w:3)
+- [ ] Laser audio (w:1)
+
+## Compatibility and tooling
+- [ ] BEI, JEI, REI and EMI (w:3)
+- [ ] SMWTI or Jade info (w:2)
+- [ ] ModJS global with docs and tests (w:4)
+- [ ] KubeJS support (w:2)
+
+## Ports
+- [ ] NeoForge and Forge 26.x (w:4)
+- [ ] 1.21.1 (w:3)
+- [ ] 1.20.1 (w:3)
+- [ ] Fabric (w:5)
+
+## Testing and release
+- [ ] Unit tests (w:2)
+- [ ] Headless self test (w:3)
+- [ ] Client check with screenshots (w:2)
+- [ ] First CurseForge release live (w:2)
+
+## Documentation and branding
+- [ ] Branding and listing text (w:3)
+- [ ] Wiki built (w:3)
+- [ ] Wiki live (w:1)
