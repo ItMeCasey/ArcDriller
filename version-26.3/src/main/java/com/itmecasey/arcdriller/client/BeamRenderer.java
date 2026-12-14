@@ -10,10 +10,10 @@ import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.DoubleUnaryOperator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -63,7 +63,7 @@ public final class BeamRenderer {
             Vec3 face = Vec3.atLowerCornerOf(block.getDirection().getUnitVec3i());
             Vec to = local(hit.getLocation().add(face.scale(0.03)), camera);
             long seed = player.getId() * 341873L;
-            collector.submitCustomGeometry(poseStack, RenderTypes.lightning(),
+            collector.submitCustomGeometry(poseStack, BeamPipeline.TYPE,
                     (pose, buffer) -> beam(new BeamQuads(pose, buffer), from, to, time, seed));
         }
         items(poseStack, collector, camera, partialTick, time);
@@ -79,22 +79,44 @@ public final class BeamRenderer {
         quads.ribbon(stream, PLASMA_CORE, t -> 0.045 * taper(t), t -> pulse(t, time), 0.008);
         quads.ribbon(second, PLASMA, t -> 0.08 * taper(t), t -> 0.6 * pulse(t, time + 5), 0.002);
 
-        long beat = (long) (time / 2.0);
-        for (int arc = 0; arc < 2; arc++) {
-            List<Vec> bolt = BeamMath.bolt(from, to, seed + beat * 31 + arc * 977, 4, 0.3 + 0.08 * arc);
-            quads.ribbon(bolt, ARC_GLOW, t -> 0.055 * taper(t), t -> 0.65, 0.006);
-            quads.ribbon(bolt, ARC_CORE, t -> 0.014 * taper(t), t -> 0.95, 0.012);
-            if (arc == 0) {
-                Random random = new Random(seed + beat);
-                Vec spot = bolt.get(4 + random.nextInt(bolt.size() - 8));
-                quads.glow(spot, ARC_GLOW, 0.16, 0.7);
-                quads.glow(spot, ARC_CORE, 0.05, 0.9);
-            }
-        }
+        arcs(quads, from, to, time, seed);
         quads.glow(to, PLASMA_HALO, 0.55 * flicker, 0.7);
         quads.glow(to, ARC_GLOW, 0.3 * flicker, 0.75);
         quads.glow(to, ARC_CORE, 0.11, 0.95);
         quads.glow(from, ARC_GLOW, 0.07, 0.8);
+    }
+
+    /**
+     * Two main bolts and a faint third, each jumping to a new shape on its own clock, brightest at the instant it strikes,
+     * with short forks spitting off the sides.
+     */
+    private static void arcs(BeamQuads quads, Vec from, Vec to, double time, long seed) {
+        // short beams get smaller zigzags, or they turn into a knot
+        double size = Math.min(1.0, to.sub(from).length() / 3.0);
+        for (int arc = 0; arc < 3; arc++) {
+            double period = 1.5 + arc * 0.45;
+            double clock = time / period + arc * 0.37;
+            long strike = seed + (long) Math.floor(clock) * 31 + arc * 977L;
+            double strength = (1.0 - 0.45 * (clock - Math.floor(clock))) * (arc == 2 ? 0.55 : 1.0);
+            double weight = arc == 2 ? 0.6 : 1.0;
+            List<Vec> bolt = BeamMath.bolt(from, to, strike, 5, (0.26 + 0.07 * arc) * size);
+            streak(quads, bolt, t -> taper(t) * weight, strength);
+            Random random = new Random(strike);
+            for (List<Vec> fork : BeamMath.forks(bolt, strike, arc == 2 ? 1 : 3, 0.75 * size)) {
+                // forks thin to a point and fade
+                streak(quads, fork, t -> (1.0 - 0.85 * t) * 0.65 * weight, strength * 0.8);
+            }
+            if (arc < 2) {
+                Vec knot = bolt.get(6 + random.nextInt(bolt.size() - 12));
+                quads.glow(knot, ARC_GLOW, 0.14, 0.7 * strength);
+                quads.glow(knot, ARC_CORE, 0.045, 0.95 * strength);
+            }
+        }
+    }
+
+    private static void streak(BeamQuads quads, List<Vec> path, DoubleUnaryOperator width, double strength) {
+        quads.streak(path, ARC_GLOW, t -> 0.05 * width.applyAsDouble(t), 0.55 * strength, 0.006);
+        quads.streak(path, ARC_CORE, t -> 0.012 * width.applyAsDouble(t), strength, 0.012);
     }
 
     private static List<Vec> stream(Vec from, Vec to, double time, double phase) {

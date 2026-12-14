@@ -63,8 +63,29 @@ public final class BeamMath {
             }
             next.add(points.getLast());
             points = next;
-            offset *= 0.55;
+            offset *= 0.62;
         }
         return points;
+    }
+
+    /**
+     * Side branches of a bolt: each leaves a point of {@code main}, heads roughly on toward the block and off to one side,
+     * and ends in the air.
+     */
+    public static List<List<Vec>> forks(List<Vec> main, long seed, int count, double reach) {
+        Random random = new Random(seed * 31 + 7);
+        Vec axis = main.getLast().sub(main.getFirst()).normalize();
+        Vec[] frame = frame(main.getFirst(), main.getLast());
+        List<List<Vec>> forks = new ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            Vec start = main.get(2 + random.nextInt(main.size() - 4));
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double length = reach * (0.5 + random.nextDouble() * 0.5);
+            Vec end = start.add(axis.scale(length * 0.8))
+                    .add(frame[0].scale(Math.cos(angle) * length * 0.6))
+                    .add(frame[1].scale(Math.sin(angle) * length * 0.6));
+            forks.add(bolt(start, end, seed + i * 7919L, 3, length * 0.22));
+        }
+        return forks;
     }
 }

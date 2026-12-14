@@ -24,6 +24,17 @@ class BeamMathTest {
     }
 
     @Test
+    void forksLeaveFromTheMainBolt() {
+        List<Vec> main = BeamMath.bolt(FROM, TO, 7L, 5, 0.3);
+        List<List<Vec>> forks = BeamMath.forks(main, 7L, 4, 0.8);
+        assertEquals(4, forks.size());
+        for (List<Vec> fork : forks) {
+            assertTrue(main.contains(fork.getFirst()));
+            assertTrue(fork.getLast().sub(fork.getFirst()).length() <= 0.8 * 1.2);
+        }
+    }
+
+    @Test
     void wavesTravelTowardTheDrill() {
         double waves = 0.5;
         double speed = 0.4;

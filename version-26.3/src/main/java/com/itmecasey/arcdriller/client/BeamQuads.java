@@ -48,6 +48,31 @@ final class BeamQuads {
         }
     }
 
+    /**
+     * A jagged bolt, drawn segment by segment so sharp corners neither pinch nor tear. Segments overlap a little, which
+     * leaves a bright knot at each kink.
+     */
+    void streak(List<Vec> points, int rgb, DoubleUnaryOperator width, double alpha, double toward) {
+        int count = points.size();
+        int bright = channel(alpha);
+        for (int i = 0; i < count - 1; i++) {
+            Vec a = points.get(i);
+            Vec b = points.get(i + 1);
+            a = a.sub(a.normalize().scale(toward));
+            b = b.sub(b.normalize().scale(toward));
+            double w0 = width.applyAsDouble(i / (double) (count - 1));
+            double w1 = width.applyAsDouble((i + 1) / (double) (count - 1));
+            Vec along = b.sub(a).normalize();
+            Vec side = along.cross(a.lerp(b, 0.5)).normalize();
+            a = a.sub(along.scale(w0 * 0.35));
+            b = b.add(along.scale(w1 * 0.35));
+            Vec s0 = side.scale(w0);
+            Vec s1 = side.scale(w1);
+            quad(a.sub(s0), rgb, 0, a, rgb, bright, b, rgb, bright, b.sub(s1), rgb, 0);
+            quad(a, rgb, bright, a.add(s0), rgb, 0, b.add(s1), rgb, 0, b, rgb, bright);
+        }
+    }
+
     /** A soft round glow. */
     void glow(Vec at, int rgb, double radius, double alpha) {
         Vec toCamera = at.scale(-1).normalize();

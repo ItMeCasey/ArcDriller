@@ -1,6 +1,7 @@
 package com.itmecasey.arcdriller.neoforge;
 
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.client.BeamPipeline;
 import com.itmecasey.arcdriller.client.BeamRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -10,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -18,6 +20,11 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 @EventBusSubscriber(modid = ModContent.MODID, value = Dist.CLIENT)
 public final class NeoForgeClient {
     private NeoForgeClient() {
+    }
+
+    @SubscribeEvent
+    public static void pipelines(RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(BeamPipeline.PIPELINE);
     }
 
     /** Holds the drill out in both hands while it runs. */
