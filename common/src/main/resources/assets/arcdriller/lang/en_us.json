@@ -1,0 +1,14 @@
+{
+  "itemGroup.arcdriller": "Arc Driller",
+  "item.arcdriller.arc_drill": "Arc Drill",
+  "block.arcdriller.charging_station": "Charging Station",
+  "item.arcdriller.copper_coil": "Copper Coil",
+  "item.arcdriller.quartz_lens": "Quartz Focusing Lens",
+  "item.arcdriller.insulated_casing": "Insulated Casing",
+  "item.arcdriller.arc_exciter": "Arc Exciter",
+  "item.arcdriller.flux_resonator": "Flux Resonator",
+  "item.arcdriller.capacitor_bank_cell": "Capacitor Bank Cell",
+  "item.arcdriller.singularity_lens": "Singularity Phase Lens",
+  "item.arcdriller.cryo_coil": "Cryo-Coil",
+  "tooltip.arcdriller.energy": "%s / %s FE"
+}

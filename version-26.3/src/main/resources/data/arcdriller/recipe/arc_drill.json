@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LX ",
+    "FSB",
+    "  I"
+  ],
+  "key": {
+    "L": "arcdriller:quartz_lens",
+    "X": "arcdriller:arc_exciter",
+    "F": "arcdriller:flux_resonator",
+    "S": "arcdriller:insulated_casing",
+    "B": "arcdriller:capacitor_bank_cell",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "arcdriller:arc_drill",
+    "count": 1
+  }
+}

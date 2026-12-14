@@ -1,23 +1,23 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: New mod; the repository is set up and the NeoForge 26.3 core loop is being built.
+Summary: The NeoForge 26.3 core loop (drill, charging station, components) is built and passes its headless self test; not yet seen in a real client.
 Spend: none
 
 ## Foundation
 - [x] Design plan and decisions written (w:1)
 - [x] Local repository, license and readme (w:1)
-- [ ] GitHub repository (w:1)
-- [ ] NeoForge 26.3 module builds (w:2)
+- [x] GitHub repository (w:1)
+- [x] NeoForge 26.3 module builds (w:2)
 - [ ] CI and release workflows (w:2)
 
 ## Core loop
-- [ ] Handheld drill with energy buffer, block breaking and item return (w:4)
-- [ ] Charging station block with FE input that charges the docked drill (w:4)
-- [ ] Component items and base recipes (w:2)
+- [x] Handheld drill with energy buffer, block breaking and item return (w:4)
+- [x] Charging station block with FE input that charges the docked drill (w:4)
+- [x] Component items and base recipes (w:2)
 
 ## Docking and upgrades
-- [ ] Drill and station models with docked display (w:4)
+- [~] Drill and station models with docked display (w:4)
 - [ ] Station screen with upgrade slots (w:3)
 - [ ] Six upgrade types, five sequential tiers each, with recipes (w:4)
 - [ ] Item filter and void toggle (w:2)
@@ -41,8 +41,8 @@ Spend: none
 - [ ] Fabric (w:5)
 
 ## Testing and release
-- [ ] Unit tests (w:2)
-- [ ] Headless self test (w:3)
+- [x] Unit tests (w:2)
+- [x] Headless self test (w:3)
 - [ ] Client check with screenshots (w:2)
 - [ ] First CurseForge release live (w:2)
 

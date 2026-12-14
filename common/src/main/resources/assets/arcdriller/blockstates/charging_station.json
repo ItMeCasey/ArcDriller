@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "docked=false": {
+      "model": "arcdriller:block/charging_station"
+    },
+    "docked=true": {
+      "model": "arcdriller:block/charging_station_docked"
+    }
+  }
+}
