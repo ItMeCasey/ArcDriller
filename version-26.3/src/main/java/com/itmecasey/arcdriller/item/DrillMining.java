@@ -1,6 +1,7 @@
 package com.itmecasey.arcdriller.item;
 
 import com.itmecasey.arcdriller.DrillRules;
+import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -74,6 +76,7 @@ public final class DrillMining {
         if (!level.destroyBlock(pos, false, player)) {
             return false;
         }
+        level.playSound(null, pos, ModContent.BLOCK_POP, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.25F);
         if (!creative) {
             state.spawnAfterBreak(level, pos, stack, true);
             // copied first: adding to the inventory empties the stacks

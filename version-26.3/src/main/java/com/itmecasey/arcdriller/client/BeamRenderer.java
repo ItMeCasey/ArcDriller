@@ -50,23 +50,29 @@ public final class BeamRenderer {
         }
         double time = minecraft.level.getGameTime() + partialTick;
         for (Player player : minecraft.level.players()) {
-            if (!player.isUsingItem() || !player.getUseItem().is(ModContent.DRILL)
-                    || (!player.getAbilities().instabuild && ArcDrillItem.energy(player.getUseItem()) < DrillRules.FE_PER_BLOCK)) {
-                continue;
-            }
-            HitResult hit = player.pick(DrillRules.RANGE, partialTick, false);
-            if (!(hit instanceof BlockHitResult block) || hit.getType() != HitResult.Type.BLOCK) {
+            BlockHitResult block = target(player, partialTick);
+            if (block == null) {
                 continue;
             }
             Vec from = local(muzzle(player, partialTick), camera);
             // stop just short of the face, so the ends are not cut off by the block
             Vec3 face = Vec3.atLowerCornerOf(block.getDirection().getUnitVec3i());
-            Vec to = local(hit.getLocation().add(face.scale(0.03)), camera);
+            Vec to = local(block.getLocation().add(face.scale(0.03)), camera);
             long seed = player.getId() * 341873L;
             collector.submitCustomGeometry(poseStack, BeamPipeline.TYPE,
                     (pose, buffer) -> beam(new BeamQuads(pose, buffer), from, to, time, seed));
         }
         items(poseStack, collector, camera, partialTick, time);
+    }
+
+    /** The block a player's running drill is aimed at, or null when there is no beam. */
+    static BlockHitResult target(Player player, float partialTick) {
+        if (!player.isUsingItem() || !player.getUseItem().is(ModContent.DRILL)
+                || (!player.getAbilities().instabuild && ArcDrillItem.energy(player.getUseItem()) < DrillRules.FE_PER_BLOCK)) {
+            return null;
+        }
+        HitResult hit = player.pick(DrillRules.RANGE, partialTick, false);
+        return hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block : null;
     }
 
     private static void beam(BeamQuads quads, Vec from, Vec to, double time, long seed) {

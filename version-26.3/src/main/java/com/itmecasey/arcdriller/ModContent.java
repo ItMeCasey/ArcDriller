@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -34,6 +35,13 @@ public final class ModContent {
             .persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT).build();
 
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
+
+    private static final Map<String, SoundEvent> SOUNDS = new LinkedHashMap<>();
+
+    public static final SoundEvent BEAM_HUM = sound("beam_hum");
+    public static final SoundEvent DOCK_HUM = sound("dock_hum");
+    public static final SoundEvent BLOCK_POP = sound("block_pop");
+    public static final SoundEvent TABLE_WORK = sound("assembly_table");
 
     public static final ArcDrillItem DRILL;
     public static final ChargingStationBlock STATION;
@@ -68,6 +76,16 @@ public final class ModContent {
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MODID, path);
+    }
+
+    private static SoundEvent sound(String name) {
+        SoundEvent event = SoundEvent.createVariableRangeEvent(id(name));
+        SOUNDS.put(name, event);
+        return event;
+    }
+
+    public static Map<String, SoundEvent> sounds() {
+        return SOUNDS;
     }
 
     public static Map<String, Item> items() {

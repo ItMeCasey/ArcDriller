@@ -30,7 +30,8 @@ Spend: none
 - [x] Straight additive beam (w:2)
 - [x] Sine plasma stream, lightning arcs and hotspots (w:5)
 - [x] Returning items inside the stream (w:3)
-- [ ] Laser audio (w:1)
+- [x] Beam, charging and block pop sounds (w:1)
+- [ ] Assembly table sound played when an upgrade is fitted (file is in) (w:1)
 
 ## Compatibility and tooling
 - [ ] BEI, JEI, REI and EMI (w:3)

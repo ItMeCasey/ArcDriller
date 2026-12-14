@@ -82,7 +82,9 @@ public class ChargingStationBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide() ? null : createTickerHelper(type, ModContent.STATION_ENTITY, ChargingStationBlockEntity::serverTick);
+        return level.isClientSide()
+                ? createTickerHelper(type, ModContent.STATION_ENTITY, (l, pos, s, station) -> ChargingStationBlockEntity.clientTick.accept(station))
+                : createTickerHelper(type, ModContent.STATION_ENTITY, ChargingStationBlockEntity::serverTick);
     }
 
     @Override

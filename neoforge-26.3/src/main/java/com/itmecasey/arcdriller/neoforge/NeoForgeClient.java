@@ -1,9 +1,11 @@
 package com.itmecasey.arcdriller.neoforge;
 
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.client.BeamPipeline;
 import com.itmecasey.arcdriller.client.BeamRenderer;
 import com.itmecasey.arcdriller.client.DockRenderer;
+import com.itmecasey.arcdriller.client.MachineSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.InteractionHand;
@@ -12,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
@@ -25,8 +28,14 @@ public final class NeoForgeClient {
     }
 
     @SubscribeEvent
+    public static void sounds(ClientTickEvent.Post event) {
+        MachineSounds.tick();
+    }
+
+    @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModContent.STATION_ENTITY, context -> new DockRenderer());
+        ChargingStationBlockEntity.clientTick = MachineSounds::dock;
     }
 
     @SubscribeEvent

@@ -61,6 +61,7 @@ public final class NeoForgeArcDriller {
 
     private static void register(RegisterEvent event) {
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> helper.register(ModContent.id("energy"), ModContent.ENERGY));
+        event.register(Registries.SOUND_EVENT, helper -> ModContent.sounds().forEach((name, sound) -> helper.register(ModContent.id(name), sound)));
         event.register(Registries.BLOCK, helper -> {
             helper.register(ModContent.id("charging_station"), ModContent.STATION);
             helper.register(ModContent.id("assembly_table"), ModContent.TABLE);

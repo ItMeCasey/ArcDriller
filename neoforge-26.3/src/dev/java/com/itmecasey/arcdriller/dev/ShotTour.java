@@ -4,6 +4,7 @@ import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import net.minecraft.core.BlockPos;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.client.MachineSounds;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import java.io.IOException;
 import java.util.ArrayDeque;
@@ -122,6 +123,7 @@ public final class ShotTour {
         then(60, () -> drilling = true);
         for (int i = 1; i <= 3; i++) {
             shot(i == 1 ? 6 : 7, "first_person_day_" + i);
+            then(0, () -> LOGGER.info("ARCDRILLER-SHOTS hums while drilling {}", MachineSounds.playing()));
         }
         then(1, () -> drilling = false);
         // a dim room, watched from the side
@@ -181,6 +183,7 @@ public final class ShotTour {
         shot(20, "dock_charging_1");
         shot(3, "dock_charging_2");
         shot(3, "dock_charging_3");
+        then(0, () -> LOGGER.info("ARCDRILLER-SHOTS hums while charging {}", MachineSounds.playing()));
         for (int i = 0; i < 24; i++) {
             shot(1, String.format("dock_anim_%02d", i));
         }

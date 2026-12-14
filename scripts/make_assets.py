@@ -127,6 +127,12 @@ table_model()
 write(RES / f"assets/{MOD}/items/charging_station.json",
       {"model": {"type": "minecraft:model", "model": f"{MOD}:block/charging_station"}})
 
+# in-game volume of each sound; the files are the takes picked from ElevenLabs
+SOUNDS = {"beam_hum": 0.45, "dock_hum": 0.35, "block_pop": 0.6, "assembly_table": 0.8}
+write(ASSETS / "sounds.json", {name: {"subtitle": f"subtitles.{MOD}.{name}",
+                                      "sounds": [{"name": f"{MOD}:{name}", "volume": volume}]}
+                               for name, volume in SOUNDS.items()})
+
 write(ASSETS / "lang/en_us.json", {
     "itemGroup.arcdriller": "Arc Driller",
     "item.arcdriller.arc_drill": "Arc Drill",
@@ -141,6 +147,10 @@ write(ASSETS / "lang/en_us.json", {
     "item.arcdriller.singularity_lens": "Singularity Phase Lens",
     "item.arcdriller.cryo_coil": "Cryo-Coil",
     "tooltip.arcdriller.energy": "%s / %s FE",
+    "subtitles.arcdriller.beam_hum": "Drill beam hums",
+    "subtitles.arcdriller.dock_hum": "Charging Station hums",
+    "subtitles.arcdriller.block_pop": "Block pops",
+    "subtitles.arcdriller.assembly_table": "Assembly Table works",
 })
 
 mc = "minecraft:"

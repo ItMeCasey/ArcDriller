@@ -3,6 +3,7 @@ package com.itmecasey.arcdriller.block;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +15,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /** Holds FE and the docked drill, and moves energy from one into the other. */
 public class ChargingStationBlockEntity extends BlockEntity {
+    /** Set by the client, for the sound while charging. */
+    public static Consumer<ChargingStationBlockEntity> clientTick = station -> { };
+
     private int energy;
     private ItemStack drill = ItemStack.EMPTY;
 

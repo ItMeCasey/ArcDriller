@@ -1,0 +1,38 @@
+{
+  "beam_hum": {
+    "subtitle": "subtitles.arcdriller.beam_hum",
+    "sounds": [
+      {
+        "name": "arcdriller:beam_hum",
+        "volume": 0.45
+      }
+    ]
+  },
+  "dock_hum": {
+    "subtitle": "subtitles.arcdriller.dock_hum",
+    "sounds": [
+      {
+        "name": "arcdriller:dock_hum",
+        "volume": 0.35
+      }
+    ]
+  },
+  "block_pop": {
+    "subtitle": "subtitles.arcdriller.block_pop",
+    "sounds": [
+      {
+        "name": "arcdriller:block_pop",
+        "volume": 0.6
+      }
+    ]
+  },
+  "assembly_table": {
+    "subtitle": "subtitles.arcdriller.assembly_table",
+    "sounds": [
+      {
+        "name": "arcdriller:assembly_table",
+        "volume": 0.8
+      }
+    ]
+  }
+}
