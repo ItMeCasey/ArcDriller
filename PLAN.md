@@ -21,7 +21,7 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
   Auto-smelt (ores return as ingots; one tier).
 - Drill settings page (Casey, 2026-12-14): shift + right-click with the drill in hand opens it. It shows the fitted
   augments and upgrades and sets the drill's sound volume, including mute. Built with Barely Core.
-- Augments show on the drill (Casey, 2026-12-14), in hand, in the dock and on the table; overall size stays about the
+- Augments show on the drill (Casey, 2026-12-14), in hand, in the dock and in the table's upgrade screen; overall size stays about the
   same. Speed: more, brighter copper coil rings. Fortune: chamber core red, violet, gold. Range: top sight and longer
   emitter rails. Width: side prongs at the muzzle. Height: top and bottom prongs. Depth: a lens before the emitter.
   Capacity: extra cells on the battery pack. Efficiency: frosty blue fins on the middle housing. Silk Touch: a
