@@ -1,6 +1,5 @@
 """Writes the JSON resources and the drill and station placeholder textures. Run from anywhere; safe to run again."""
 import json
-import shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -12,7 +11,6 @@ RES = ROOT / "version-26.3/src/main/resources"
 COMMON = ROOT / "common/src/main/resources"
 MOD = "arcdriller"
 ASSETS = COMMON / f"assets/{MOD}"
-ART = ROOT / "laser_miner_mod_complete/textures/item"
 PARTS = ["copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_resonator", "capacitor_bank_cell",
          "singularity_lens", "cryo_coil"]
 
@@ -116,7 +114,6 @@ def dock_models():
 (ASSETS / "textures/item").mkdir(parents=True, exist_ok=True)
 (ASSETS / "textures/block").mkdir(parents=True, exist_ok=True)
 for part in PARTS:
-    shutil.copy(ART / f"{part}.png", ASSETS / f"textures/item/{part}.png")
     item(part, "minecraft:item/generated", f"{MOD}:item/{part}")
 
 drill_texture().save(ASSETS / "textures/item/arc_drill.png")

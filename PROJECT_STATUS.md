@@ -26,7 +26,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [ ] Cyan lightning grows more intense with upgrade tier (w:2)
 - [x] Upgrade chip icons for all ten augments (w:1)
 - [ ] Augments and their tiers visible on the drill model (w:4)
-- [ ] 16 drill parts with icons, and the drill assembled from them on the assembly table (w:4)
+- [~] 16 drill parts with icons, and the drill assembled from them on the assembly table (w:4)
 - [ ] Item filter and void toggle (w:2)
 - [ ] Drill settings page on shift + right-click, built with Barely Core: augments view, sound volume and mute (w:3)
 
