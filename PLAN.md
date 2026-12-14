@@ -11,5 +11,7 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
 - Energy: FE from other mods into the charging station; the mod adds no generator.
 - Dependencies: none required. Optional: BEI, JEI, REI, EMI, SMWTI (or Jade), ModJS, KubeJS. Which have a 26.3 build is
   not checked yet.
+- Beam by tier (Casey, 2026-12-14): as the drill goes up in upgrade tiers the cyan lightning gets more intense.
+  To be built with the upgrades.
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.
