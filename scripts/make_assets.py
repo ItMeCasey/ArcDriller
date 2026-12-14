@@ -1,10 +1,11 @@
 """Writes the JSON resources and the drill and station placeholder textures. Run from anywhere; safe to run again."""
 import json
-import random
 import shutil
 from pathlib import Path
 
 from PIL import Image, ImageDraw
+
+import detail_models
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / "version-26.3/src/main/resources"
@@ -49,57 +50,15 @@ def drill_texture():
     return image
 
 
-# The held drill is built from boxes; each color is a 4x4 swatch of one palette texture.
-PALETTE = {"dark": (40, 42, 50), "metal": (84, 88, 100), "light": (138, 144, 156), "copper": (214, 122, 72),
-           "red": (240, 62, 96), "cyan": (130, 240, 255), "yellow": (232, 184, 56), "grip": (54, 42, 36)}
-
-# The emitter points north (-z), which is forward in the first person hand. (from, to, color, glows)
-DRILL_BOXES = [
-    ([7.2, 7.2, 0.4], [8.8, 8.8, 3], "cyan", True),
-    ([5.8, 7.4, 0], [6.8, 8.6, 3], "metal", False),
-    ([9.2, 7.4, 0], [10.2, 8.6, 3], "metal", False),
-    ([5.4, 5.4, 3], [10.6, 10.6, 5], "metal", False),
-    ([5.2, 5.2, 3.8], [10.8, 10.8, 4.4], "yellow", False),
-    ([6.2, 6.2, 5], [9.8, 9.8, 9], "dark", False),
-    ([5.6, 5.6, 5.4], [10.4, 10.4, 6.1], "copper", False),
-    ([5.6, 5.6, 6.6], [10.4, 10.4, 7.3], "copper", False),
-    ([5.6, 5.6, 7.8], [10.4, 10.4, 8.5], "copper", False),
-    ([6.3, 6.3, 9], [9.7, 9.7, 12], "red", True),
-    ([5.8, 5.6, 9], [10.2, 6.4, 12], "dark", False),
-    ([5.9, 9.6, 9], [6.5, 10.2, 12], "light", False),
-    ([9.5, 9.6, 9], [10.1, 10.2, 12], "light", False),
-    ([4.8, 5, 12], [11.2, 11.4, 16], "dark", False),
-    ([11.2, 7, 13], [11.6, 9, 15], "yellow", False),
-    ([4.4, 7, 13], [4.8, 9, 15], "yellow", False),
-    ([7.1, 11.4, 6], [8.9, 12.2, 11], "dark", False),
-    ([7.3, 10, 6], [8.7, 11.4, 6.8], "metal", False),
-    ([7, 1.5, 10.6], [9, 5.6, 12.4], "grip", False),
-    ([7.1, 2.5, 5.4], [8.9, 5.6, 6.8], "grip", False),
-]
-
-
 def drill_model():
-    names = list(PALETTE)
-    palette = Image.new("RGBA", (16, 16))
-    d = ImageDraw.Draw(palette)
-    for i, name in enumerate(names):
-        x, y = i % 4 * 4, i // 4 * 4
-        d.rectangle([x, y, x + 3, y + 3], fill=PALETTE[name] + (255,))
-    palette.save(ASSETS / "textures/item/arc_drill_palette.png")
-    elements = []
-    for start, end, color, glows in DRILL_BOXES:
-        i = names.index(color)
-        uv = [i % 4 * 4 + 1, i // 4 * 4 + 1, i % 4 * 4 + 3, i // 4 * 4 + 3]
-        element = {"from": start, "to": end,
-                   "faces": {f: {"uv": uv, "texture": "#p"} for f in ("north", "south", "east", "west", "up", "down")}}
-        if glows:
-            element["light_emission"] = 15
-        elements.append(element)
+    atlas, models = detail_models.bake({"drill": detail_models.drill()})
+    atlas.save(ASSETS / "textures/item/arc_drill_model.png")
+    texture = f"{MOD}:item/arc_drill_model"
     hand = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.55, 0.55, 0.55]}
     other = {"rotation": [0, 0, 0], "translation": [0, 1, -2.5], "scale": [0.7, 0.7, 0.7]}
     write(ASSETS / "models/item/arc_drill_held.json", {
-        "textures": {"p": f"{MOD}:item/arc_drill_palette", "particle": f"{MOD}:item/arc_drill_palette"},
-        "elements": elements,
+        "textures": {"atlas": texture, "particle": texture},
+        "elements": models["drill"],
         "display": {"firstperson_righthand": hand, "firstperson_lefthand": hand,
                     "thirdperson_righthand": other, "thirdperson_lefthand": other}})
     write(ASSETS / "models/item/arc_drill.json",
@@ -110,95 +69,15 @@ def drill_model():
         "fallback": {"type": "minecraft:model", "model": f"{MOD}:item/arc_drill_held"}}})
 
 
-def panel(base, grain, edge=None):
-    """A speckled 16x16 metal texture, the same on every run."""
-    rng = random.Random(sum(base))
-    image = Image.new("RGBA", (16, 16))
-    for y in range(16):
-        for x in range(16):
-            n = rng.randint(-grain, grain)
-            image.putpixel((x, y), tuple(max(0, min(255, c + n)) for c in base) + (255,))
-    if edge:
-        d = ImageDraw.Draw(image)
-        d.rectangle([0, 0, 15, 15], outline=edge)
-    return image
-
-
-DOCK_TEXTURES = {
-    "metal": panel((58, 61, 70), 6, (36, 38, 46, 255)),
-    "trim": panel((100, 105, 118), 7),
-    "copper": panel((198, 108, 64), 14),
-    "black": panel((24, 25, 31), 3),
-    "cyan": panel((130, 240, 255), 10),
-    "red": panel((255, 96, 70), 10),
-    "yellow": panel((232, 184, 56), 10),
-}
-
-
-def box(start, end, texture="metal", glows=False):
-    faces = {f: {"texture": f"#{texture}"} for f in ("north", "south", "east", "west", "up", "down")}
-    element = {"from": [round(v, 2) for v in start], "to": [round(v, 2) for v in end], "faces": faces}
-    if glows:
-        element["light_emission"] = 15
-    return element
-
-
-def dock_model(name, elements, parent=None):
-    textures = {t: f"{MOD}:block/dock_{t}" for t in DOCK_TEXTURES}
-    textures["particle"] = f"{MOD}:block/dock_metal"
-    model = {"textures": textures, "elements": elements}
-    if parent:
-        model["parent"] = parent
-    write(ASSETS / f"models/block/{name}.json", model)
-
-
 def dock_models():
-    """The front faces north. A viewer facing it has +x on their left, so the gauge is laid out from high x to low."""
-    base = [
-        box([0, 0, 0], [16, 2, 16]),
-        box([1, 2, 1], [15, 6, 15]),
-        # back stop of the cradle
-        box([4.5, 6, 13.5], [11.5, 12.5, 15]),
-        box([4.5, 12.5, 13.3], [11.5, 13.2, 15], "trim"),
-        # floor of the channel
-        box([5.5, 6, 2], [10.5, 6.3, 13.5], "black"),
-    ]
-    # cradle walls stepping up toward the back, mirrored left and right
-    for z0, z1, top in ((1, 6, 8), (6, 10.5, 10), (10.5, 15, 12.5)):
-        for x0, x1, lip in ((1, 4.5, 3.5), (11.5, 15, 11.5)):
-            base.append(box([x0, 6, z0], [x1, top, z1]))
-            base.append(box([lip, top, z0], [lip + 1, top + 0.7, z1], "trim"))
-    # copper ribs over the shoulders
-    for z, top in ((2.0, 8), (4.3, 8), (6.8, 10), (9.0, 10), (11.4, 12.5)):
-        base.append(box([0.2, 3, z], [1, top + 0.5, z + 1.3], "copper"))
-        base.append(box([1, top, z], [3, top + 0.5, z + 1.3], "copper"))
-        base.append(box([15, 3, z], [15.8, top + 0.5, z + 1.3], "copper"))
-        base.append(box([13, top, z], [15, top + 0.5, z + 1.3], "copper"))
-    # corner caps
-    for x in (0.6, 12.4):
-        base.append(box([x, 2, 0.3], [x + 3, 3, 1.4], "trim"))
-        base.append(box([x, 12.5, 12.6], [x + 3, 13.4, 15.4], "trim"))
-    # battery frame, lamp sockets and vents
-    base += [
-        box([6.9, 2.3, 0.8], [14.1, 5.9, 1], "black"),
-        box([6.9, 5.4, 0.5], [14.1, 5.9, 1], "trim"),
-        box([6.9, 2.3, 0.5], [14.1, 2.8, 1], "trim"),
-        box([13.6, 2.8, 0.5], [14.1, 5.4, 1], "trim"),
-        box([6.9, 2.8, 0.5], [7.4, 5.4, 1], "trim"),
-        box([6.3, 3.4, 0.5], [6.9, 4.8, 1], "trim"),
-        box([2, 2.8, 0.7], [3.2, 5.2, 1], "black"),
-        box([3.9, 2.8, 0.7], [5.1, 5.2, 1], "black"),
-    ]
-    for y in (3.0, 3.8, 4.6):
-        base.append(box([15, y, 13], [15.2, y + 0.45, 14.6], "yellow"))
-        base.append(box([0.8, y, 13], [1, y + 0.45, 14.6], "yellow"))
-    dock_model("charging_station", base, "minecraft:block/block")
-
-    for level in range(1, 5):
-        x = 13.2 - level * 1.45
-        dock_model(f"dock_bar_{level}", [box([x, 3.15, 0.55], [x + 1.05, 5.05, 0.8], "cyan", True)])
-    dock_model("dock_lamp_charging", [box([3.9 + 0.2, 3.0, 0.5], [4.9, 5.0, 0.7], "red", True)])
-    dock_model("dock_lamp_full", [box([2.2, 3.0, 0.5], [3.0, 5.0, 0.7], "cyan", True)])
+    atlas, models = detail_models.bake({"charging_station": detail_models.dock(), **detail_models.dock_parts()})
+    atlas.save(ASSETS / "textures/block/charging_station.png")
+    texture = f"{MOD}:block/charging_station"
+    for name, elements in models.items():
+        model = {"textures": {"atlas": texture, "particle": texture}, "elements": elements}
+        if name == "charging_station":
+            model["parent"] = "minecraft:block/block"
+        write(ASSETS / f"models/block/{name}.json", model)
 
     parts = []
     for facing, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
@@ -224,8 +103,6 @@ for part in PARTS:
 drill_texture().save(ASSETS / "textures/item/arc_drill.png")
 drill_model()
 
-for texture_name, image in DOCK_TEXTURES.items():
-    image.save(ASSETS / f"textures/block/dock_{texture_name}.png")
 dock_models()
 write(RES / f"assets/{MOD}/items/charging_station.json",
       {"model": {"type": "minecraft:model", "model": f"{MOD}:block/charging_station"}})

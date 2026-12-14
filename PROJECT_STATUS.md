@@ -18,6 +18,7 @@ Spend: none
 
 ## Docking and upgrades
 - [~] Drill and station models with docked display (w:4)
+- [ ] Assembly table to fit upgrades and build parts (w:4)
 - [ ] Station screen with upgrade slots (w:3)
 - [ ] Six upgrade types, five sequential tiers each, with recipes (w:4)
 - [ ] Cyan lightning grows more intense with upgrade tier (w:2)

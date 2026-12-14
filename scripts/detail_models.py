@@ -1,0 +1,287 @@
+"""The drill and dock models. Each box face gets its own painted patch in an atlas: bevelled edges, grain, rivets and trim."""
+import math
+import random
+
+from PIL import Image, ImageDraw
+
+PPU = 4  # texture pixels per model unit: four times the detail of a 16x16 block
+FACES = {"north": (0, 1), "south": (0, 1), "east": (2, 1), "west": (2, 1), "up": (0, 2), "down": (0, 2)}
+
+# base color, grain, edge style ("bevel", "soft" or None), rivets
+MATERIALS = {
+    "metal": ((58, 61, 70), 5, "bevel", True),
+    "trim": ((104, 109, 122), 5, "bevel", True),
+    "steel": ((142, 148, 160), 6, "bevel", False),
+    "flat": ((54, 57, 66), 4, None, False),
+    "dark": ((38, 40, 48), 3, "bevel", False),
+    "black": ((20, 21, 27), 2, "soft", False),
+    "bronze": ((86, 66, 56), 6, "bevel", True),
+    "copper": ((200, 108, 64), 9, "bevel", False),
+    "gold": ((226, 176, 58), 9, "bevel", False),
+    "grip": ((48, 40, 38), 4, "soft", False),
+    "hazard": ((232, 184, 56), 5, "bevel", False),
+    "vent": ((66, 69, 78), 4, "bevel", False),
+    "cyan": ((132, 236, 255), 8, "soft", False),
+    "red": ((250, 62, 96), 10, "soft", False),
+    "lamp": ((255, 96, 70), 8, "soft", False),
+    "glass": ((196, 236, 246), 0, None, False),
+}
+
+
+def box(start, end, material="metal", glows=False, rotate=None):
+    return {"from": start, "to": end, "material": material, "glows": glows, "rotate": rotate}
+
+
+def shade(color, amount):
+    return tuple(max(0, min(255, int(c + amount))) for c in color[:3])
+
+
+def patch(material, width, height, rng):
+    base, grain, edge, rivets = MATERIALS[material]
+    image = Image.new("RGBA", (width, height))
+    for y in range(height):
+        for x in range(width):
+            image.putpixel((x, y), shade(base, rng.randint(-grain, grain)) + (255,))
+    d = ImageDraw.Draw(image)
+    if material == "glass":
+        d.rectangle([0, 0, width - 1, height - 1], fill=base + (46,), outline=base + (190,))
+        for offset in (width // 5, width // 5 + 3):
+            d.line([offset, height - 2, offset + height, 1], fill=(255, 255, 255, 120))
+        return image
+    if material == "hazard":
+        for y in range(height):
+            for x in range(width):
+                if (x + y) // 5 % 2:
+                    image.putpixel((x, y), shade((34, 32, 30), rng.randint(-3, 3)) + (255,))
+    if material == "vent" and height > 7:
+        for x in range(3, width - 3, 4):
+            d.rectangle([x, 3, x + 1, height - 4], fill=(18, 19, 24, 255))
+            d.line([x + 2, 3, x + 2, height - 4], fill=shade(base, 34) + (255,))
+    if material in ("cyan", "lamp", "red") and min(width, height) >= 3:
+        inset = min(width, height) // 4
+        d.rectangle([inset, inset, width - 1 - inset, height - 1 - inset], fill=shade(base, 70) + (255,))
+    if material == "red" and height >= 3:
+        x, y = 0, height // 2
+        while x < width:
+            nx, ny = x + rng.randint(2, 4), max(1, min(height - 2, y + rng.randint(-3, 3)))
+            d.line([x, y, nx, ny], fill=(255, 224, 232, 255))
+            x, y = nx, ny
+    if material == "copper" and min(width, height) >= 6:
+        d.line([1, height // 2, width - 2, height // 2], fill=shade(base, 34) + (255,))
+    if edge and width > 2 and height > 2:
+        strength = 1.0 if edge == "bevel" else 0.5
+        d.line([1, 1, width - 2, 1], fill=shade(base, 40 * strength) + (255,))
+        d.line([1, 1, 1, height - 2], fill=shade(base, 26 * strength) + (255,))
+        d.line([1, height - 2, width - 2, height - 2], fill=shade(base, -26 * strength) + (255,))
+        d.line([width - 2, 1, width - 2, height - 2], fill=shade(base, -18 * strength) + (255,))
+        d.rectangle([0, 0, width - 1, height - 1], outline=shade(base, -46 * strength) + (255,))
+    if rivets and width >= 16 and height >= 16:
+        for x in (4, width - 6):
+            for y in (4, height - 6):
+                d.rectangle([x, y, x + 1, y + 1], fill=shade(base, -36) + (255,))
+                d.point((x, y), fill=shade(base, 62) + (255,))
+    # a few scratches and stains, so large plates are not flat
+    for _ in range(width * height // 180 if material in ("metal", "trim", "bronze", "flat") else 0):
+        x, y = rng.randint(2, max(2, width - 3)), rng.randint(2, max(2, height - 3))
+        if x < width and y < height:
+            stain = (16, 4, -8) if material == "bronze" or rng.random() < 0.35 else (18, 18, 18)
+            image.putpixel((x, y), tuple(max(0, min(255, c + s)) for c, s in zip(base, stain)) + (255,))
+    return image
+
+
+def face_size(element, face):
+    a, b = FACES[face]
+    return tuple(max(1, int(math.ceil((element["to"][i] - element["from"][i]) * PPU - 1e-6))) for i in (a, b))
+
+
+def bake(models):
+    """Paints one atlas for all the given element lists. Returns the atlas and, per model, the elements as model JSON."""
+    # faces with the same material and size share a patch
+    keys = sorted({(e["material"], *face_size(e, f)) for elements in models.values() for e in elements for f in FACES},
+                  key=lambda k: (-k[2], -k[1], k[0]))
+    size = 64
+    while True:
+        spots, x, y, row = {}, 0, 0, 0
+        for key in keys:
+            _, w, h = key
+            if x + w > size:
+                x, y, row = 0, y + row, 0
+            spots[key] = (x, y)
+            x, row = x + w, max(row, h)
+        if y + row <= size and max(k[1] for k in keys) <= size:
+            break
+        size *= 2
+    atlas = Image.new("RGBA", (size, size))
+    for key, spot in spots.items():
+        material, w, h = key
+        atlas.paste(patch(material, w, h, random.Random(f"{material}{w}x{h}")), spot)
+    unit = 16 / size
+    result = {}
+    for name, elements in models.items():
+        out = []
+        for e in elements:
+            faces = {}
+            for f in FACES:
+                w, h = face_size(e, f)
+                x, y = spots[(e["material"], w, h)]
+                faces[f] = {"uv": [x * unit, y * unit, (x + w) * unit, (y + h) * unit], "texture": "#atlas"}
+            element = {"from": [round(v, 3) for v in e["from"]], "to": [round(v, 3) for v in e["to"]], "faces": faces}
+            if e["glows"]:
+                element["light_emission"] = 15
+            if e["rotate"]:
+                element["rotation"] = e["rotate"]
+            out.append(element)
+        result[name] = out
+    return atlas, result
+
+
+# ---- the drill: same size as before, emitter toward -z
+
+def octagon(z0, z1, radius, material, glows=False):
+    """Two crossed slabs, which read as a rounded collar around the barrel axis."""
+    cut = radius * 0.3
+    return [box([8 - radius, 8 - radius + cut, z0], [8 + radius, 8 + radius - cut, z1], material, glows),
+            box([8 - radius + cut, 8 - radius, z0 + 0.02], [8 + radius - cut, 8 + radius, z1 - 0.02], material, glows)]
+
+
+def drill():
+    e = []
+    # emitter: a glowing rod caged by four rails, with claws around its root
+    e.append(box([7.45, 7.45, 0.35], [8.55, 8.55, 3], "cyan", True))
+    for x, y in ((6.7, 6.7), (8.9, 6.7), (6.7, 8.9), (8.9, 8.9)):
+        e.append(box([x, y, 0.25], [x + 0.4, y + 0.4, 3], "steel"))
+    e += [box([6.6, 6.6, 0], [9.4, 7.15, 0.55], "trim"), box([6.6, 8.85, 0], [9.4, 9.4, 0.55], "trim"),
+          box([6.6, 7.15, 0], [7.15, 8.85, 0.55], "trim"), box([8.85, 7.15, 0], [9.4, 8.85, 0.55], "trim")]
+    e += [box([5.8, 7.55, 1.9], [6.7, 8.45, 3], "bronze"), box([9.3, 7.55, 1.9], [10.2, 8.45, 3], "bronze"),
+          box([7.55, 9.3, 1.9], [8.45, 10.2, 3], "bronze"), box([7.55, 5.8, 1.9], [8.45, 6.7, 3], "bronze")]
+    e += [box([5.8, 7.7, 1.6], [6.25, 8.3, 1.9], "steel"), box([9.75, 7.7, 1.6], [10.2, 8.3, 1.9], "steel")]
+    # head with a hazard band
+    e += octagon(3, 3.6, 2.0, "trim")
+    e += octagon(3.6, 5.6, 2.6, "metal")
+    e += octagon(4.15, 4.95, 2.72, "hazard")
+    e += [box([7.2, 10.55, 3.9], [8.8, 11.1, 4.6], "trim"), box([7.65, 11.1, 4.1], [8.35, 11.7, 4.45], "dark")]
+    # copper coil
+    e.append(box([6.4, 6.4, 5.6], [9.6, 9.6, 9.2], "black"))
+    for i in range(5):
+        z = 5.75 + i * 0.68
+        e += octagon(z, z + 0.42, 2.4, "copper")
+    e += [box([5.2, 7.45, 5.2], [5.75, 8.55, 9.6], "trim"), box([10.25, 7.45, 5.2], [10.8, 8.55, 9.6], "trim")]
+    # middle housing with vents
+    e += octagon(9.2, 10, 2.5, "bronze")
+    e += [box([5.3, 7, 9.25], [5.5, 9, 9.95], "vent"), box([10.5, 7, 9.25], [10.7, 9, 9.95], "vent")]
+    # glass chamber with the red core
+    e.append(box([7.05, 7.05, 10], [8.95, 8.95, 12.6], "red", True))
+    for z in (10.15, 12.15):
+        e.append(box([6.8, 6.8, z], [9.2, 9.2, z + 0.3], "dark"))
+    for x, y in ((5.75, 5.75), (9.85, 5.75), (5.75, 9.85), (9.85, 9.85)):
+        e.append(box([x, y, 10], [x + 0.4, y + 0.4, 12.6], "steel"))
+    e += [box([6.15, 10.05, 10], [9.85, 10.15, 12.6], "glass"), box([5.85, 6.15, 10], [5.95, 9.85, 12.6], "glass"),
+          box([10.05, 6.15, 10], [10.15, 9.85, 12.6], "glass"), box([5.9, 5.6, 10], [10.1, 6.3, 12.6], "bronze")]
+    e += [box([10.12, 5.7, 10.6], [10.28, 6.2, 12.1], "hazard"), box([5.72, 5.7, 10.6], [5.88, 6.2, 12.1], "hazard")]
+    e += octagon(12.6, 13, 2.5, "bronze")
+    # battery pack
+    e.append(box([4.8, 5, 13], [11.2, 11.2, 16], "metal"))
+    for x0, x1 in ((4.8, 5.9), (10.1, 11.2)):
+        e.append(box([x0, 11.2, 13], [x1, 11.4, 16], "trim"))
+    e += [box([5.9, 11.2, 13], [10.1, 11.4, 13.7], "trim"), box([5.9, 11.2, 15.3], [10.1, 11.4, 16], "trim"),
+          box([6.4, 11.2, 13.9], [9.6, 11.25, 15.1], "black"), box([8.4, 11.2, 15.35], [9.8, 11.55, 15.9], "gold")]
+    e += [box([11.2, 8.9, 13.3], [11.6, 10.3, 14.6], "gold"), box([4.4, 8.9, 13.3], [4.8, 10.3, 14.6], "gold")]
+    for x in (11.2, 4.65):
+        e.append(box([x, 6, 13.4], [x + 0.15, 7.9, 15.6], "black"))
+        for i in range(4):
+            e.append(box([x - 0.05, 6.2, 13.65 + i * 0.5], [x + 0.2, 7.7, 13.9 + i * 0.5], "gold"))
+    e.append(box([5.4, 6.4, 16], [10.6, 9.8, 16.05], "vent"))
+    # carry handle
+    e += [box([7.55, 10.3, 6.1], [8.45, 12, 6.6], "trim"), box([7.55, 10.3, 9.3], [8.45, 12, 9.8], "trim"),
+          box([7.4, 11.5, 6.2], [8.6, 12.2, 9.7], "black"), box([7.25, 11.55, 6.9], [8.75, 12.15, 9], "grip")]
+    # lower rail and foregrip
+    e.append(box([6.6, 5.1, 8.6], [9.4, 6, 13], "dark"))
+    e.append(box([6.85, 5.3, 5.2], [9.15, 5.9, 7], "trim"))
+    for i in range(6):
+        y = 2.5 + i * 0.47
+        inset = 0.0 if i % 2 == 0 else 0.12
+        e.append(box([7.2 + inset, y, 5.55 + inset], [8.8 - inset, y + 0.47, 6.65 - inset], "grip"))
+    e.append(box([7, 2.1, 5.35], [9, 2.5, 6.85], "trim"))
+    # pistol grip, raked back, with trigger and guard
+    e += [box([7.15, 4.2, 11], [8.85, 5.4, 12.35], "grip"), box([7.1, 3, 11.3], [8.9, 4.2, 12.7], "grip"),
+          box([7.15, 1.9, 11.6], [8.85, 3, 13], "grip"), box([6.95, 1.5, 11.6], [9.05, 1.9, 13.2], "bronze")]
+    e += [box([7.75, 4, 10.25], [8.25, 5.2, 10.6], "copper"), box([7.6, 3.1, 9.4], [8.4, 3.5, 11.4], "dark"),
+          box([7.6, 3.5, 9.4], [8.4, 5.2, 9.8], "dark")]
+    return e
+
+
+# ---- the dock: front faces north, so a viewer has +x on their left
+
+def profile(z):
+    """Height of the cradle walls: flat at the front, a ramp, flat at the back."""
+    return 8.0 + max(0.0, min(1.0, (z - 4.0) / 8.0)) * 4.5
+
+
+def dock():
+    e = [box([0.25, 0, 0.25], [15.75, 0.5, 15.75], "black"), box([0, 0.5, 0], [16, 1.6, 16], "metal"),
+         box([0.6, 1.6, 0.6], [15.4, 2, 15.4], "dark")]
+    for x in (0, 13.6):
+        for z in (0, 13.6):
+            e.append(box([x, 1.6, z], [x + 2.4, 2.3, z + 2.4], "trim"))
+    e.append(box([1, 2, 1], [15, 6, 15], "metal"))
+    # floor of the channel, with guide rails and contact pads
+    e.append(box([5.5, 6, 1.6], [10.5, 6.25, 13.5], "black"))
+    for x in (5.7, 10.0):
+        e.append(box([x, 6.25, 1.6], [x + 0.3, 6.45, 13.5], "trim"))
+    for z in (4.0, 9.0):
+        e.append(box([7.2, 6.25, z], [8.8, 6.4, z + 1.2], "gold"))
+    # back stop
+    e += [box([4.5, 6, 13.5], [11.5, 12.5, 15], "metal"), box([4.5, 12.5, 13.3], [11.5, 13.2, 15], "trim"),
+          box([6, 7.5, 13.4], [10, 11.3, 13.5], "vent")]
+    angle = -math.degrees(math.atan2(4.5, 8.0))
+    length = math.hypot(4.5, 8.0)
+    for x0, x1, lip in ((1, 4.5, 3.4), (11.5, 15, 11.5)):
+        for i in range(56):
+            z = 1.0 + i * 0.25
+            e.append(box([x0, 6, z], [x1, profile(z), z + 0.25], "flat"))
+        # outer panel and the three trim caps that make the wall read as one smooth piece
+        panel_x = (x0 - 0.1, x0) if x0 < 8 else (x1, x1 + 0.1)
+        e.append(box([panel_x[0], 2.6, 11.8], [panel_x[1], 11.6, 14.8], "metal"))
+        e.append(box([lip, 8, 1], [lip + 1.1, 8.7, 4], "trim"))
+        e.append(box([lip, 8, 4], [lip + 1.1, 8.7, 4 + length], "trim",
+                     rotate={"origin": [lip, 8, 4], "axis": "x", "angle": round(angle, 3)}))
+        e.append(box([lip, 12.5, 11.9], [lip + 1.1, 13.2, 15], "trim"))
+    # copper ribs over the shoulders
+    for i in range(10):
+        z = 1.9 + i * 1.02
+        top = profile(z + 0.3) + 0.45
+        for outer, inner in ((0.15, 1.0), (15.0, 15.85)):
+            e.append(box([outer, 3, z], [inner, top, z + 0.6], "copper"))
+        e.append(box([1, top - 0.55, z], [3.1, top, z + 0.6], "copper"))
+        e.append(box([12.9, top - 0.55, z], [15, top, z + 0.6], "copper"))
+    for x0, x1 in ((0.05, 1.0), (15.0, 15.95)):
+        e.append(box([x0, 2.6, 1.5], [x1, 3.4, 11.8], "trim"))
+    # corner caps
+    for x in (0.6, 12.4):
+        e.append(box([x, 2, 0.3], [x + 3, 3, 1.4], "trim"))
+        e.append(box([x, 13.2, 12.8], [x + 3, 13.6, 15.4], "trim"))
+        e.append(box([x, 6, 14.9], [x + 3, 13.2, 15.4], "metal"))
+    # battery display, lamp sockets and vents
+    e += [box([6.9, 2.3, 0.75], [14.1, 5.9, 1], "black"),
+          box([6.6, 5.35, 0.4], [14.4, 6.05, 1], "trim"), box([6.6, 2.15, 0.4], [14.4, 2.85, 1], "trim"),
+          box([13.7, 2.85, 0.4], [14.4, 5.35, 1], "trim"), box([6.6, 2.85, 0.4], [7.3, 5.35, 1], "trim"),
+          box([6.2, 3.4, 0.55], [6.6, 4.8, 1], "steel"),
+          box([1.9, 2.6, 0.65], [3.3, 5.4, 1], "trim"), box([2.1, 2.9, 0.6], [3.1, 5.1, 0.65], "black"),
+          box([3.8, 2.6, 0.65], [5.2, 5.4, 1], "trim"), box([4.0, 2.9, 0.6], [5.0, 5.1, 0.65], "black"),
+          box([6, 0.75, -0.02], [10, 1.35, 0], "vent")]
+    for y in (3.0, 3.75, 4.5):
+        for x in (15.0, 0.75):
+            e.append(box([x, y, 12.4], [x + 0.25, y + 0.45, 14.4], "gold"))
+    e.append(box([4, 3, 15], [12, 5.2, 15.2], "vent"))
+    return e
+
+
+def dock_parts():
+    """The pieces the block state adds: the four gauge bars and the two lamps."""
+    parts = {}
+    for level in range(1, 5):
+        x = 13.2 - level * 1.45
+        parts[f"dock_bar_{level}"] = [box([x, 3.15, 0.5], [x + 1.05, 5.05, 0.75], "cyan", True)]
+    parts["dock_lamp_charging"] = [box([4.15, 3.05, 0.4], [4.85, 4.95, 0.6], "lamp", True)]
+    parts["dock_lamp_full"] = [box([2.25, 3.05, 0.4], [2.95, 4.95, 0.6], "cyan", True)]
+    return parts

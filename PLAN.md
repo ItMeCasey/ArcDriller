@@ -13,5 +13,6 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
   not checked yet.
 - Beam by tier (Casey, 2026-12-14): as the drill goes up in upgrade tiers the cyan lightning gets more intense.
   To be built with the upgrades.
+- Assembly table (Casey, 2026-12-14): a block where upgrades are fitted to the drill and parts are built.
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.

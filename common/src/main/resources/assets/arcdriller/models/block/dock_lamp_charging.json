@@ -1,44 +1,74 @@
 {
   "textures": {
-    "metal": "arcdriller:block/dock_metal",
-    "trim": "arcdriller:block/dock_trim",
-    "copper": "arcdriller:block/dock_copper",
-    "black": "arcdriller:block/dock_black",
-    "cyan": "arcdriller:block/dock_cyan",
-    "red": "arcdriller:block/dock_red",
-    "yellow": "arcdriller:block/dock_yellow",
-    "particle": "arcdriller:block/dock_metal"
+    "atlas": "arcdriller:block/charging_station",
+    "particle": "arcdriller:block/charging_station"
   },
   "elements": [
     {
       "from": [
-        4.1,
-        3.0,
-        0.5
+        4.15,
+        3.05,
+        0.4
       ],
       "to": [
-        4.9,
-        5.0,
-        0.7
+        4.85,
+        4.95,
+        0.6
       ],
       "faces": {
         "north": {
-          "texture": "#red"
+          "uv": [
+            8.1875,
+            8.25,
+            8.375,
+            8.75
+          ],
+          "texture": "#atlas"
         },
         "south": {
-          "texture": "#red"
+          "uv": [
+            8.1875,
+            8.25,
+            8.375,
+            8.75
+          ],
+          "texture": "#atlas"
         },
         "east": {
-          "texture": "#red"
+          "uv": [
+            8.5625,
+            8.25,
+            8.625,
+            8.75
+          ],
+          "texture": "#atlas"
         },
         "west": {
-          "texture": "#red"
+          "uv": [
+            8.5625,
+            8.25,
+            8.625,
+            8.75
+          ],
+          "texture": "#atlas"
         },
         "up": {
-          "texture": "#red"
+          "uv": [
+            14.5,
+            9.5,
+            14.6875,
+            9.5625
+          ],
+          "texture": "#atlas"
         },
         "down": {
-          "texture": "#red"
+          "uv": [
+            14.5,
+            9.5,
+            14.6875,
+            9.5625
+          ],
+          "texture": "#atlas"
         }
       },
       "light_emission": 15
