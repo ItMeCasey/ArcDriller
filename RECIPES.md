@@ -49,7 +49,8 @@ The drill comes out empty and is charged at the dock. Its crafting table recipe 
 ## Upgrades (Assembly Table)
 
 One chip per augment. The level is how many of that chip are fitted: a stack of 3 Speed chips is Speed III. Silk Touch and
-Auto-smelt have one level. Every chip is a **Control Board**, 4 redstone dust and the augment's own ingredient.
+Auto-smelt have one level. Every leveled chip is a **Control Board**, 4 redstone dust, a **Singularity Lens** (Fortune, Range,
+Width, Height, Depth) or a **Cryo Coil** (Speed, Capacity, Efficiency), and the augment's own ingredient.
 
 | Augment | Own ingredient |
 |---|---|

@@ -289,8 +289,11 @@ def assembly_recipes():
            "range": [(1, "quartz_lens")], "width": [(1, "focusing_prongs"), (1, m + "piston")],
            "height": [(1, "focusing_prongs"), (1, m + "sticky_piston")], "depth": [(1, "emitter_barrel")],
            "efficiency": [(2, "power_conduit")]}
+    # the optics chips need a lens, the power-hungry ones cooling; five of a chip is the endgame
+    cooled = ("speed", "capacity", "efficiency")
     for augment, ingredients in own.items():
-        assembly(f"{augment}_upgrade", "upgrade", (1, "control_board"), (4, redstone), *ingredients)
+        core = "cryo_coil" if augment in cooled else "singularity_lens"
+        assembly(f"{augment}_upgrade", "upgrade", (1, "control_board"), (4, redstone), (1, core), *ingredients)
     assembly("silk_touch_upgrade", "upgrade", (1, "control_board"), (1, "quartz_lens"), (4, m + "feather"), (2, m + "emerald"))
     assembly("auto_smelt_upgrade", "upgrade", (1, "control_board"), (1, m + "blast_furnace"), (2, m + "blaze_rod"),
              (2, m + "magma_cream"))
