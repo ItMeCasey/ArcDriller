@@ -31,6 +31,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [~] 16 drill parts with icons, and the drill assembled from them on the assembly table (w:4)
 - [ ] Item filter and void toggle (w:2)
 - [ ] Drill settings page on shift + right-click, built with Barely Core: augments view, sound volume and mute (w:3)
+- [ ] Safe Mining switch in the drill settings page, on by default: the drill leaves chests, machines and other block entities alone (w:2)
 
 ## Beam and audio
 - [x] Straight additive beam (w:2)

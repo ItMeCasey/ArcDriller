@@ -35,3 +35,5 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
 - Recipes and the assembly table design: see RECIPES.md.
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.
+- Safe Mining (Casey, 2026-12-14): a slide switch in the drill settings page, on by default. On: the drill cannot break block
+  entities (chests, machines and the like), which is how it behaves now. Off: it can. Not built yet.
