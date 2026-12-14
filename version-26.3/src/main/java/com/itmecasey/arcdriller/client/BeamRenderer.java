@@ -1,6 +1,5 @@
 package com.itmecasey.arcdriller.client;
 
-import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.beam.BeamMath;
 import com.itmecasey.arcdriller.beam.Vec;
@@ -68,10 +67,11 @@ public final class BeamRenderer {
     /** The block a player's running drill is aimed at, or null when there is no beam. */
     static BlockHitResult target(Player player, float partialTick) {
         if (!player.isUsingItem() || !player.getUseItem().is(ModContent.DRILL)
-                || (!player.getAbilities().instabuild && ArcDrillItem.energy(player.getUseItem()) < DrillRules.FE_PER_BLOCK)) {
+                || (!player.getAbilities().instabuild && ArcDrillItem.energy(player.getUseItem())
+                < ArcDrillItem.upgrades(player.getUseItem()).energyPerBlock())) {
             return null;
         }
-        HitResult hit = player.pick(DrillRules.RANGE, partialTick, false);
+        HitResult hit = player.pick(ArcDrillItem.upgrades(player.getUseItem()).range(), partialTick, false);
         return hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK ? block : null;
     }
 

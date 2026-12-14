@@ -2,10 +2,12 @@ package com.itmecasey.arcdriller.neoforge;
 
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.item.DrillMining;
 import com.itmecasey.arcdriller.net.HarvestPayload;
+import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -75,7 +77,8 @@ public final class NeoForgeArcDriller {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.Energy.BLOCK, ModContent.STATION_ENTITY, (station, side) -> new StationInput(station));
         event.registerItem(Capabilities.Energy.ITEM,
-                (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY, DrillRules.DRILL_CAPACITY, DrillRules.CHARGE_RATE, 0),
+                (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY,
+                        new Upgrades(access.getResource().getOrDefault(ModContent.AUGMENTS, Map.of())).capacity(), DrillRules.CHARGE_RATE, 0),
                 ModContent.DRILL);
     }
 

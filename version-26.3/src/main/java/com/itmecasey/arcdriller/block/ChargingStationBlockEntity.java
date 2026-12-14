@@ -61,7 +61,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
         }
         BlockState now = getBlockState();
         BlockState wanted = now.setValue(ChargingStationBlock.DOCKED, !drill.isEmpty())
-                .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill)))
+                .setValue(ChargingStationBlock.CHARGE, drill.isEmpty() ? 0 : DrillRules.gauge(ArcDrillItem.energy(drill), ArcDrillItem.upgrades(drill).capacity()))
                 .setValue(ChargingStationBlock.CHARGING, charging);
         if (wanted != now) {
             level.setBlock(worldPosition, wanted, 3);
@@ -72,7 +72,8 @@ public class ChargingStationBlockEntity extends BlockEntity {
         if (station.drill.isEmpty()) {
             return;
         }
-        int moved = DrillRules.chargeAmount(station.energy, ArcDrillItem.energy(station.drill));
+        int moved = DrillRules.chargeAmount(station.energy, ArcDrillItem.energy(station.drill),
+                ArcDrillItem.upgrades(station.drill).capacity());
         if (moved > 0) {
             station.energy -= moved;
             ArcDrillItem.setEnergy(station.drill, ArcDrillItem.energy(station.drill) + moved);

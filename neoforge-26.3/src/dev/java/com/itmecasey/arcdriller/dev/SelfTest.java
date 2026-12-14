@@ -7,7 +7,10 @@ import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.DrillMining;
 import net.minecraft.world.level.block.state.BlockState;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -96,7 +99,7 @@ public final class SelfTest {
         }
         check("station_charges_drill", ArcDrillItem.energy(station.drill()) == DrillRules.STATION_INPUT && station.energy() == 0);
         BlockState charged = level.getBlockState(stationPos);
-        check("gauge_state", charged.getValue(ChargingStationBlock.CHARGE) == DrillRules.gauge(DrillRules.STATION_INPUT));
+        check("gauge_state", charged.getValue(ChargingStationBlock.CHARGE) == DrillRules.gauge(DrillRules.STATION_INPUT, DrillRules.DRILL_CAPACITY));
         ItemStack drill = station.undock();
         check("undock", !drill.isEmpty() && !level.getBlockState(stationPos).getValue(ChargingStationBlock.DOCKED));
 
@@ -124,6 +127,72 @@ public final class SelfTest {
         check("protected_block_stays", !drillFor(player, drill, stone, Blocks.STONE, DrillRules.DRILL_CAPACITY));
         protectedPos = null;
         level.setBlock(stone, Blocks.AIR.defaultBlockState(), 3);
+        upgrades(level, player, base.offset(0, 0, 8));
+    }
+
+    private static ItemStack fitted(Map<String, Integer> augments) {
+        ItemStack drill = new ItemStack(ModContent.DRILL);
+        drill.set(ModContent.AUGMENTS, augments);
+        ArcDrillItem.setEnergy(drill, Integer.MAX_VALUE);
+        return drill;
+    }
+
+    /** Fills a box, drills its middle from the north until it breaks, and counts what went. */
+    private static int cut(ServerPlayer player, ItemStack drill, BlockPos target, Block block) {
+        ServerLevel level = player.level();
+        BlockPos from = target.offset(-5, -5, 0);
+        BlockPos to = target.offset(5, 5, 10);
+        BlockPos.betweenClosed(from, to).forEach(at -> level.setBlock(at, block.defaultBlockState(), 2));
+        player.getInventory().clearContent();
+        for (int i = 0; i < 300 && !DrillMining.mine(player, drill, target, Direction.NORTH); i++) {
+        }
+        int gone = 0;
+        for (BlockPos at : BlockPos.betweenClosed(from, to)) {
+            gone += level.getBlockState(at).isAir() ? 1 : 0;
+        }
+        BlockPos.betweenClosed(from, to).forEach(at -> level.setBlock(at, Blocks.AIR.defaultBlockState(), 2));
+        return gone;
+    }
+
+    private static void upgrades(ServerLevel level, ServerPlayer player, BlockPos target) {
+        ItemStack big = fitted(Map.of("width", 2, "height", 2, "depth", 2, "capacity", 5));
+        check("capacity_fills_higher", ArcDrillItem.energy(big) == 1_000_000);
+        check("cut_3x3x3", cut(player, big, target, Blocks.STONE) == 27);
+        check("cut_drops", player.getInventory().countItem(Items.COBBLESTONE) == 27);
+        check("cut_uses_energy", ArcDrillItem.energy(big) == 1_000_000 - 27 * DrillRules.FE_PER_BLOCK);
+        ArcDrillItem.setEnergy(big, 5 * DrillRules.FE_PER_BLOCK);
+        check("cut_stops_at_empty", cut(player, big, target, Blocks.STONE) == 5 && ArcDrillItem.energy(big) == 0);
+        check("biggest_cut", cut(player, fitted(Map.of("width", 5, "height", 5, "depth", 5, "capacity", 5)), target, Blocks.STONE) == 392);
+
+        cut(player, fitted(Map.of("silk_touch", 1)), target, Blocks.STONE);
+        check("silk_touch", player.getInventory().countItem(Items.STONE) == 1);
+        cut(player, fitted(Map.of("auto_smelt", 1)), target, Blocks.IRON_ORE);
+        check("auto_smelt", player.getInventory().countItem(Items.IRON_INGOT) == 1);
+        cut(player, fitted(Map.of("fortune", 5, "width", 5, "height", 5)), target, Blocks.DIAMOND_ORE);
+        check("fortune", player.getInventory().countItem(Items.DIAMOND) > 80);
+
+        ItemStack fast = fitted(Map.of("speed", 5));
+        level.setBlock(target, Blocks.STONE.defaultBlockState(), 3);
+        int ticks = 1;
+        while (ticks < 50 && !DrillMining.mine(player, fast, target, Direction.NORTH)) {
+            ticks++;
+        }
+        check("speed", ticks == 3);
+
+        // seven and a half blocks to its face: past the bare reach, within the first Range tier
+        Vec3 eyes = player.getEyePosition();
+        BlockPos far = BlockPos.containing(eyes.x, eyes.y, eyes.z + 8);
+        player.setYRot(0.0F);
+        player.setXRot(0.0F);
+        for (int tier = 0; tier <= 1; tier++) {
+            level.setBlock(far, Blocks.STONE.defaultBlockState(), 3);
+            ItemStack drill = fitted(Map.of("range", tier));
+            for (int i = 0; i < 20; i++) {
+                DrillMining.tick(player, drill);
+            }
+            check("range_tier_" + tier, level.getBlockState(far).isAir() == (tier == 1));
+        }
+        level.setBlock(far, Blocks.AIR.defaultBlockState(), 3);
     }
 
     /** Places a block and drills it for longer than any block takes. True if it broke. */

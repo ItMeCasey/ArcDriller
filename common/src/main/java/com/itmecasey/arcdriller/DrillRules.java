@@ -25,12 +25,12 @@ public final class DrillRules {
     }
 
     /** Bars lit on the dock's battery gauge, 0 to 4. All four only when the drill is full. */
-    public static int gauge(int drillStored) {
-        return Math.clamp(drillStored * 4L / DRILL_CAPACITY, 0, 4);
+    public static int gauge(int drillStored, int drillCapacity) {
+        return Math.clamp(drillStored * 4L / drillCapacity, 0, 4);
     }
 
     /** How much energy moves from the station into the drill in one tick. */
-    public static int chargeAmount(int stationStored, int drillStored) {
-        return Math.max(0, Math.min(CHARGE_RATE, Math.min(stationStored, DRILL_CAPACITY - drillStored)));
+    public static int chargeAmount(int stationStored, int drillStored, int drillCapacity) {
+        return Math.max(0, Math.min(CHARGE_RATE, Math.min(stationStored, drillCapacity - drillStored)));
     }
 }

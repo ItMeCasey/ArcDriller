@@ -1,4 +1,6 @@
-# Upgrade tiers (draft, not built)
+# Upgrade tiers
+
+The effects are built and read from the drill's data. The chips, the table screen and the settings page are not.
 
 The bare drill: reach 6, cuts one block, holds 100,000 FE, 200 FE a block. A block takes its hardness x 6 ticks
 (4 to 40): stone 9 ticks, deepslate 18.
@@ -20,7 +22,7 @@ Silk Touch and Auto-smelt: +50% energy each.
 ## How they combine
 
 - Energy percentages multiply. Every block broken is paid for.
-- A large cut takes the targeted block's time x (1 + blocks / 32), then Speed applies. Never under 2 ticks.
+- A large cut takes the targeted block's time x (1 + extra blocks / 32), then Speed applies. Never under 2 ticks.
   The biggest cut (7 x 7 x 8, 392 blocks) takes about 6 seconds in stone, about 2 with Speed V.
 - The cut is centered on the targeted block and goes away from the player. An even size adds its extra block to the
   right, or above.

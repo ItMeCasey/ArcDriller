@@ -1,7 +1,8 @@
 package com.itmecasey.arcdriller.item;
 
-import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.Upgrades;
+import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -27,8 +28,13 @@ public class ArcDrillItem extends Item {
         return stack.getOrDefault(ModContent.ENERGY, 0);
     }
 
+    /** The augments fitted to this drill. */
+    public static Upgrades upgrades(ItemStack stack) {
+        return new Upgrades(stack.getOrDefault(ModContent.AUGMENTS, Map.of()));
+    }
+
     public static void setEnergy(ItemStack stack, int energy) {
-        stack.set(ModContent.ENERGY, Math.clamp(energy, 0, DrillRules.DRILL_CAPACITY));
+        stack.set(ModContent.ENERGY, Math.clamp(energy, 0, upgrades(stack).capacity()));
     }
 
     @Override
@@ -57,7 +63,7 @@ public class ArcDrillItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.arcdriller.energy", energy(stack), DrillRules.DRILL_CAPACITY)
+        tooltip.accept(Component.translatable("tooltip.arcdriller.energy", energy(stack), upgrades(stack).capacity())
                 .withStyle(ChatFormatting.AQUA));
     }
 
@@ -68,7 +74,7 @@ public class ArcDrillItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        return Math.round(13.0F * energy(stack) / DrillRules.DRILL_CAPACITY);
+        return Math.min(13, Math.round(13.0F * energy(stack) / upgrades(stack).capacity()));
     }
 
     @Override

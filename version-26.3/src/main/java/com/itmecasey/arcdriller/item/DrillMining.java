@@ -1,17 +1,23 @@
 package com.itmecasey.arcdriller.item;
 
-import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.net.HarvestPayload;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -43,55 +49,139 @@ public final class DrillMining {
     }
 
     public static void tick(ServerPlayer player, ItemStack stack) {
-        HitResult hit = player.pick(DrillRules.RANGE, 1.0F, false);
+        HitResult hit = player.pick(ArcDrillItem.upgrades(stack).range(), 1.0F, false);
         if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
-            mine(player, stack, block.getBlockPos());
+            mine(player, stack, block.getBlockPos(), block.getDirection());
         } else {
             PROGRESS.remove(player);
         }
     }
 
-    /** One tick of drilling at a position. Returns true if the block broke this tick. */
+    /** One tick of drilling at a block, from the side the player is facing. */
     public static boolean mine(ServerPlayer player, ItemStack stack, BlockPos pos) {
+        return mine(player, stack, pos, player.getDirection().getOpposite());
+    }
+
+    /** One tick of drilling at a block face. Returns true if the cut broke this tick. */
+    public static boolean mine(ServerPlayer player, ItemStack stack, BlockPos pos, Direction face) {
         ServerLevel level = player.level();
         BlockState state = level.getBlockState(pos);
+        Upgrades upgrades = ArcDrillItem.upgrades(stack);
         boolean creative = player.getAbilities().instabuild;
-        if (!drillable(level, pos, state) || (!creative && ArcDrillItem.energy(stack) < DrillRules.FE_PER_BLOCK)) {
+        int cost = upgrades.energyPerBlock();
+        if (!drillable(level, pos, state) || (!creative && ArcDrillItem.energy(stack) < cost)) {
             PROGRESS.remove(player);
             return false;
+        }
+        List<BlockPos> cut = cut(player, upgrades, pos, face);
+        if (!creative) {
+            cut = cut.subList(0, Math.min(cut.size(), ArcDrillItem.energy(stack) / cost));
         }
         long now = level.getGameTime();
         Progress last = PROGRESS.get(player);
         boolean continuing = last != null && last.pos().equals(pos) && now - last.gameTime() <= 1;
         int ticks = continuing ? last.ticks() + 1 : 1;
-        if (ticks < DrillRules.breakTicks(state.getDestroySpeed(level, pos))) {
+        if (ticks < upgrades.breakTicks(state.getDestroySpeed(level, pos), cut.size())) {
             PROGRESS.put(player, new Progress(pos.immutable(), now, ticks));
             return false;
         }
         PROGRESS.remove(player);
-        if (!level.mayInteract(player, pos) || !permission.canBreak(level, player, pos, state)) {
-            return false;
+        ItemStack tool = enchanted(level, stack, upgrades);
+        List<ItemStack> haul = new ArrayList<>();
+        int broken = 0;
+        for (BlockPos at : cut) {
+            boolean target = at.equals(pos);
+            BlockState there = level.getBlockState(at);
+            if (!level.mayInteract(player, at) || !permission.canBreak(level, player, at, there)) {
+                if (target) {
+                    return false;
+                }
+                continue;
+            }
+            List<ItemStack> drops = Block.getDrops(there, level, at, null, player, tool);
+            // only the targeted block bursts: hundreds of break effects at once would stall clients
+            if (!(target ? level.destroyBlock(at, false, player) : level.removeBlock(at, false))) {
+                continue;
+            }
+            broken++;
+            if (!creative) {
+                there.spawnAfterBreak(level, at, tool, true);
+                drops.forEach(drop -> collect(haul, upgrades.autoSmelt() ? smelted(level, drop) : drop));
+            }
         }
-        var drops = Block.getDrops(state, level, pos, null, player, stack);
-        if (!level.destroyBlock(pos, false, player)) {
+        if (broken == 0) {
             return false;
         }
         level.playSound(null, pos, ModContent.BLOCK_POP, SoundSource.BLOCKS, 1.0F, 0.9F + level.getRandom().nextFloat() * 0.25F);
         if (!creative) {
-            state.spawnAfterBreak(level, pos, stack, true);
             // copied first: adding to the inventory empties the stacks
-            List<ItemStack> shown = drops.stream().limit(HarvestPayload.MAX_DROPS).map(ItemStack::copy).toList();
+            List<ItemStack> shown = haul.stream().limit(HarvestPayload.MAX_DROPS).map(ItemStack::copy).toList();
             if (!shown.isEmpty()) {
                 harvest.show(player, pos.immutable(), shown);
             }
-            for (ItemStack drop : drops) {
+            for (ItemStack drop : haul) {
                 if (!player.getInventory().add(drop) && !drop.isEmpty()) {
                     Block.popResource(level, player.blockPosition(), drop);
                 }
             }
-            ArcDrillItem.setEnergy(stack, ArcDrillItem.energy(stack) - DrillRules.FE_PER_BLOCK);
+            ArcDrillItem.setEnergy(stack, ArcDrillItem.energy(stack) - broken * cost);
         }
         return true;
+    }
+
+    /** The drillable blocks of the cut behind a face, the targeted block first. */
+    private static List<BlockPos> cut(ServerPlayer player, Upgrades upgrades, BlockPos pos, Direction face) {
+        Direction forward = face.getOpposite();
+        // on a floor or ceiling, "up" the cut is the way the player is looking
+        Direction heading = forward.getAxis().isHorizontal() ? forward : player.getDirection();
+        Direction right = heading.getClockWise();
+        Direction up = forward.getAxis().isHorizontal() ? Direction.UP : heading;
+        ServerLevel level = player.level();
+        List<BlockPos> blocks = new ArrayList<>();
+        for (Upgrades.Offset offset : upgrades.cut()) {
+            BlockPos at = pos.relative(right, offset.right()).relative(up, offset.up()).relative(forward, offset.forward());
+            if (level.isInWorldBounds(at) && level.isLoaded(at) && drillable(level, at, level.getBlockState(at))) {
+                blocks.add(at.immutable());
+            }
+        }
+        return blocks;
+    }
+
+    /** The drill as the loot tables see it: Fortune and Silk Touch augments act as those enchantments. */
+    private static ItemStack enchanted(ServerLevel level, ItemStack stack, Upgrades upgrades) {
+        ItemStack tool = stack.copy();
+        var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        if (upgrades.fortune() > 0) {
+            tool.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), upgrades.fortune());
+        }
+        if (upgrades.silkTouch()) {
+            tool.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        }
+        return tool;
+    }
+
+    private static ItemStack smelted(ServerLevel level, ItemStack drop) {
+        SingleRecipeInput input = new SingleRecipeInput(drop);
+        return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level)
+                .map(recipe -> recipe.value().assemble(input))
+                .filter(result -> !result.isEmpty())
+                .map(result -> result.copyWithCount(result.getCount() * drop.getCount()))
+                .orElse(drop);
+    }
+
+    /** Adds a drop to the haul, in stacks no bigger than the item allows. */
+    private static void collect(List<ItemStack> haul, ItemStack drop) {
+        ItemStack rest = drop.copy();
+        for (ItemStack stack : haul) {
+            if (!rest.isEmpty() && ItemStack.isSameItemSameComponents(stack, rest)) {
+                int moved = Math.min(rest.getCount(), stack.getMaxStackSize() - stack.getCount());
+                stack.grow(moved);
+                rest.shrink(moved);
+            }
+        }
+        while (!rest.isEmpty()) {
+            haul.add(rest.split(rest.getMaxStackSize()));
+        }
     }
 
     /** Air, fluids, unbreakable blocks, blocks above diamond level and blocks holding contents are left alone. */
