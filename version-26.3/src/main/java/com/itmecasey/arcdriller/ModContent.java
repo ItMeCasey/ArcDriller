@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller;
 
+import com.itmecasey.arcdriller.block.AssemblyTableBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
@@ -36,6 +37,7 @@ public final class ModContent {
 
     public static final ArcDrillItem DRILL;
     public static final ChargingStationBlock STATION;
+    public static final AssemblyTableBlock TABLE;
     public static final BlockEntityType<ChargingStationBlockEntity> STATION_ENTITY;
 
     static {
@@ -46,6 +48,10 @@ public final class ModContent {
                 .setId(ResourceKey.create(Registries.BLOCK, id("charging_station")))
                 .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
         ITEMS.put("charging_station", new BlockItem(STATION, itemProps("charging_station").useBlockDescriptionPrefix()));
+        TABLE = new AssemblyTableBlock(BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, id("assembly_table")))
+                .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
+        ITEMS.put("assembly_table", new BlockItem(TABLE, itemProps("assembly_table").useBlockDescriptionPrefix()));
         STATION_ENTITY = new BlockEntityType<>(ChargingStationBlockEntity::new, Set.of(STATION));
         for (String name : new String[] {"copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_resonator",
                 "capacitor_bank_cell", "singularity_lens", "cryo_coil"}) {

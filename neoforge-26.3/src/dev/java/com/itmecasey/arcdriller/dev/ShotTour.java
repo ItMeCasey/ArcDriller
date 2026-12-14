@@ -193,6 +193,13 @@ public final class ShotTour {
         });
         then(30, () -> camera(true));
         shot(5, "dock_side");
+        // the assembly table, from the front corner
+        then(5, () -> {
+            server("kill @e[type=!player]", "setblock 0 " + g + " 3 arcdriller:assembly_table[facing=north]",
+                    "summon minecraft:armor_stand -0.35 " + (g + 1.7) + " 1.7 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-25f,27f]}");
+        });
+        then(30, () -> camera(true));
+        shot(10, "table");
         then(40, () -> {
             LOGGER.info("ARCDRILLER-SHOTS done");
             Minecraft.getInstance().stop();

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "arcdriller:block/assembly_table"
+    },
+    "facing=east": {
+      "model": "arcdriller:block/assembly_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "arcdriller:block/assembly_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "arcdriller:block/assembly_table",
+      "y": 270
+    }
+  }
+}

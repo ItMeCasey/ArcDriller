@@ -69,6 +69,25 @@ def drill_model():
         "fallback": {"type": "minecraft:model", "model": f"{MOD}:item/arc_drill_held"}}})
 
 
+def table_model():
+    atlas, models = detail_models.bake({"assembly_table": detail_models.table()})
+    atlas.save(ASSETS / "textures/block/assembly_table.png")
+    texture = f"{MOD}:block/assembly_table"
+    write(ASSETS / "models/block/assembly_table.json",
+          {"parent": "minecraft:block/block", "textures": {"atlas": texture, "particle": texture},
+           "elements": models["assembly_table"]})
+    turns = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}}
+    write(ASSETS / "blockstates/assembly_table.json", {"variants": {
+        f"facing={facing}": {"model": f"{MOD}:block/assembly_table", **turn} for facing, turn in turns.items()}})
+    write(RES / f"assets/{MOD}/items/assembly_table.json",
+          {"model": {"type": "minecraft:model", "model": f"{MOD}:block/assembly_table"}})
+    write(RES / f"data/{MOD}/loot_table/blocks/assembly_table.json", {
+        "type": "minecraft:block",
+        "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
+                   "entries": [{"type": "minecraft:item", "name": f"{MOD}:assembly_table"}]}],
+        "random_sequence": f"{MOD}:blocks/assembly_table"})
+
+
 def dock_models():
     atlas, models = detail_models.bake({"charging_station": detail_models.dock(), **detail_models.dock_parts()})
     atlas.save(ASSETS / "textures/block/charging_station.png")
@@ -104,6 +123,7 @@ drill_texture().save(ASSETS / "textures/item/arc_drill.png")
 drill_model()
 
 dock_models()
+table_model()
 write(RES / f"assets/{MOD}/items/charging_station.json",
       {"model": {"type": "minecraft:model", "model": f"{MOD}:block/charging_station"}})
 
@@ -111,6 +131,7 @@ write(ASSETS / "lang/en_us.json", {
     "itemGroup.arcdriller": "Arc Driller",
     "item.arcdriller.arc_drill": "Arc Drill",
     "block.arcdriller.charging_station": "Charging Station",
+    "block.arcdriller.assembly_table": "Assembly Table",
     "item.arcdriller.copper_coil": "Copper Coil",
     "item.arcdriller.quartz_lens": "Quartz Focusing Lens",
     "item.arcdriller.insulated_casing": "Insulated Casing",
@@ -136,6 +157,8 @@ shaped("cryo_coil", ["BBB", "BCB", "BBB"], {"B": mc + "blue_ice", "C": f"{MOD}:c
 shaped("arc_drill", ["LX ", "FSB", "  I"],
        {"L": f"{MOD}:quartz_lens", "X": f"{MOD}:arc_exciter", "F": f"{MOD}:flux_resonator", "S": f"{MOD}:insulated_casing",
         "B": f"{MOD}:capacitor_bank_cell", "I": iron})
+shaped("assembly_table", ["CTC", "IKI", "I I"],
+       {"C": f"{MOD}:copper_coil", "T": mc + "crafting_table", "I": iron, "K": f"{MOD}:insulated_casing"})
 shaped("charging_station", ["C C", "CBC", "ISI"],
        {"C": f"{MOD}:copper_coil", "B": f"{MOD}:capacitor_bank_cell", "I": iron, "S": f"{MOD}:insulated_casing"})
 
@@ -144,4 +167,4 @@ write(RES / f"data/{MOD}/loot_table/blocks/charging_station.json", {
     "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
                "entries": [{"type": "minecraft:item", "name": f"{MOD}:charging_station"}]}],
     "random_sequence": f"{MOD}:blocks/charging_station"})
-write(COMMON / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:charging_station"]})
+write(COMMON / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:charging_station", f"{MOD}:assembly_table"]})

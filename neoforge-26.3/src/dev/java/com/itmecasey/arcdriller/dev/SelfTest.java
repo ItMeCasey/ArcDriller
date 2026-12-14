@@ -71,7 +71,7 @@ public final class SelfTest {
         player.setPos(base.getX() + 0.5, base.getY(), base.getZ() - 3.5);
         player.getInventory().clearContent();
 
-        for (String name : new String[] {"arc_drill", "charging_station", "copper_coil", "quartz_lens", "insulated_casing",
+        for (String name : new String[] {"arc_drill", "charging_station", "assembly_table", "copper_coil", "quartz_lens", "insulated_casing",
                 "arc_exciter", "flux_resonator", "capacitor_bank_cell", "singularity_lens", "cryo_coil"}) {
             check("recipe_" + name, server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, ModContent.id(name))).isPresent());
         }

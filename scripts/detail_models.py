@@ -285,3 +285,50 @@ def dock_parts():
     parts["dock_lamp_charging"] = [box([4.15, 3.05, 0.4], [4.85, 4.95, 0.6], "lamp", True)]
     parts["dock_lamp_full"] = [box([2.25, 3.05, 0.4], [2.95, 4.95, 0.6], "cyan", True)]
     return parts
+
+
+# ---- the assembly table: front faces north
+
+def table():
+    e = []
+    # feet, legs and a lower shelf
+    for x in (0.6, 12.6):
+        for z in (0.6, 12.6):
+            e += [box([x, 0, z], [x + 2.8, 1, z + 2.8], "trim"), box([x + 0.4, 1, z + 0.4], [x + 2.4, 9, z + 2.4], "metal")]
+    e += [box([1.8, 2.2, 1.8], [14.2, 3, 14.2], "dark"), box([2.5, 3, 8.5], [7.5, 6.4, 13.5], "bronze"),
+          box([3.2, 6.4, 9.2], [6.8, 6.9, 12.8], "black")]
+    for i in range(3):
+        e += [box([9, 3 + i * 0.9, 9], [13, 3.6 + i * 0.9, 13], "copper"), box([10.3, 3.6 + i * 0.9, 10.3], [11.7, 3.9 + i * 0.9, 11.7], "black")]
+    # drawer unit under the front edge
+    e.append(box([3, 6.2, 1.2], [13, 9, 8], "metal"))
+    for x0 in (3.4, 8.2):
+        e += [box([x0, 6.5, 0.95], [x0 + 4.4, 8.7, 1.2], "trim"), box([x0 + 1.4, 7.35, 0.65], [x0 + 3, 7.85, 0.95], "steel")]
+    # worktop with a rim and hazard front edge
+    e += [box([0, 9, 0], [16, 10.6, 16], "metal"), box([0.1, 9.45, -0.05], [15.9, 10.15, 0], "hazard")]
+    for x0, x1 in ((0, 0.9), (15.1, 16)):
+        e.append(box([x0, 10.6, 0], [x1, 11.2, 16], "trim"))
+    e.append(box([2, 10.6, 1.4], [14, 10.85, 10.6], "black"))
+    # two forked rests that hold the drill
+    for x in (4.2, 10.4):
+        e += [box([x, 10.85, 4.4], [x + 1.4, 11.6, 8.4], "trim"), box([x, 11.6, 4.4], [x + 1.4, 13, 5.3], "steel"),
+              box([x, 11.6, 7.5], [x + 1.4, 13, 8.4], "steel"), box([x + 0.2, 11.6, 5.3], [x + 1.2, 11.85, 7.5], "gold")]
+    # back board with a lit schematic
+    e += [box([1, 10.6, 13.8], [15, 18.6, 15.2], "metal"), box([0.6, 18.6, 13.4], [15.4, 19.4, 15.4], "trim"),
+          box([6.4, 12.2, 13.6], [13.6, 17.4, 13.8], "black")]
+    for x0, y0, x1, y1 in ((7, 14.4, 11.6, 14.9), (11.6, 14.55, 13, 14.75), (8.2, 13.2, 8.9, 14.4), (9.4, 14.9, 10.8, 15.6),
+                           (7, 16.4, 9.4, 16.65), (10.2, 16.4, 13, 16.65), (10.6, 12.8, 13, 13.05)):
+        e.append(box([x0, y0, 13.5], [x1, y1, 13.6], "cyan", True))
+    # tools hung on the board
+    for x in (2.2, 3.6):
+        e += [box([x, 12.4, 13.4], [x + 0.5, 16, 13.8], "steel"), box([x - 0.25, 16, 13.3], [x + 0.75, 17.2, 13.8], "grip")]
+    e.append(box([4.7, 13.4, 13.4], [5.5, 16.6, 13.8], "copper"))
+    # jointed work arm reaching over the rests, with a welding tip
+    e += [box([13, 10.6, 11], [15, 11.8, 13], "bronze"), box([13.5, 11.8, 11.5], [14.5, 17.2, 12.5], "trim"),
+          box([13.2, 17, 11.2], [14.8, 18.4, 12.8], "gold"), box([9.4, 17.3, 11.6], [13.2, 18.1, 12.4], "steel"),
+          box([9.2, 17.1, 6.8], [10, 18.1, 12.4], "steel"), box([8.9, 16.6, 6.2], [10.3, 18.3, 7.6], "gold"),
+          box([9.25, 15, 6.55], [9.95, 16.6, 7.25], "dark"), box([9.4, 14.4, 6.7], [9.8, 15, 7.1], "cyan", True)]
+    # a small vise and some parts
+    e += [box([1.4, 10.6, 10.8], [4.4, 11.6, 12.8], "dark"), box([1.4, 11.6, 10.8], [2.4, 13, 12.8], "steel"),
+          box([3.4, 11.6, 10.8], [4.4, 13, 12.8], "steel"), box([4.4, 11.2, 11.5], [6.2, 11.7, 12.1], "trim"),
+          box([1.8, 10.6, 2], [3.2, 11.5, 3.4], "copper"), box([12.6, 10.6, 1.8], [13.8, 11.2, 3.6], "red", True)]
+    return e
