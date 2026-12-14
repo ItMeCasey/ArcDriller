@@ -200,6 +200,23 @@ public final class ShotTour {
         });
         then(30, () -> camera(true));
         shot(10, "table");
+        // both machines side by side, to compare their look
+        then(5, () -> {
+            server("kill @e[type=!player]",
+                    "setblock 0 " + g + " 3 minecraft:air",
+                    "setblock 1 " + g + " 3 arcdriller:charging_station[facing=north]",
+                    "setblock -1 " + g + " 3 arcdriller:assembly_table[facing=north]",
+                    "summon minecraft:armor_stand 0.5 " + (g + 1.75) + " 0.9 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[0f,29f]}");
+            onServer(server -> {
+                if (server.overworld().getBlockEntity(new BlockPos(1, g, 3)) instanceof ChargingStationBlockEntity station) {
+                    ItemStack drill = new ItemStack(ModContent.DRILL);
+                    ArcDrillItem.setEnergy(drill, DrillRules.DRILL_CAPACITY);
+                    station.dock(drill);
+                }
+            });
+        });
+        then(30, () -> camera(true));
+        shot(10, "machines");
         then(40, () -> {
             LOGGER.info("ARCDRILLER-SHOTS done");
             Minecraft.getInstance().stop();
