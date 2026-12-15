@@ -11,10 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # the build to run: set ARCDRILLER_BUILD, for example forge-26.3 (default neoforge-26.3)
 FOLDER = ROOT / os.environ.get("ARCDRILLER_BUILD", "neoforge-26.3")
-ISOLATED = r"C:\Users\casey\.claude\tools\launch-isolated.ps1"
+ISOLATED = (__import__("os").path.expanduser("~") + '\\.claude\\tools\\launch-isolated.ps1')
 DESKTOP = "ADTest"
 LOG = Path(os.environ["LOCALAPPDATA"]) / "launch-isolated" / f"{DESKTOP}.log"
-GRADLE = r'"C:\Program Files\Git\usr\bin\bash.exe" /c/Users/casey/.claude/tools/gradle-slot.sh ./gradlew'
+GRADLE = ('"C:\\Program Files\\Git\\usr\\bin\\bash.exe" ' + __import__("os").path.expanduser("~").replace("\\", "/") + '/.claude/tools/gradle-slot.sh ./gradlew')
 
 
 def launcher(*args):
