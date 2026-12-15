@@ -23,6 +23,17 @@ ALL = [(f"{loader}-{mc}", shared, java, loader) for mc, shared, java in VERSIONS
 ZERO = "0" * 40
 
 
+def selftest_task(module, loader):
+    # 1.21.1 and 1.20.1 have no game test server: NeoForge and Fabric use a runSelfTest run,
+    # Forge runs the server with -PselfTest.
+    old = module.endswith(("-1.21.1", "-1.20.1"))
+    if loader == "fabric" or (old and loader == "neoforge"):
+        return "runSelfTest"
+    if old:
+        return "runServer -PselfTest"
+    return "runGameTestServer"
+
+
 def changed_files(before, sha):
     if not before or before == ZERO:
         before = sha + "^"
@@ -64,7 +75,7 @@ def main():
             picked = [m for m in existing if any(f.startswith(m[0] + "/") or f.startswith(m[1] + "/") or f.startswith("common/") for f in files)]
 
     matrix = {"include": [{"module": m, "java": j, "loader": l,
-                           "selftest": "runSelfTest" if l == "fabric" else "runGameTestServer"} for m, _, j, l in picked]}
+                           "selftest": selftest_task(m, l)} for m, _, j, l in picked]}
     lines = [f"matrix={json.dumps(matrix)}", f"any={'true' if picked else 'false'}"]
     print("\n".join(lines))
     print("builds:", ", ".join(m for m, _, _, _ in picked) or "none")
