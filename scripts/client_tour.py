@@ -1,4 +1,4 @@
-"""Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in neoforge-26.3/run/screenshots.
+"""Runs the dev screenshot tour on a real client, hidden and muted, and leaves the frames in <build>/run/screenshots.
 
 The client runs through the studio's isolated launcher (its own hidden Windows desktop) and quits by itself when the tour ends.
 """
@@ -9,7 +9,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FOLDER = ROOT / "neoforge-26.3"
+# the build to run: set ARCDRILLER_BUILD, for example forge-26.3 (default neoforge-26.3)
+FOLDER = ROOT / os.environ.get("ARCDRILLER_BUILD", "neoforge-26.3")
 ISOLATED = r"C:\Users\casey\.claude\tools\launch-isolated.ps1"
 DESKTOP = "ADTest"
 LOG = Path(os.environ["LOCALAPPDATA"]) / "launch-isolated" / f"{DESKTOP}.log"

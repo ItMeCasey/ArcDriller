@@ -1,10 +1,9 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,7 +19,7 @@ public final class ViewerShot {
     }
 
     public static void install() {
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick(System.getenv("ARCDRILLER_VIEWER")));
+        BarelyCoreClient.tick(minecraft -> tick(System.getenv("ARCDRILLER_VIEWER")));
     }
 
     private static void tick(String viewer) {

@@ -86,7 +86,7 @@ tasks.withType(Test).configureEach {
 
 // The server self test lives in src/dev and is only built with -PdevTools, so release jars never contain it.
 if (project.hasProperty('devTools')) {
-    sourceSets.main.java.srcDir 'src/dev/java'
+    sourceSets.main.java.srcDir '../version-26.3/src/dev/java'
 }
 
 // --- Barely Core: the shared screens and widgets. Required. Comes from the private Maven (IMC_MAVEN_USER and

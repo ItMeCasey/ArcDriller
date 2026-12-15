@@ -183,11 +183,17 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
     }
 
     @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, String count) {
+    protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
         int index = menu.slots.indexOf(slot);
         boolean chip = index >= AssemblyTableMenu.FIRST_CHIP && index < AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.size();
-        super.renderSlotContents(graphics, stack, slot, chip ? "" : count);
-        if (chip && stack.getCount() > 1) {
+        if (!chip || !slot.hasItem()) {
+            super.extractSlot(graphics, slot, mouseX, mouseY);
+            return;
+        }
+        // a chip shows its level as a badge instead of a stack count
+        ItemStack stack = slot.getItem();
+        graphics.item(stack, slot.x, slot.y, slot.x + slot.y * imageWidth);
+        if (stack.getCount() > 1) {
             LevelBadge.draw(Canvas.of(graphics), slot.x, slot.y, stack.getCount());
         }
     }

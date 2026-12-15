@@ -37,32 +37,7 @@ public final class NeoForgeArcDriller {
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             ArcDrillerClient.init();
         }
-        devTools();
-    }
-
-    /** Starts the dev checks when the build has them (-PdevTools) and they were asked for. */
-    private static void devTools() {
-        if (Boolean.getBoolean("arcdriller.selftest")) {
-            installDev("SelfTest");
-        }
-        if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_SHOTS") != null) {
-            installDev("ShotTour");
-        }
-        if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_PLAY") != null) {
-            installDev("PlayWorld");
-        }
-        if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_VIEWER") != null) {
-            installDev("PlayWorld");
-            installDev("ui".equals(System.getenv("ARCDRILLER_VIEWER")) ? "ScreenShot" : "ViewerShot");
-        }
-    }
-
-    private static void installDev(String name) {
-        try {
-            Class.forName("com.itmecasey.arcdriller.dev." + name).getMethod("install").invoke(null);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException("The build has no " + name + "; add -PdevTools", e);
-        }
+        com.itmecasey.arcdriller.DevHook.install(FMLEnvironment.getDist() == Dist.CLIENT);
     }
 
     /** The drill's energy: its capacity follows the Capacity chips, which Core's fixed-size held storage cannot. */

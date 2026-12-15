@@ -1,5 +1,8 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.barelycore.api.compat.BarelyCoreEnergyStorage;
+import com.itmecasey.barelycore.api.compat.BarelyCoreTransfers;
+import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.itmecasey.arcdriller.GeneratorRules;
 import com.itmecasey.arcdriller.block.GeneratorBlock;
 import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
@@ -39,13 +42,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.event.server.ServerStartedEvent;
-import net.neoforged.neoforge.transfer.energy.EnergyHandler;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -59,21 +55,34 @@ public final class SelfTest {
     }
 
     public static void install() {
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+        BarelyCoreEvents.serverStarted(server -> {
             try {
-                run(e.getServer());
+                run(server);
             } catch (RuntimeException ex) {
                 LOGGER.error("self test crashed", ex);
                 check("no_crash", false);
             }
             LOGGER.info("SELFTEST DONE failures={}", failures);
-            e.getServer().halt(false);
+            server.halt(false);
         });
-        NeoForge.EVENT_BUS.addListener((BreakBlockEvent e) -> {
-            if (e.getPos().equals(protectedPos)) {
-                e.setCanceled(true);
-            }
-        });
+        // stands in for a protection mod: the drill asks this before every block it breaks
+        DrillMining.Permission real = DrillMining.permission;
+        DrillMining.permission = (level, player, pos, state) -> !pos.equals(protectedPos) && real.canBreak(level, player, pos, state);
+    }
+
+    private static ServerPlayer fake;
+
+    /** A player that is never added to the world, the same on every loader; its connection just collects packets. */
+    private static ServerPlayer fakePlayer(ServerLevel level) {
+        if (fake == null) {
+            var profile = new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("arcdriller-selftest".getBytes()), "ArcDrillerTest");
+            fake = new ServerPlayer(level.getServer(), level, profile, net.minecraft.server.level.ClientInformation.createDefault());
+            fake.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(level.getServer(),
+                    new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND), fake,
+                    net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false));
+        }
+        fake.gameMode.changeGameModeForPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        return fake;
     }
 
     private static void check(String name, boolean ok) {
@@ -87,7 +96,7 @@ public final class SelfTest {
         ServerLevel level = server.overworld();
         BlockPos base = level.getRespawnData().pos().atY(200);
         level.getChunk(base);
-        ServerPlayer player = FakePlayerFactory.getMinecraft(level);
+        ServerPlayer player = fakePlayer(level);
         player.setPos(base.getX() + 0.5, base.getY(), base.getZ() - 3.5);
         player.getInventory().clearContent();
 
@@ -99,15 +108,10 @@ public final class SelfTest {
         BlockPos stationPos = base.offset(4, 0, 0);
         level.setBlock(stationPos, ModContent.STATION.defaultBlockState(), 3);
         ChargingStationBlockEntity station = (ChargingStationBlockEntity) level.getBlockEntity(stationPos);
-        EnergyHandler input = level.getCapability(Capabilities.Energy.BLOCK, stationPos, null);
-        try (Transaction transaction = Transaction.openRoot()) {
-            input.insert(100_000, transaction);
-        }
+        BarelyCoreEnergyStorage input = BarelyCoreTransfers.energy(level, stationPos, null);
+        input.insert(100_000, true);
         check("station_rollback", station.energy() == 0);
-        try (Transaction transaction = Transaction.openRoot()) {
-            check("station_input_limit", input.insert(100_000, transaction) == DrillRules.STATION_INPUT);
-            transaction.commit();
-        }
+        check("station_input_limit", input.insert(100_000, false) == DrillRules.STATION_INPUT);
 
         station.dock(new ItemStack(ModContent.DRILL));
         check("docked_state", level.getBlockState(stationPos).getValue(ChargingStationBlock.DOCKED));

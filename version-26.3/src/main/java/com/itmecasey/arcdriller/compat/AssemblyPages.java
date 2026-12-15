@@ -56,8 +56,9 @@ public final class AssemblyPages {
 
     /** The server's pages, grouped parts first and chips last. */
     public static List<Page> collect(net.minecraft.server.MinecraftServer server) {
-        return server.getRecipeManager().recipeMap().byType(ModContent.ASSEMBLY).stream()
-                .map(holder -> java.util.Map.entry(holder.id().identifier(), holder.value())).map(AssemblyPages::sorted).toList()
+        return server.getRecipeManager().getRecipes().stream()
+                .filter(holder -> holder.value() instanceof AssemblyRecipe)
+                .map(holder -> java.util.Map.entry(holder.id().identifier(), (AssemblyRecipe) holder.value())).map(AssemblyPages::sorted).toList()
                 .stream().sorted(Comparator.<Sorted, AssemblyRecipe.Category>comparing(s -> s.recipe().category())
                         .thenComparing(s -> s.id().toString()))
                 .map(s -> page(s.id(), s.recipe())).toList();

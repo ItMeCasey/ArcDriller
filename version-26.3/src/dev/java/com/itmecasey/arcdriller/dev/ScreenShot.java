@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ArcDriller;
 import com.itmecasey.arcdriller.Menus;
@@ -23,8 +24,6 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -37,7 +36,7 @@ public final class ScreenShot {
     }
 
     public static void install() {
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        BarelyCoreClient.tick(minecraft -> tick());
     }
 
     private static void tick() {

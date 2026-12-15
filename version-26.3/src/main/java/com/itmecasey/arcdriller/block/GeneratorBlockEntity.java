@@ -111,7 +111,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
 
     /** How long the item would burn in a furnace, 0 if it is no fuel. */
     private int burnTicks(ServerLevel level, ItemStack fuel) {
-        return ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level, fuel), 0);
+        return ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level), 0);
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, GeneratorBlockEntity generator) {

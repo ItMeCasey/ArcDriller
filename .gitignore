@@ -19,3 +19,5 @@ __pycache__/
 
 # Third-party style reference, kept local
 laser_miner_mod_complete/graphics/reference_beam.png
+forge-*/build.log
+forge-*/server.log

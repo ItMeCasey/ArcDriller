@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import net.minecraft.core.BlockPos;
 import com.itmecasey.arcdriller.DrillRules;
@@ -25,8 +26,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.level.storage.LevelStorageSource;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -54,7 +53,7 @@ public final class ShotTour {
     }
 
     public static void install() {
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick());
+        BarelyCoreClient.tick(minecraft -> tick());
     }
 
     private static void tick() {

@@ -106,7 +106,7 @@ public final class ModContent {
     public static final BlockEntityType<GeneratorBlockEntity> GENERATOR_ENTITY;
 
     static {
-        DRILL = new ArcDrillItem(itemProps("arc_drill").stacksTo(1)
+        DRILL = LoaderHooks.drillFactory.apply(itemProps("arc_drill").stacksTo(1)
                 .component(DataComponents.USE_EFFECTS, new UseEffects(true, true, 1.0F)));
         ITEMS.put("arc_drill", DRILL);
         for (int tier = 1; tier <= DrillRules.BATTERY_TIERS; tier++) {
