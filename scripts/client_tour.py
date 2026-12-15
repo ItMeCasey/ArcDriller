@@ -21,13 +21,17 @@ def launcher(*args):
                    stdout=subprocess.DEVNULL, check=False)
 
 
-command = f'cd /d "{FOLDER}" && set "ARCDRILLER_SHOTS=1"&& {GRADLE} runClient -PdevTools --no-daemon'
+# "python client_tour.py jei" (or bei, rei) pictures the recipe viewer pages instead of running the tour
+VIEWER = sys.argv[1] if len(sys.argv) > 1 else ""
+setting = f"ARCDRILLER_VIEWER={VIEWER}" if VIEWER else "ARCDRILLER_SHOTS=1"
+mods = f" -PdevMods={VIEWER}" if VIEWER else ""
+command = f'cd /d "{FOLDER}" && set "{setting}"&& {GRADLE} runClient -PdevTools{mods} --no-daemon'
 if LOG.exists():
     LOG.unlink()
 launcher("-Run", "-RunDir", str(FOLDER / "run"), "-Command", command)
 result = 1
 try:
-    deadline = time.time() + 480
+    deadline = time.time() + 1800
     while time.time() < deadline:
         time.sleep(3)
         text = LOG.read_text(encoding="utf-8", errors="replace") if LOG.exists() else ""

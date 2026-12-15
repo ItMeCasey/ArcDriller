@@ -88,3 +88,33 @@ tasks.withType(Test).configureEach {
 if (project.hasProperty('devTools')) {
     sourceSets.main.java.srcDir 'src/dev/java'
 }
+
+// --- Optional recipe viewers: compiled against, loaded by the viewer when it is installed. -PdevMods=bei (or jei, rei)
+// puts one in the dev client; BEI's jar goes in devlibs/. ---
+repositories {
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+def devMods = (project.findProperty('devMods') ?: '').toString().split(',').collect { it.trim() }
+dependencies {
+    compileOnly files('libs/bei-api-26.3-neoforge-2026.11.7.jar')
+    compileOnly 'curse.maven:jei-238222:9453343'
+    compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    compileOnly 'curse.maven:architectury-api-419699:9111315'
+    if (devMods.contains('bei')) {
+        localRuntime fileTree('devlibs').matching { include 'bei-*.jar' }
+    }
+    if (devMods.contains('jei')) localRuntime 'curse.maven:jei-238222:9453343'
+    if (devMods.contains('rei')) {
+        localRuntime 'curse.maven:roughly-enough-items-310111:9090699'
+        localRuntime 'curse.maven:architectury-api-419699:9111315'
+        localRuntime 'me.shedaniel.cloth:cloth-config-neoforge:26.3.159'
+    }
+}
+sourceSets.main.java.srcDir '../version-26.3/src/jei/java'
+sourceSets.main.java.srcDir '../version-26.3/src/rei/java'

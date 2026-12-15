@@ -41,7 +41,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [ ] Assembly table sound played when an upgrade is fitted (file is in) (w:1)
 
 ## Compatibility and tooling
-- [ ] BEI, JEI, REI and EMI (w:3)
+- [x] BEI, JEI and REI (EMI has no 26.3 build) (w:3)
 - [ ] SMWTI or Jade info (w:2)
 - [ ] ModJS global with docs and tests (w:4)
 - [ ] KubeJS support (w:2)

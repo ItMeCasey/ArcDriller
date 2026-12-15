@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.client.ReturningItems;
+import com.itmecasey.arcdriller.compat.AssemblyPages;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.DrillMining;
 import com.itmecasey.arcdriller.net.HarvestPayload;
@@ -17,7 +18,10 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
@@ -37,6 +41,13 @@ public final class NeoForgeArcDriller {
         modBus.addListener(NeoForgeArcDriller::payloads);
         DrillMining.harvest = (player, pos, drops, blocks) ->
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HarvestPayload(player.getId(), pos, drops, blocks));
+        // the server sends the assembly recipes, so that recipe viewers (and later the table) have them on the client
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(ModContent.ASSEMBLY));
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> AssemblyPages.set(event.getRecipeMap()
+                    .byType(ModContent.ASSEMBLY).stream()
+                    .map(holder -> Map.entry(holder.id().identifier(), holder.value())).toList()));
+        }
         devTools();
     }
 
@@ -50,6 +61,10 @@ public final class NeoForgeArcDriller {
         }
         if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_PLAY") != null) {
             installDev("PlayWorld");
+        }
+        if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_VIEWER") != null) {
+            installDev("PlayWorld");
+            installDev("ViewerShot");
         }
     }
 
