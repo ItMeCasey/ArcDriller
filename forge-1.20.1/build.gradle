@@ -137,3 +137,5 @@ sourceSets.main.java.srcDir '../version-1.20.1/src/jei/java'
 tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 
 tasks.matching { it.name == 'runServer' }.configureEach { doFirst { delete layout.projectDirectory.dir('run/world') } }
+
+// CI self test runs through scripts in .github/scripts/plan_matrix.py

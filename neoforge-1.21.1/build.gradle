@@ -153,3 +153,5 @@ sourceSets.main.java.srcDir '../version-1.21.1/src/rei/java'
 tasks.matching { it.name == 'runSelfTest' }.configureEach { doFirst { delete layout.projectDirectory.dir('run/world') } }
 
 tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+
+// CI self test runs through scripts in .github/scripts/plan_matrix.py
