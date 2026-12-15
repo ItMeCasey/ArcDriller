@@ -41,9 +41,17 @@ Docs and the numbers: [itmecasey.com/wiki/arcdriller](https://itmecasey.com/wiki
 
 ![Compatibility](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_compat.png)
 
-Minecraft 26.3 on NeoForge. Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core).
+| Minecraft | NeoForge | Forge | Fabric |
+|---|---|---|---|
+| 26.3 | yes | yes | yes |
+| 26.2 | yes | yes | yes |
+| 26.1.2 | yes | yes | yes |
+| 1.21.1 | yes | yes | yes |
+| 1.20.1 | | yes | yes |
 
-Optional: Assembly Table recipes in **BEI, JEI and REI**, the docked drill in **SMWTI and Jade**, and an `ArcDriller` global for **ModJS** scripts. Assembly recipes are datapack JSON.
+Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core). Fabric also needs Fabric API.
+
+Optional, where that mod has a build for your version and loader: Assembly Table recipes in **JEI** (every build), **BEI** (NeoForge and Forge) and **REI** (NeoForge, 26.x and 1.21.1), the docked drill in **SMWTI** (NeoForge and Forge, not 26.1.2) and **Jade** (NeoForge, 26.x and 1.21.1), and an `ArcDriller` global for **ModJS** scripts. Assembly recipes are datapack JSON.
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_faq.png)
 
