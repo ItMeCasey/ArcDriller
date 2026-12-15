@@ -130,7 +130,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     drill = render(1024)
     drill = drill.crop(drill.getbbox())
-    drill.save(OUT / "drill.png", optimize=True)
+    square = Image.new("RGBA", (max(drill.size),) * 2)
+    square.paste(drill, ((square.width - drill.width) // 2, (square.height - drill.height) // 2))
+    square.save(OUT / "drill.png", optimize=True)
 
     icon = tile(1024)
     art = drill.copy()

@@ -25,14 +25,15 @@
 
 | File | Use |
 |---|---|
-| `banners/features.png` | First gallery image |
-| `banners/gallery.png` | The ten augments |
-| `banners/shot_beam.png` | In-game: the arc and the drill |
-| `banners/shot_machines.png` | In-game: the Charging Station and Assembly Table |
-| `banners/shot_screens.png` | In-game: the table and settings screens |
-| `banners/social.png` | GitHub social preview |
-| `banners/banner.png` | Top of the description |
-| `banners/h_*.png` | Section headers |
+| `gallery/*.png` | Gallery pictures from Diorama, with titles and descriptions in `gallery/gallery.json` |
+| `branding/banners/shot_beam.png` | In-game: the arc |
+| `branding/banners/shot_machines.png` | In-game: the dock, the table and the drill |
+| `branding/banners/shot_screens.png` | In-game: the screens |
+| `branding/banners/social.png` | GitHub social preview |
+| `branding/banners/banner.png` | Top of the description |
+| `branding/banners/h_*.png` | Section headers |
+
+Gallery pictures: in `Diorama`, `node render.mjs arcdriller --gallery`.
 
 Rebuild: `python branding/source/make_icon.py` (the logo, from the drill's model), `python branding/source/make_shots.py`
 (from the frames of `python scripts/client_tour.py` and `client_tour.py ui`), `python branding/source/render_banners.py`.

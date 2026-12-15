@@ -1,0 +1,48 @@
+{
+  "curseforgeProject": null,
+  "mediaPage": null,
+  "images": [
+    {
+      "file": "items.png",
+      "title": "Arc Driller drill, batteries and chips",
+      "description": "",
+      "uploaded": null
+    },
+    {
+      "file": "items_2.png",
+      "title": "Arc Driller parts",
+      "description": "",
+      "uploaded": null
+    },
+    {
+      "file": "charging_station.png",
+      "title": "Charging Station",
+      "description": "Takes Forge Energy from other mods and fills the drill lying in its cradle. A gauge and lamps show the charge.",
+      "uploaded": null
+    },
+    {
+      "file": "assembly_table.png",
+      "title": "Assembly Table",
+      "description": "Parts and the drill are built here from what you carry.",
+      "uploaded": null
+    },
+    {
+      "file": "upgrades.png",
+      "title": "Ten Augments",
+      "description": "The Upgrade tab holds the drill, with a slot for each augment chip around it. The number of chips is the level.",
+      "uploaded": null
+    },
+    {
+      "file": "drill_settings.png",
+      "title": "Drill Settings",
+      "description": "Sneak and use the drill to set Safe Mining, sound volume, the size of the cut and a filter for what it keeps.",
+      "uploaded": null
+    },
+    {
+      "file": "battery_packs.png",
+      "title": "Battery Packs",
+      "description": "Carried packs keep the drill full while you mine. The Charging Station fills them too.",
+      "uploaded": null
+    }
+  ]
+}
