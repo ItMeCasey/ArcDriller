@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-15
-Summary: 2026.12.2 is released as a beta on CurseForge for 14 builds (NeoForge, Forge and Fabric on 26.3, 26.2, 26.1.2 and 1.21.1; Forge and Fabric on 1.20.1); NeoForge and Forge 26.1.2 are at 2026.12.3 with SMWTI; wiki updated.
+Summary: Arc Driller is in beta on CurseForge for 17 builds: 26.4 at 2026.12.5, NeoForge and Forge 26.1.2 at 2026.12.3, and the rest at 2026.12.2.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
@@ -51,7 +51,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Move to Barely Core 2026.12.3 (w:2)
 - [x] Everything loader-neutral goes through Barely Core: registration, menus, messages, storage, tab, events, screens, tooltips (w:4)
 - [x] NeoForge, Forge and Fabric 26.3: build, self test and client tour (w:4)
-- [~] NeoForge, Forge and Fabric 26.4: all three build and pass the self test; client tour on NeoForge only; not released (w:4)
+- [~] NeoForge, Forge and Fabric 26.4: all three build and pass the self test; released as 2026.12.5; client tour on NeoForge only (w:4)
 - [x] NeoForge, Forge and Fabric 26.2: build, self test and client tour (w:3)
 - [x] NeoForge, Forge and Fabric 26.1.2: build, self test and client tour (w:2)
 - [x] NeoForge, Forge and Fabric 1.21.1 (w:4)
