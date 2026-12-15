@@ -6,8 +6,13 @@ import java.util.List;
 import java.util.Map;
 
 /** What the augments fitted to a drill do, tier by tier. Plain Java; the numbers are written up in UPGRADES.md. */
-public record Upgrades(Map<String, Integer> fitted) {
+public record Upgrades(Map<String, Integer> fitted, int maxWidth, int maxHeight, int maxDepth) {
     public static final Upgrades NONE = new Upgrades(Map.of());
+
+    /** With the cut as big as the chips make it. */
+    public Upgrades(Map<String, Integer> fitted) {
+        this(fitted, DrillSettings.NO_LIMIT, DrillSettings.NO_LIMIT, DrillSettings.NO_LIMIT);
+    }
 
     // index 0 is the bare drill
     private static final double[] SPEED_TIME = {1.0, 0.8, 0.65, 0.5, 0.4, 0.3};
@@ -48,15 +53,15 @@ public record Upgrades(Map<String, Integer> fitted) {
     }
 
     public int width() {
-        return SIDE[tier("width")];
+        return Math.min(SIDE[tier("width")], maxWidth);
     }
 
     public int height() {
-        return SIDE[tier("height")];
+        return Math.min(SIDE[tier("height")], maxHeight);
     }
 
     public int depth() {
-        return DEPTH[tier("depth")];
+        return Math.min(DEPTH[tier("depth")], maxDepth);
     }
 
     /** How far up the tiers the whole drill is, 0 bare to 1 with everything fitted. The beam grows with it. */

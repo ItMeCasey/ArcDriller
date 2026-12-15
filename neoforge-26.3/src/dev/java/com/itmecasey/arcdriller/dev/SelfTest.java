@@ -11,6 +11,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import java.util.List;
 import java.util.ArrayList;
 import com.itmecasey.arcdriller.DrillRules;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
+import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
@@ -84,10 +87,10 @@ public final class SelfTest {
         player.setPos(base.getX() + 0.5, base.getY(), base.getZ() - 3.5);
         player.getInventory().clearContent();
 
-        for (String name : new String[] {"arc_drill", "charging_station", "assembly_table", "copper_coil", "quartz_lens", "insulated_casing",
-                "arc_exciter", "flux_resonator", "capacitor_bank_cell", "singularity_lens", "cryo_coil"}) {
+        for (String name : new String[] {"charging_station", "assembly_table", "battery_pack"}) {
             check("recipe_" + name, server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, ModContent.id(name))).isPresent());
         }
+        check("drill_only_from_the_table", server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, ModContent.id("arc_drill"))).isEmpty());
 
         BlockPos stationPos = base.offset(4, 0, 0);
         level.setBlock(stationPos, ModContent.STATION.defaultBlockState(), 3);
@@ -140,6 +143,73 @@ public final class SelfTest {
         upgrades(level, player, base.offset(0, 0, 8));
         assemblyRecipes(level);
         battery(level, player, base.offset(0, 0, 8), stationPos);
+        table(level, player, base.offset(-4, 0, 0));
+        settings(level, player, base.offset(0, 0, 8));
+    }
+
+    private static ItemStack chips(String augment, int count) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(ModContent.id(augment + "_upgrade")), count);
+    }
+
+    /** Building from the inventory, and fitting and removing chips through the table's slots. */
+    private static void table(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        level.setBlock(pos, ModContent.TABLE.defaultBlockState(), 3);
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() - 1.5);
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, new ItemStack(Items.COPPER_INGOT, 10));
+        Identifier coil = ModContent.id("assembly/copper_coil");
+        check("build_needs_everything", !AssemblyTableMenu.build(player, coil) && player.getInventory().countItem(Items.COPPER_INGOT) == 10);
+        player.getInventory().setItem(1, new ItemStack(Items.IRON_INGOT, 1));
+        check("build_takes_and_gives", AssemblyTableMenu.build(player, coil) && player.getInventory().countItem(Items.COPPER_INGOT) == 2
+                && player.getInventory().countItem(Items.IRON_INGOT) == 0
+                && player.getInventory().countItem(ModContent.items().get("copper_coil")) == 1);
+
+        player.getInventory().clearContent();
+        AssemblyTableMenu menu = new AssemblyTableMenu(1, player.getInventory(), ContainerLevelAccess.create(level, pos));
+        int speed = AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.indexOf("speed");
+        int fortune = AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.indexOf("fortune");
+        int silk = AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.indexOf("silk_touch");
+        int capacity = AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.indexOf("capacity");
+        check("chips_need_a_drill", !menu.getSlot(speed).mayPlace(chips("speed", 1)));
+        menu.getSlot(AssemblyTableMenu.DRILL_SLOT).set(new ItemStack(ModContent.DRILL));
+        check("chip_goes_only_in_its_slot", menu.getSlot(speed).mayPlace(chips("speed", 1)) && !menu.getSlot(speed).mayPlace(chips("fortune", 1)));
+        menu.getSlot(speed).set(chips("speed", 3));
+        menu.getSlot(capacity).set(chips("capacity", 2));
+        ItemStack drill = menu.getSlot(AssemblyTableMenu.DRILL_SLOT).getItem();
+        check("fitting_writes_the_drill", Map.of("speed", 3, "capacity", 2).equals(drill.get(ModContent.AUGMENTS)));
+        menu.getSlot(fortune).set(chips("fortune", 1));
+        check("silk_touch_excludes_fortune", !menu.getSlot(silk).mayPlace(chips("silk_touch", 1)));
+        ArcDrillItem.setEnergy(drill, Integer.MAX_VALUE);
+        menu.getSlot(capacity).remove(2);
+        check("removing_capacity_trims", ArcDrillItem.energy(drill) == DrillRules.DRILL_CAPACITY);
+        menu.removed(player);
+        ItemStack back = player.getInventory().getNonEquipmentItems().stream().filter(s -> s.is(ModContent.DRILL)).findFirst().orElse(ItemStack.EMPTY);
+        check("closing_returns_the_drill_with_its_chips", Map.of("speed", 3, "fortune", 1).equals(back.get(ModContent.AUGMENTS)));
+        check("closing_gives_no_chips_back", player.getInventory().countItem(chips("speed", 1).getItem()) == 0);
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+    }
+
+    private static void settings(ServerLevel level, ServerPlayer player, BlockPos target) {
+        player.getInventory().clearContent();
+        ItemStack open = new ItemStack(ModContent.DRILL);
+        open.set(ModContent.SETTINGS, DrillSettings.DEFAULT.withSafeMining(false));
+        check("unsafe_takes_chests", drillFor(player, open, target, Blocks.CHEST, DrillRules.DRILL_CAPACITY));
+        level.setBlock(target, Blocks.CHEST.defaultBlockState(), 3);
+        level.setBlock(target, Blocks.AIR.defaultBlockState(), 3);
+
+        ItemStack capped = fitted(Map.of("width", 5, "height", 5, "depth", 2, "capacity", 5));
+        capped.set(ModContent.SETTINGS, DrillSettings.DEFAULT.withSize(3, 1, 8));
+        check("size_turned_down", cut(player, capped, target, Blocks.STONE) == 3 * 1 * 3);
+
+        ItemStack filtered = fitted(Map.of());
+        filtered.set(ModContent.SETTINGS, DrillSettings.DEFAULT.withItem(0, "minecraft:cobblestone").withFilter(DrillSettings.Filter.VOID));
+        cut(player, filtered, target, Blocks.STONE);
+        check("void_filter", player.getInventory().countItem(Items.COBBLESTONE) == 0);
+        filtered.set(ModContent.SETTINGS, filtered.get(ModContent.SETTINGS).withFilter(DrillSettings.Filter.KEEP));
+        cut(player, filtered, target, Blocks.STONE);
+        check("keep_filter_keeps", player.getInventory().countItem(Items.COBBLESTONE) == 1);
+        cut(player, filtered, target, Blocks.DIRT);
+        check("keep_filter_drops_the_rest", player.getInventory().countItem(Items.DIRT) == 0);
     }
 
     /** Each assembly recipe builds from exactly its ingredients, and not from one item fewer. */

@@ -64,7 +64,9 @@ def drill_model():
     texture = f"{MOD}:item/arc_drill_model"
     hand = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.55, 0.55, 0.55]}
     other = {"rotation": [0, 0, 0], "translation": [0, 1, -2.5], "scale": [0.7, 0.7, 0.7]}
-    display = {"firstperson_righthand": hand, "firstperson_lefthand": hand,
+    # the three-quarter view on the Assembly Table's Upgrade tab
+    preview = {"rotation": [20, -65, 0], "translation": [0, 0, 0], "scale": [3.6, 3.6, 3.6]}
+    display = {"gui": preview, "firstperson_righthand": hand, "firstperson_lefthand": hand,
                "thirdperson_righthand": other, "thirdperson_lefthand": other}
 
     def piece(path, elements):
@@ -84,6 +86,7 @@ def drill_model():
         "type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": ["gui", "ground", "fixed"], "model": {"type": "minecraft:model", "model": f"{MOD}:item/arc_drill"}}],
         "fallback": {"type": "minecraft:composite", "models": held}}})
+    write(RES / f"assets/{MOD}/items/arc_drill_preview.json", {"oversized_in_gui": True, "model": {"type": "minecraft:composite", "models": held}})
 
 
 def table_model():
@@ -179,6 +182,18 @@ write(ASSETS / "sounds.json", {name: {"subtitle": f"subtitles.{MOD}.{name}",
                                for name, volume in SOUNDS.items()})
 
 write(ASSETS / "lang/en_us.json", {
+    "gui.arcdriller.build": "Build",
+    "gui.arcdriller.upgrade": "Upgrade",
+    "gui.arcdriller.settings": "Drill Settings",
+    "gui.arcdriller.safe_mining": "Safe Mining",
+    "gui.arcdriller.volume": "Volume",
+    "gui.arcdriller.width": "Width",
+    "gui.arcdriller.height": "Height",
+    "gui.arcdriller.depth": "Depth",
+    "gui.arcdriller.filter": "Filter",
+    "gui.arcdriller.filter.off": "Off",
+    "gui.arcdriller.filter.void": "Void",
+    "gui.arcdriller.filter.keep": "Keep",
     "itemGroup.arcdriller": "Arc Driller",
     "item.arcdriller.arc_drill": "Arc Drill",
     "item.arcdriller.battery_pack": "Battery Pack I",
@@ -206,19 +221,8 @@ write(ASSETS / "lang/en_us.json", {
 
 mc = "minecraft:"
 iron, copper, redstone = mc + "iron_ingot", mc + "copper_ingot", mc + "redstone"
-shaped("copper_coil", ["CCC", "CIC", "CCC"], {"C": copper, "I": iron})
-shaped("quartz_lens", [" Q ", "QGQ", " Q "], {"Q": mc + "quartz", "G": mc + "glass"})
-shaped("insulated_casing", ["IBI", "B B", "IBI"], {"I": iron, "B": mc + "brick"})
-shaped("arc_exciter", ["C C", "RGR", "IKI"],
-       {"C": f"{MOD}:copper_coil", "R": redstone, "G": mc + "gold_ingot", "I": iron, "K": mc + "redstone_block"})
-shaped("flux_resonator", ["GRG", "RER", "GRG"], {"G": mc + "gold_ingot", "R": redstone, "E": mc + "ender_pearl"})
-shaped("capacitor_bank_cell", ["ICI", "RKR", "ICI"], {"I": iron, "C": copper, "R": redstone, "K": mc + "redstone_block"})
-shaped("singularity_lens", ["DED", "ELE", "DED"], {"D": mc + "diamond", "E": mc + "ender_eye", "L": f"{MOD}:quartz_lens"})
+# the two blocks and the first Battery Pack are crafted; every part and the drill are built on the Assembly Table
 shaped("battery_pack", [" I ", "RCR", "III"], {"I": iron, "C": copper, "R": mc + "redstone_block"})
-shaped("cryo_coil", ["BBB", "BCB", "BBB"], {"B": mc + "blue_ice", "C": f"{MOD}:copper_coil"})
-shaped("arc_drill", ["LX ", "FSB", "  I"],
-       {"L": f"{MOD}:quartz_lens", "X": f"{MOD}:arc_exciter", "F": f"{MOD}:flux_resonator", "S": f"{MOD}:insulated_casing",
-        "B": f"{MOD}:capacitor_bank_cell", "I": iron})
 shaped("assembly_table", ["CTC", "IKI", "I I"], {"C": copper, "T": mc + "crafting_table", "I": iron, "K": mc + "iron_block"})
 shaped("charging_station", ["C C", "CBC", "ISI"],
        {"C": f"{MOD}:copper_coil", "B": f"{MOD}:capacitor_bank_cell", "I": iron, "S": f"{MOD}:insulated_casing"})

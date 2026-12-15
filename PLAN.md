@@ -9,7 +9,7 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
 - First release: handheld drill and charging station only. The block-mounted miner is later.
 - Side: client and server. License: MIT.
 - Energy: FE from other mods into the charging station; the mod adds no generator.
-- Dependencies: none required. Optional: BEI, JEI, REI, EMI, SMWTI (or Jade), ModJS, KubeJS. Which have a 26.3 build is
+- Dependencies: Barely Core (required, added 2026-12-14; move to v2 when it is published). Optional: BEI, JEI, REI, EMI, SMWTI (or Jade), ModJS, KubeJS. Which have a 26.3 build is
   not checked yet.
 - Beam by tier (Casey, 2026-12-14): as the drill goes up in upgrade tiers the cyan lightning gets more intense.
   Built: a wide or tall cut adds bolts over its face, the red stream widens, and the bolts thicken with total tiers.
@@ -37,4 +37,4 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
 - Art: the 16x16 item textures in `laser_miner_mod_complete/textures/item` are used as shipped; drill and station models
   are made from the mockups.
 - Safe Mining (Casey, 2026-12-14): a slide switch in the drill settings page, on by default. On: the drill cannot break block
-  entities (chests, machines and the like), which is how it behaves now. Off: it can. Not built yet.
+  entities (chests, machines and the like). Off: it can, and what they hold drops.

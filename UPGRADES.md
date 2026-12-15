@@ -1,6 +1,6 @@
 # Upgrade tiers
 
-The effects are built and read from the drill's data. The chips, the table screen and the settings page are not.
+Chips are fitted on the Assembly Table's Upgrade tab.
 
 The bare drill: reach 6, cuts one block, holds 1,000,000 FE, 200 FE a block. A block takes its hardness x 6 ticks
 (4 to 40): stone 9 ticks, deepslate 18.
@@ -27,7 +27,7 @@ Silk Touch and Auto-smelt: +50% energy each.
 - The cut is centered on the targeted block and goes away from the player. An even size adds its extra block to the
   right, or above.
 - Blocks the drill cannot break are left standing. It stops when the energy runs out.
-- The settings page can turn Width, Height and Depth down without removing the chip.
+- The settings page (shift + use with the drill) can turn Width, Height and Depth down without removing the chip.
 - The dock charges at 100,000 FE a tick, so a Capacity V drill takes about 25 seconds from empty, if the power keeps up.
 
 ## Battery Packs

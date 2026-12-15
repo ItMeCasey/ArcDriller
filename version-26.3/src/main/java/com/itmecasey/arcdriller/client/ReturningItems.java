@@ -4,6 +4,7 @@ import com.itmecasey.arcdriller.net.HarvestPayload;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 
@@ -25,7 +26,8 @@ public final class ReturningItems {
         if (minecraft.level == null) {
             return;
         }
-        MachineSounds.pops(payload.pos(), payload.blocks());
+        MachineSounds.pops(payload.pos(), payload.blocks(),
+                minecraft.level.getEntity(payload.playerId()) instanceof Player player ? MachineSounds.volume(player) : 1.0F);
         double now = minecraft.level.getGameTime();
         for (int i = 0; i < payload.drops().size(); i++) {
             // stagger several drops so they string out along the stream

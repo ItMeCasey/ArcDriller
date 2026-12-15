@@ -8,6 +8,12 @@ import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import com.mojang.serialization.Codec;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.network.codec.StreamCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
+import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -45,6 +51,35 @@ public final class ModContent {
     public static final DataComponentType<Map<String, Integer>> AUGMENTS = DataComponentType.<Map<String, Integer>>builder()
             .persistent(Codec.unboundedMap(Codec.STRING, Codec.intRange(1, 5)))
             .networkSynchronized(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT)).build();
+
+    /** What the player chose on the drill's settings page. */
+    public static final DataComponentType<DrillSettings> SETTINGS = DataComponentType.<DrillSettings>builder()
+            .persistent(RecordCodecBuilder.create(i -> i.group(
+                            Codec.BOOL.fieldOf("safe_mining").forGetter(DrillSettings::safeMining),
+                            Codec.INT.fieldOf("volume").forGetter(DrillSettings::volume),
+                            Codec.INT.fieldOf("width").forGetter(DrillSettings::width),
+                            Codec.INT.fieldOf("height").forGetter(DrillSettings::height),
+                            Codec.INT.fieldOf("depth").forGetter(DrillSettings::depth),
+                            Codec.STRING.xmap(DrillSettings.Filter::valueOf, Enum::name).fieldOf("filter").forGetter(DrillSettings::filter),
+                            Codec.STRING.listOf().fieldOf("items").forGetter(DrillSettings::items))
+                    .apply(i, DrillSettings::new)))
+            .networkSynchronized(StreamCodec.of(
+                    (buf, s) -> {
+                        buf.writeBoolean(s.safeMining());
+                        buf.writeByte(s.volume());
+                        buf.writeByte(s.width());
+                        buf.writeByte(s.height());
+                        buf.writeByte(s.depth());
+                        buf.writeByte(s.filter().ordinal());
+                        s.items().forEach(item -> ByteBufCodecs.STRING_UTF8.encode(buf, item));
+                    },
+                    buf -> new DrillSettings(buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readByte(),
+                            DrillSettings.Filter.values()[buf.readByte()],
+                            java.util.stream.IntStream.range(0, DrillSettings.SLOTS).mapToObj(n -> ByteBufCodecs.STRING_UTF8.decode(buf)).toList())))
+            .build();
+
+    public static final MenuType<AssemblyTableMenu> TABLE_MENU = new MenuType<>(AssemblyTableMenu::new, FeatureFlags.VANILLA_SET);
+    public static final MenuType<DrillSettingsMenu> SETTINGS_MENU = new MenuType<>(DrillSettingsMenu::new, FeatureFlags.VANILLA_SET);
 
     /** The Assembly Table's recipe type, {@code arcdriller:assembly}. */
     public static final RecipeType<AssemblyRecipe> ASSEMBLY = new RecipeType<>() {

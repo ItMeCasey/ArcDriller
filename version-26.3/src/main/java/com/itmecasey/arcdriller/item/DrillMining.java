@@ -1,6 +1,7 @@
 package com.itmecasey.arcdriller.item;
 
 import com.itmecasey.arcdriller.DrillRules;
+import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,11 +74,13 @@ public final class DrillMining {
             refill(player, stack);
         }
         int cost = upgrades.energyPerBlock();
-        if (!drillable(level, pos, state) || (!creative && ArcDrillItem.energy(stack) < cost)) {
+        DrillSettings chosen = ArcDrillItem.settings(stack);
+        boolean safe = chosen.safeMining();
+        if (!drillable(level, pos, state, safe) || (!creative && ArcDrillItem.energy(stack) < cost)) {
             PROGRESS.remove(player);
             return false;
         }
-        List<BlockPos> cut = cut(player, upgrades, pos, face);
+        List<BlockPos> cut = cut(player, upgrades, pos, face, safe);
         if (!creative) {
             cut = cut.subList(0, Math.min(cut.size(), ArcDrillItem.energy(stack) / cost));
         }
@@ -101,7 +105,7 @@ public final class DrillMining {
                 }
                 continue;
             }
-            List<ItemStack> drops = Block.getDrops(there, level, at, null, player, tool);
+            List<ItemStack> drops = Block.getDrops(there, level, at, level.getBlockEntity(at), player, tool);
             // only the targeted block bursts: hundreds of break effects at once would stall clients
             if (!(target ? level.destroyBlock(at, false, player) : level.removeBlock(at, false))) {
                 continue;
@@ -109,7 +113,13 @@ public final class DrillMining {
             broken++;
             if (!creative) {
                 there.spawnAfterBreak(level, at, tool, true);
-                drops.forEach(drop -> collect(haul, upgrades.autoSmelt() ? smelted(level, drop) : drop));
+                for (ItemStack drop : drops) {
+                    ItemStack result = upgrades.autoSmelt() ? smelted(level, drop) : drop;
+                    // what the filter throws away never reaches the player
+                    if (chosen.keeps(BuiltInRegistries.ITEM.getKey(result.getItem()).toString())) {
+                        collect(haul, result);
+                    }
+                }
             }
         }
         if (broken == 0) {
@@ -160,12 +170,12 @@ public final class DrillMining {
     }
 
     /** The drillable blocks of the cut behind a face, the targeted block first. */
-    private static List<BlockPos> cut(ServerPlayer player, Upgrades upgrades, BlockPos pos, Direction face) {
+    private static List<BlockPos> cut(ServerPlayer player, Upgrades upgrades, BlockPos pos, Direction face, boolean safe) {
         ServerLevel level = player.level();
         List<BlockPos> blocks = new ArrayList<>();
         for (Upgrades.Offset offset : upgrades.cut()) {
             BlockPos at = place(pos, face, player.getDirection(), offset);
-            if (level.isInWorldBounds(at) && level.isLoaded(at) && drillable(level, at, level.getBlockState(at))) {
+            if (level.isInWorldBounds(at) && level.isLoaded(at) && drillable(level, at, level.getBlockState(at), safe)) {
                 blocks.add(at.immutable());
             }
         }
@@ -209,9 +219,9 @@ public final class DrillMining {
         }
     }
 
-    /** Air, fluids, unbreakable blocks, blocks above diamond level and blocks holding contents are left alone. */
-    private static boolean drillable(ServerLevel level, BlockPos pos, BlockState state) {
-        return !state.isAir() && !state.is(Blocks.WATER) && !state.is(Blocks.LAVA) && !state.hasBlockEntity()
+    /** Air, fluids, unbreakable blocks and blocks above diamond level are left alone; with safe mining, block entities too. */
+    private static boolean drillable(ServerLevel level, BlockPos pos, BlockState state, boolean safe) {
+        return !state.isAir() && !state.is(Blocks.WATER) && !state.is(Blocks.LAVA) && !(safe && state.hasBlockEntity())
                 && !state.is(BlockTags.INCORRECT_FOR_DIAMOND_TOOL) && state.getDestroySpeed(level, pos) >= 0;
     }
 }

@@ -280,6 +280,23 @@
     }
   ],
   "display": {
+    "gui": {
+      "rotation": [
+        20,
+        -65,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        3.6,
+        3.6,
+        3.6
+      ]
+    },
     "firstperson_righthand": {
       "rotation": [
         0,

@@ -8,10 +8,13 @@ import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.compat.AssemblyPages;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.DrillMining;
+import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
+import com.itmecasey.arcdriller.net.BuildPayload;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
@@ -44,6 +47,7 @@ public final class NeoForgeArcDriller {
         // the server sends the assembly recipes, so that recipe viewers (and later the table) have them on the client
         NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(ModContent.ASSEMBLY));
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            modBus.addListener(ArcScreens::register);
             NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> AssemblyPages.set(event.getRecipeMap()
                     .byType(ModContent.ASSEMBLY).stream()
                     .map(holder -> Map.entry(holder.id().identifier(), holder.value())).toList()));
@@ -64,7 +68,7 @@ public final class NeoForgeArcDriller {
         }
         if (FMLEnvironment.getDist() == Dist.CLIENT && System.getenv("ARCDRILLER_VIEWER") != null) {
             installDev("PlayWorld");
-            installDev("ViewerShot");
+            installDev("ui".equals(System.getenv("ARCDRILLER_VIEWER")) ? "ScreenShot" : "ViewerShot");
         }
     }
 
@@ -79,11 +83,21 @@ public final class NeoForgeArcDriller {
     private static void payloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(HarvestPayload.TYPE, HarvestPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ReturningItems.add(payload)));
+        event.registrar("1").playToServer(BuildPayload.TYPE, BuildPayload.CODEC, (payload, context) -> context.enqueueWork(() -> {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof AssemblyTableMenu table) {
+                table.requestBuild(player, payload.recipe());
+            }
+        }));
     }
 
     private static void register(RegisterEvent event) {
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> helper.register(ModContent.id("energy"), ModContent.ENERGY));
         event.register(Registries.DATA_COMPONENT_TYPE, helper -> helper.register(ModContent.id("augments"), ModContent.AUGMENTS));
+        event.register(Registries.DATA_COMPONENT_TYPE, helper -> helper.register(ModContent.id("settings"), ModContent.SETTINGS));
+        event.register(Registries.MENU, helper -> {
+            helper.register(ModContent.id("assembly_table"), ModContent.TABLE_MENU);
+            helper.register(ModContent.id("drill_settings"), ModContent.SETTINGS_MENU);
+        });
         event.register(Registries.SOUND_EVENT, helper -> ModContent.sounds().forEach((name, sound) -> helper.register(ModContent.id(name), sound)));
         event.register(Registries.BLOCK, helper -> {
             helper.register(ModContent.id("charging_station"), ModContent.STATION);

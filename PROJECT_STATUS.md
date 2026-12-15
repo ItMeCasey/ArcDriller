@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: The NeoForge 26.3 core loop (drill, charging station, components) is built and passes its headless self test; the beam effect works and was checked with screenshots from a hidden test client.
+Summary: NeoForge 26.3 has the drill, charging station, Assembly Table screen, drill settings and recipe viewer pages on Barely Core; SMWTI or Jade, ModJS, KubeJS, CI and release work are left.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
@@ -19,7 +19,7 @@ Spend: ElevenLabs sound effects, 82 credits
 ## Docking and upgrades
 - [x] Drill and station models with docked display (w:4)
 - [x] Assembly table block, model and recipe (w:2)
-- [ ] Assembly table screen: fit upgrades and build parts (w:4)
+- [x] Assembly table screen: fit upgrades and build parts, on Barely Core (w:4)
 - [x] Upgrade chips as items with their recipes, all ten augments (w:4)
 - [x] Cyan lightning grows more intense with upgrade tier (w:2)
 - [x] Upgrade chip icons for all ten augments (w:1)
@@ -28,17 +28,17 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Augments and their tiers visible on the drill model (w:4)
 - [x] Recipes and assembly table design, RECIPES.md (w:2)
 - [x] Assembly table recipe type and the part, assembly and chip recipes (w:4)
-- [~] 16 drill parts with icons, and the drill assembled from them on the assembly table (items and recipes done; needs the screen) (w:4)
-- [ ] Item filter and void toggle (w:2)
-- [ ] Drill settings page on shift + right-click, built with Barely Core: augments view, sound volume and mute (w:3)
-- [ ] Safe Mining switch in the drill settings page, on by default: the drill leaves chests, machines and other block entities alone (w:2)
+- [x] 16 drill parts with icons, and the drill assembled from them on the assembly table (w:4)
+- [x] Item filter and void toggle (w:2)
+- [x] Drill settings page on shift + right-click, built with Barely Core: augments view, sound volume and mute, cut size (w:3)
+- [x] Safe Mining switch in the drill settings page, on by default: the drill leaves chests, machines and other block entities alone (w:2)
 
 ## Beam and audio
 - [x] Straight additive beam (w:2)
 - [x] Sine plasma stream, lightning arcs and hotspots (w:5)
 - [x] Returning items inside the stream (w:3)
 - [x] Beam, charging and block pop sounds (w:1)
-- [ ] Assembly table sound played when an upgrade is fitted (file is in) (w:1)
+- [x] Assembly table sound played when something is built or an upgrade is fitted (w:1)
 
 ## Compatibility and tooling
 - [x] BEI, JEI and REI (EMI has no 26.3 build) (w:3)
@@ -47,6 +47,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [ ] KubeJS support (w:2)
 
 ## Ports
+- [ ] Move to Barely Core 2 when it is published (w:2)
 - [ ] NeoForge and Forge 26.x (w:4)
 - [ ] 1.21.1 (w:3)
 - [ ] 1.20.1 (w:3)

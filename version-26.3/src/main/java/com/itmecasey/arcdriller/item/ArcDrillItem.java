@@ -1,6 +1,9 @@
 package com.itmecasey.arcdriller.item;
 
 import com.itmecasey.arcdriller.ModContent;
+import net.minecraft.world.SimpleMenuProvider;
+import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
+import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.Upgrades;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -30,7 +33,12 @@ public class ArcDrillItem extends Item {
 
     /** The augments fitted to this drill. */
     public static Upgrades upgrades(ItemStack stack) {
-        return new Upgrades(stack.getOrDefault(ModContent.AUGMENTS, Map.of()));
+        DrillSettings chosen = settings(stack);
+        return new Upgrades(stack.getOrDefault(ModContent.AUGMENTS, Map.of()), chosen.width(), chosen.height(), chosen.depth());
+    }
+
+    public static DrillSettings settings(ItemStack stack) {
+        return stack.getOrDefault(ModContent.SETTINGS, DrillSettings.DEFAULT);
     }
 
     /** How much a drill or battery pack can hold. */
@@ -44,6 +52,13 @@ public class ArcDrillItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        if (player.isSecondaryUseActive()) {
+            if (!level.isClientSide()) {
+                player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new DrillSettingsMenu(id, inventory),
+                        Component.translatable("gui.arcdriller.settings")));
+            }
+            return InteractionResult.SUCCESS;
+        }
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
     }

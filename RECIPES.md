@@ -1,7 +1,7 @@
 # Recipes and the Assembly Table
 
-The items, the recipe type and the recipes are built; the table's screen is not, so nothing can be built on the table yet.
-Until it is, the crafting table recipes of the two blocks, the eight first parts, the drill and the Battery Packs stay. Vanilla items are named plainly; **bold** items are Arc Driller's.
+Parts and the drill are built on the Assembly Table. The two blocks and the Battery Packs also have crafting table
+recipes. Vanilla items are named plainly; **bold** items are Arc Driller's.
 
 ## The two blocks (vanilla crafting table)
 
@@ -13,8 +13,6 @@ Until it is, the crafting table recipes of the two blocks, the eight first parts
 The table uses only vanilla materials, because every part is built on it. The station needs parts, so it comes second.
 
 ## Parts (Assembly Table)
-
-The first eight keep the amounts they have today and move from the crafting table to the Assembly Table.
 
 | Part | Ingredients |
 |---|---|
@@ -44,7 +42,7 @@ The first eight keep the amounts they have today and move from the crafting tabl
 | **Power Pack** | **Battery Pack**, **Capacitor Bank Cell**, **Power Conduit** |
 | **Laser Drill** | **Drill Chassis**, **Emitter Head**, **Grip Assembly**, **Power Pack**, **Flux Resonator**, **Control Board** |
 
-The drill comes out empty and is charged at the dock. Its crafting table recipe is removed.
+The drill comes out empty and is charged at the dock.
 
 ## Upgrades (Assembly Table)
 
