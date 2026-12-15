@@ -1,0 +1,22 @@
+{
+  "parent": "arcdriller:item/arc_drill_held",
+  "display": {
+    "gui": {
+      "rotation": [
+        20,
+        -65,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        3.6,
+        3.6,
+        3.6
+      ]
+    }
+  }
+}

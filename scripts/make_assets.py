@@ -1,5 +1,6 @@
 """Writes the JSON resources and the drill and station placeholder textures. Run from anywhere; safe to run again."""
 import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -40,23 +41,6 @@ def shaped(name, pattern, key):
         "result": {"id": f"{MOD}:{name}", "count": 1}})
 
 
-def drill_texture():
-    """A diagonal tool with copper coils, a red plasma window and a cyan emitter."""
-    image = Image.new("RGBA", (16, 16))
-    d = ImageDraw.Draw(image)
-    d.line([(3, 11), (11, 3)], fill=(38, 40, 46, 255), width=5)
-    d.line([(4, 10), (10, 4)], fill=(92, 96, 106, 255), width=3)
-    for x, y in [(8, 6), (9, 5)]:
-        d.point((x, y), fill=(232, 70, 92, 255))
-    for x, y in [(5, 9), (6, 8)]:
-        d.point((x, y), fill=(214, 120, 70, 255))
-    d.line([(12, 3), (13, 2)], fill=(120, 240, 250, 255), width=2)
-    d.point((14, 1), fill=(235, 255, 255, 255))
-    d.rectangle([4, 12, 5, 14], fill=(52, 40, 34, 255))
-    d.rectangle([1, 12, 2, 13], fill=(232, 180, 60, 255))
-    return image
-
-
 def drill_model():
     pieces = detail_models.augments()
     atlas, models = detail_models.bake({"drill": detail_models.drill(), **pieces})
@@ -64,29 +48,53 @@ def drill_model():
     texture = f"{MOD}:item/arc_drill_model"
     hand = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.55, 0.55, 0.55]}
     other = {"rotation": [0, 0, 0], "translation": [0, 1, -2.5], "scale": [0.7, 0.7, 0.7]}
-    # the three-quarter view on the Assembly Table's Upgrade tab
+    # the slot icon: muzzle up and to the right. The large view on the Upgrade tab is the same model, flatter and bigger.
+    icon = {"rotation": gui_rotation(-65, 15, 38), "translation": [0, 0, 0], "scale": [0.85, 0.85, 0.85]}
     preview = {"rotation": [20, -65, 0], "translation": [0, 0, 0], "scale": [3.6, 3.6, 3.6]}
-    display = {"gui": preview, "firstperson_righthand": hand, "firstperson_lefthand": hand,
+    ground = {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.45, 0.45, 0.45]}
+    fixed = {"rotation": gui_rotation(-90, 0, 35), "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]}
+    display = {"gui": icon, "ground": ground, "fixed": fixed, "firstperson_righthand": hand, "firstperson_lefthand": hand,
                "thirdperson_righthand": other, "thirdperson_lefthand": other}
 
     def piece(path, elements):
         write(ASSETS / f"models/item/{path}.json", {
             "textures": {"atlas": texture, "particle": texture}, "elements": elements, "display": display})
-        return {"type": "minecraft:model", "model": f"{MOD}:item/{path}"}
+        write(ASSETS / f"models/item/preview/{path}.json",
+              {"parent": f"{MOD}:item/{path}", "display": {"gui": preview}})
 
-    held = [piece("arc_drill_held", models["drill"])]
+    def layers(folder):
+        def part(path):
+            return {"type": "minecraft:model", "model": f"{MOD}:item/{folder}{path}"}
+        out = [part("arc_drill_held")]
+        for name, tiers in detail_models.AUGMENT_TIERS.items():
+            out.append({"type": "minecraft:range_dispatch", "property": f"{MOD}:augment_tier", "augment": name,
+                        "entries": [{"threshold": tier, "model": part(f"augment/{name}_{tier}")}
+                                    for tier in range(1, tiers + 1)],
+                        "fallback": {"type": "minecraft:empty"}})
+        return {"type": "minecraft:composite", "models": out}
+
+    piece("arc_drill_held", models["drill"])
     for name, tiers in detail_models.AUGMENT_TIERS.items():
-        held.append({"type": "minecraft:range_dispatch", "property": f"{MOD}:augment_tier", "augment": name,
-                     "entries": [{"threshold": tier, "model": piece(f"augment/{name}_{tier}", models[f"{name}_{tier}"])}
-                                 for tier in range(1, tiers + 1)],
-                     "fallback": {"type": "minecraft:empty"}})
-    write(ASSETS / "models/item/arc_drill.json",
-          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/arc_drill"}})
-    write(RES / f"assets/{MOD}/items/arc_drill.json", {"model": {
-        "type": "minecraft:select", "property": "minecraft:display_context",
-        "cases": [{"when": ["gui", "ground", "fixed"], "model": {"type": "minecraft:model", "model": f"{MOD}:item/arc_drill"}}],
-        "fallback": {"type": "minecraft:composite", "models": held}}})
-    write(RES / f"assets/{MOD}/items/arc_drill_preview.json", {"oversized_in_gui": True, "model": {"type": "minecraft:composite", "models": held}})
+        for tier in range(1, tiers + 1):
+            piece(f"augment/{name}_{tier}", models[f"{name}_{tier}"])
+    write(RES / f"assets/{MOD}/items/arc_drill.json", {"model": layers("")})
+    write(RES / f"assets/{MOD}/items/arc_drill_preview.json", {"oversized_in_gui": True, "model": layers("preview/")})
+
+
+def gui_rotation(yaw, pitch, tilt):
+    """Display rotation (applied X, Y, Z) for a model turned by yaw, tipped by pitch, then rolled on screen by tilt."""
+    def turn(axis, degrees):
+        c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+        i, j = [(1, 2), (2, 0), (0, 1)][axis]
+        m = [[float(r == k) for k in range(3)] for r in range(3)]
+        m[i][i], m[i][j], m[j][i], m[j][j] = c, -s, s, c
+        return m
+
+    def times(a, b):
+        return [[sum(a[r][k] * b[k][c] for k in range(3)) for c in range(3)] for r in range(3)]
+
+    m = times(turn(2, tilt), times(turn(0, pitch), turn(1, yaw)))
+    return [round(math.degrees(v), 1) for v in (math.atan2(-m[1][2], m[2][2]), math.asin(m[0][2]), math.atan2(-m[0][1], m[0][0]))]
 
 
 def table_model():
@@ -167,7 +175,6 @@ def battery_tiers():
 
 
 battery_tiers()
-drill_texture().save(ASSETS / "textures/item/arc_drill.png")
 drill_model()
 
 dock_models()

@@ -60,6 +60,6 @@ Spend: ElevenLabs sound effects, 82 credits
 - [ ] First CurseForge release live (w:2)
 
 ## Documentation and branding
-- [ ] Branding and listing text (w:3)
+- [x] Branding and listing text (w:3)
 - [ ] Wiki built (w:3)
 - [ ] Wiki live (w:1)

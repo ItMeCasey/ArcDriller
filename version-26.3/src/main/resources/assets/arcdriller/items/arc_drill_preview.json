@@ -5,7 +5,7 @@
     "models": [
       {
         "type": "minecraft:model",
-        "model": "arcdriller:item/arc_drill_held"
+        "model": "arcdriller:item/preview/arc_drill_held"
       },
       {
         "type": "minecraft:range_dispatch",
@@ -16,35 +16,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/speed_1"
+              "model": "arcdriller:item/preview/augment/speed_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/speed_2"
+              "model": "arcdriller:item/preview/augment/speed_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/speed_3"
+              "model": "arcdriller:item/preview/augment/speed_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/speed_4"
+              "model": "arcdriller:item/preview/augment/speed_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/speed_5"
+              "model": "arcdriller:item/preview/augment/speed_5"
             }
           }
         ],
@@ -61,35 +61,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/fortune_1"
+              "model": "arcdriller:item/preview/augment/fortune_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/fortune_2"
+              "model": "arcdriller:item/preview/augment/fortune_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/fortune_3"
+              "model": "arcdriller:item/preview/augment/fortune_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/fortune_4"
+              "model": "arcdriller:item/preview/augment/fortune_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/fortune_5"
+              "model": "arcdriller:item/preview/augment/fortune_5"
             }
           }
         ],
@@ -106,35 +106,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/capacity_1"
+              "model": "arcdriller:item/preview/augment/capacity_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/capacity_2"
+              "model": "arcdriller:item/preview/augment/capacity_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/capacity_3"
+              "model": "arcdriller:item/preview/augment/capacity_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/capacity_4"
+              "model": "arcdriller:item/preview/augment/capacity_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/capacity_5"
+              "model": "arcdriller:item/preview/augment/capacity_5"
             }
           }
         ],
@@ -151,35 +151,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/range_1"
+              "model": "arcdriller:item/preview/augment/range_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/range_2"
+              "model": "arcdriller:item/preview/augment/range_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/range_3"
+              "model": "arcdriller:item/preview/augment/range_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/range_4"
+              "model": "arcdriller:item/preview/augment/range_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/range_5"
+              "model": "arcdriller:item/preview/augment/range_5"
             }
           }
         ],
@@ -196,35 +196,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/width_1"
+              "model": "arcdriller:item/preview/augment/width_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/width_2"
+              "model": "arcdriller:item/preview/augment/width_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/width_3"
+              "model": "arcdriller:item/preview/augment/width_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/width_4"
+              "model": "arcdriller:item/preview/augment/width_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/width_5"
+              "model": "arcdriller:item/preview/augment/width_5"
             }
           }
         ],
@@ -241,35 +241,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/height_1"
+              "model": "arcdriller:item/preview/augment/height_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/height_2"
+              "model": "arcdriller:item/preview/augment/height_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/height_3"
+              "model": "arcdriller:item/preview/augment/height_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/height_4"
+              "model": "arcdriller:item/preview/augment/height_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/height_5"
+              "model": "arcdriller:item/preview/augment/height_5"
             }
           }
         ],
@@ -286,35 +286,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/depth_1"
+              "model": "arcdriller:item/preview/augment/depth_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/depth_2"
+              "model": "arcdriller:item/preview/augment/depth_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/depth_3"
+              "model": "arcdriller:item/preview/augment/depth_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/depth_4"
+              "model": "arcdriller:item/preview/augment/depth_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/depth_5"
+              "model": "arcdriller:item/preview/augment/depth_5"
             }
           }
         ],
@@ -331,35 +331,35 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/efficiency_1"
+              "model": "arcdriller:item/preview/augment/efficiency_1"
             }
           },
           {
             "threshold": 2,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/efficiency_2"
+              "model": "arcdriller:item/preview/augment/efficiency_2"
             }
           },
           {
             "threshold": 3,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/efficiency_3"
+              "model": "arcdriller:item/preview/augment/efficiency_3"
             }
           },
           {
             "threshold": 4,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/efficiency_4"
+              "model": "arcdriller:item/preview/augment/efficiency_4"
             }
           },
           {
             "threshold": 5,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/efficiency_5"
+              "model": "arcdriller:item/preview/augment/efficiency_5"
             }
           }
         ],
@@ -376,7 +376,7 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/silk_touch_1"
+              "model": "arcdriller:item/preview/augment/silk_touch_1"
             }
           }
         ],
@@ -393,7 +393,7 @@
             "threshold": 1,
             "model": {
               "type": "minecraft:model",
-              "model": "arcdriller:item/augment/auto_smelt_1"
+              "model": "arcdriller:item/preview/augment/auto_smelt_1"
             }
           }
         ],
