@@ -12,7 +12,7 @@
 | Loader | NeoForge |
 | Game versions | Minecraft 26.3 |
 | Environment | Client and Server |
-| Required dependency | Barely Core (`barelycore`) |
+| Required dependency | Barely Core (`barely-core`) |
 | License | MIT |
 | Source / Issues | https://github.com/ItMeCasey/ArcDriller and `/issues` |
 | Wiki | https://itmecasey.com/wiki/arcdriller/ (not built yet) |

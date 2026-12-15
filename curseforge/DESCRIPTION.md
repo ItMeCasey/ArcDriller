@@ -39,7 +39,7 @@ Build the drill from parts on the Assembly Table, charge it from your power setu
 
 ![Compatibility](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_compat.png)
 
-Minecraft 26.3 on NeoForge. Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barelycore).
+Minecraft 26.3 on NeoForge. Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core).
 
 Optional: Assembly Table recipes in **BEI, JEI and REI**, the docked drill in **SMWTI and Jade**, and an `ArcDriller` global for **ModJS** scripts. Assembly recipes are datapack JSON.
 

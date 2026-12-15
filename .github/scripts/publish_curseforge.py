@@ -56,7 +56,7 @@ def main():
         "displayName": f"Arc Driller {args.version} (Minecraft 26.3 NeoForge)",
         "gameVersions": ids,
         "releaseType": args.release_type,
-        "relations": {"projects": [{"slug": "barelycore", "type": "requiredDependency"}]},
+        "relations": {"projects": [{"slug": "barely-core", "type": "requiredDependency"}]},
     })
     boundary = uuid.uuid4().hex
     body = b"".join([

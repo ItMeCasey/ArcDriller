@@ -15,7 +15,7 @@ In `neoforge-26.3` (Java 25):
 The self test ends with `SELFTEST DONE failures=0`. Gradle still reports the run as failed, because the test stops the
 GameTest server itself, so read the log line rather than the exit code.
 
-Needs [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barelycore). The build takes it from the studio's private
+Needs [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core). The build takes it from the studio's private
 Maven (`IMC_MAVEN_USER` and `IMC_MAVEN_PASSWORD`). BEI, JEI, REI, SMWTI, Jade, ModJS and KubeJS are optional.
 
 `scripts/make_assets.py` writes the textures and JSON resources. [docs/scripting.md](docs/scripting.md) covers scripts,
