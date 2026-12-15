@@ -1,8 +1,10 @@
 package com.itmecasey.arcdriller.block;
 
+import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -73,7 +75,8 @@ public class GeneratorBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof GeneratorBlockEntity generator) {
-            player.openMenu(generator);
+            Menus.GENERATOR.open((ServerPlayer) player, generator.getDisplayName(), pos,
+                    (id, inventory, opener) -> generator.createMenu(id, inventory));
         }
         return InteractionResult.SUCCESS;
     }

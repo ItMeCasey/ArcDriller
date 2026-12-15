@@ -152,6 +152,8 @@ public final class SelfTest {
         table(level, player, base.offset(-4, 0, 0));
         settings(level, player, base.offset(0, 0, 8));
         generator(level, base.offset(8, 0, 0));
+        check("names_match_content", new java.util.HashSet<>(com.itmecasey.arcdriller.Names.ITEMS).equals(ModContent.items().keySet())
+                && new java.util.HashSet<>(com.itmecasey.arcdriller.Names.SOUNDS).equals(ModContent.sounds().keySet()));
         String probe = ModJsProbe.run();
         if (probe != null) {
             LOGGER.info("ModJS probe: {}", probe.isEmpty() ? "ok" : probe);

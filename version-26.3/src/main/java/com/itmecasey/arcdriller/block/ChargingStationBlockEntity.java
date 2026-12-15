@@ -4,6 +4,7 @@ import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
+import com.itmecasey.barelycore.api.storage.BarelyCoreBattery;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
@@ -19,19 +20,24 @@ public class ChargingStationBlockEntity extends BlockEntity {
     /** Set by the client, for the sound while charging. */
     public static Consumer<ChargingStationBlockEntity> clientTick = station -> { };
 
-    private int energy;
+    /** Takes FE in, up to the station's rate, and gives none out; other mods reach it through Barely Core. */
+    private final BarelyCoreBattery battery = new BarelyCoreBattery(DrillRules.STATION_CAPACITY, DrillRules.STATION_INPUT, 0, this::setChanged);
     private ItemStack drill = ItemStack.EMPTY;
 
     public ChargingStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.STATION_ENTITY, pos, state);
     }
 
+    public BarelyCoreBattery battery() {
+        return battery;
+    }
+
     public int energy() {
-        return energy;
+        return battery.amount();
     }
 
     public void setEnergy(int value) {
-        energy = Math.clamp(value, 0, DrillRules.STATION_CAPACITY);
+        battery.set(value);
     }
 
     /** What is in the cradle: a drill or a battery pack. */
@@ -76,10 +82,10 @@ public class ChargingStationBlockEntity extends BlockEntity {
         if (station.drill.isEmpty()) {
             return;
         }
-        int moved = DrillRules.chargeAmount(station.energy, ArcDrillItem.energy(station.drill),
+        int moved = DrillRules.chargeAmount(station.energy(), ArcDrillItem.energy(station.drill),
                 ArcDrillItem.capacity(station.drill));
         if (moved > 0) {
-            station.energy -= moved;
+            station.battery.set(station.energy() - moved);
             ArcDrillItem.setEnergy(station.drill, ArcDrillItem.energy(station.drill) + moved);
             station.setChanged();
         }
@@ -97,7 +103,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.putInt("energy", energy);
+        battery.save(output, "energy");
         if (!drill.isEmpty()) {
             output.store("drill", ItemStack.CODEC, drill);
         }
@@ -106,7 +112,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        setEnergy(input.getIntOr("energy", 0));
+        battery.load(input, "energy");
         drill = input.read("drill", ItemStack.CODEC).orElse(ItemStack.EMPTY);
     }
 }

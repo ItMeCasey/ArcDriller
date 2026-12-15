@@ -4,6 +4,9 @@ import com.itmecasey.arcdriller.GeneratorRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
 import com.itmecasey.arcdriller.menu.GeneratorMenu;
+import com.itmecasey.barelycore.api.compat.BarelyCoreEnergyStorage;
+import com.itmecasey.barelycore.api.compat.BarelyCoreTransfers;
+import com.itmecasey.barelycore.api.storage.BarelyCoreBattery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -33,17 +36,11 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
     public static final String[] CHIPS = {"capacity", "speed", "efficiency"};
     public static final int SLOTS = 1 + CHIPS.length;
 
-    /** Set by the loader: moves energy into the blocks around the generator. */
-    public interface Output {
-        void push(ServerLevel level, BlockPos pos, GeneratorBlockEntity generator);
-    }
-
-    public static Output output = (level, pos, generator) -> { };
-
     private static final int[] FUEL_ONLY = {FUEL};
 
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private int energy;
+    /** Gives FE out and takes none in. Its size follows the Capacity chips, so it is made again when they change. */
+    private BarelyCoreBattery battery = new BarelyCoreBattery(GeneratorRules.capacity(0), 0, GeneratorRules.OUTPUT, this::setChanged);
     /** FE still to come from the piece of fuel that is burning, and what it gave in all. */
     private int pool;
     private int poolTotal;
@@ -53,8 +50,8 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
         @Override
         public int get(int index) {
             return switch (index) {
-                case 0 -> energy & 0xFFFF;
-                case 1 -> energy >>> 16;
+                case 0 -> energy() & 0xFFFF;
+                case 1 -> energy() >>> 16;
                 case 2 -> capacity() & 0xFFFF;
                 case 3 -> capacity() >>> 16;
                 case 4 -> rate();
@@ -76,12 +73,23 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
         super(ModContent.GENERATOR_ENTITY, pos, state);
     }
 
+    /** The battery other blocks reach, sized for the chips fitted now. */
+    public BarelyCoreBattery battery() {
+        int capacity = capacity();
+        if (battery.capacity() != capacity) {
+            int kept = Math.min(battery.amount(), capacity);
+            battery = new BarelyCoreBattery(capacity, 0, GeneratorRules.OUTPUT, this::setChanged);
+            battery.set(kept);
+        }
+        return battery;
+    }
+
     public int energy() {
-        return energy;
+        return battery().amount();
     }
 
     public void setEnergy(int value) {
-        energy = Math.clamp(value, 0, capacity());
+        battery().set(value);
     }
 
     /** The level of the chip in a slot, by its place in {@link #CHIPS}. */
@@ -111,11 +119,9 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
     }
 
     private void tick(ServerLevel level, BlockPos pos, BlockState state) {
-        int before = energy;
-        // a smaller Capacity holds less
-        energy = Math.min(energy, capacity());
+        int before = energy();
         ItemStack fuel = items.get(FUEL);
-        if (pool == 0 && energy < capacity() && !fuel.isEmpty()) {
+        if (pool == 0 && energy() < capacity() && !fuel.isEmpty()) {
             pool = poolTotal = GeneratorRules.energyFrom(burnTicks(level, fuel), level(2));
             if (pool > 0) {
                 var remainder = fuel.getCraftingRemainder();
@@ -129,17 +135,31 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
                 }
             }
         }
-        int made = Math.min(rate(), Math.min(pool, capacity() - energy));
-        energy += made;
+        int made = Math.min(rate(), Math.min(pool, capacity() - energy()));
+        setEnergy(energy() + made);
         pool -= made;
-        if (energy > 0) {
-            output.push(level, pos, this);
+        if (energy() > 0) {
+            push(level, pos);
         }
-        if (made > 0 || energy != before) {
+        if (made > 0 || energy() != before) {
             setChanged();
         }
         if (state.getValue(GeneratorBlock.LIT) != made > 0) {
             level.setBlock(pos, state.setValue(GeneratorBlock.LIT, made > 0), 3);
+        }
+    }
+
+    /** Hands FE to whatever around the generator takes it. */
+    private void push(ServerLevel level, BlockPos pos) {
+        for (Direction side : Direction.values()) {
+            int offered = Math.min(energy(), GeneratorRules.OUTPUT);
+            if (offered <= 0) {
+                return;
+            }
+            BarelyCoreEnergyStorage target = BarelyCoreTransfers.energy(level, pos.relative(side), side.getOpposite());
+            if (target != null) {
+                setEnergy(energy() - target.insert(offered, false));
+            }
         }
     }
 
@@ -149,7 +169,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
     }
 
     @Override
-    protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+    public AbstractContainerMenu createMenu(int id, Inventory inventory) {
         return new GeneratorMenu(id, inventory, this, data);
     }
 
@@ -200,7 +220,7 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
     protected void saveAdditional(ValueOutput out) {
         super.saveAdditional(out);
         ContainerHelper.saveAllItems(out, items);
-        out.putInt("energy", energy);
+        battery().save(out, "energy");
         out.putInt("pool", pool);
         out.putInt("pool_total", poolTotal);
     }
@@ -210,7 +230,8 @@ public class GeneratorBlockEntity extends BaseContainerBlockEntity implements Wo
         super.loadAdditional(input);
         items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
         ContainerHelper.loadAllItems(input, items);
-        energy = input.getIntOr("energy", 0);
+        battery = new BarelyCoreBattery(capacity(), 0, GeneratorRules.OUTPUT, this::setChanged);
+        battery.load(input, "energy");
         pool = input.getIntOr("pool", 0);
         poolTotal = input.getIntOr("pool_total", 0);
     }

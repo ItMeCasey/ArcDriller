@@ -1,8 +1,10 @@
 package com.itmecasey.arcdriller.item;
 
 import com.itmecasey.arcdriller.DrillRules;
+import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.barelycore.api.storage.BarelyCoreHeld;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
+import com.itmecasey.barelycore.api.client.tooltip.TooltipLines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.Item;
@@ -21,6 +23,17 @@ public class BatteryPackItem extends Item {
         this.capacity = DrillRules.batteryCapacity(tier);
     }
 
+    /** What a pack holds. Packs of the first release kept it in the mod's own component; that is read, then moved. */
+    public static int stored(ItemStack stack) {
+        Integer old = stack.get(ModContent.ENERGY);
+        return old != null ? Math.max(old, BarelyCoreHeld.energy(stack)) : BarelyCoreHeld.energy(stack);
+    }
+
+    public static void store(ItemStack stack, int energy) {
+        stack.remove(ModContent.ENERGY);
+        BarelyCoreHeld.setEnergy(stack, energy);
+    }
+
     public int tier() {
         return tier;
     }
@@ -31,8 +44,8 @@ public class BatteryPackItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.arcdriller.energy", ArcDrillItem.energy(stack), capacity)
-                .withStyle(ChatFormatting.AQUA));
+        TooltipLines.build(lines -> lines.value(Component.translatable("tooltip.arcdriller.stored"),
+                Component.translatable("tooltip.arcdriller.energy", ArcDrillItem.energy(stack), capacity))).forEach(tooltip);
     }
 
     @Override

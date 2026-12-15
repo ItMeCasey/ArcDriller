@@ -5,7 +5,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.SimpleMenuProvider;
+import com.itmecasey.arcdriller.ArcDriller;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import net.minecraft.core.Direction;
@@ -34,8 +35,7 @@ public class AssemblyTableBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide()) {
-            player.openMenu(new SimpleMenuProvider(
-                    (id, inventory, who) -> new AssemblyTableMenu(id, inventory, ContainerLevelAccess.create(level, pos)), getName()));
+            ArcDriller.openTable((ServerPlayer) player, getName(), pos);
         }
         return InteractionResult.SUCCESS;
     }

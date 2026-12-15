@@ -1,7 +1,12 @@
 package com.itmecasey.arcdriller.menu;
 
+import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
+import com.itmecasey.barelycore.api.inventory.MenuTransfers;
+import com.itmecasey.barelycore.api.inventory.PlayerInventorySlots;
+import com.itmecasey.barelycore.api.inventory.SlotRange;
+import com.itmecasey.barelycore.api.layout.UpgradeStripLayout;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,6 +22,8 @@ public class GeneratorMenu extends AbstractContainerMenu {
     public static final int INVENTORY_X = 8;
     public static final int INVENTORY_Y = 84;
     public static final int FIRST_CHIP = 1;
+    /** The strip of chip slots on the panel's right edge. */
+    public static final UpgradeStripLayout STRIP = new UpgradeStripLayout(176, GeneratorBlockEntity.CHIPS.length);
 
     private final Container generator;
     private final ContainerData data;
@@ -26,12 +33,13 @@ public class GeneratorMenu extends AbstractContainerMenu {
     }
 
     public GeneratorMenu(int id, Inventory inventory, Container generator, ContainerData data) {
-        super(ModContent.GENERATOR_MENU, id);
+        super(Menus.GENERATOR.type(), id);
         this.generator = generator;
         this.data = data;
-        addSlot(slot(GeneratorBlockEntity.FUEL, 8, 52));
+        addSlot(slot(GeneratorBlockEntity.FUEL, 34, 53));
         for (int i = 0; i < GeneratorBlockEntity.CHIPS.length; i++) {
-            addSlot(slot(FIRST_CHIP + i, 116 + i * 18, 52));
+            // one pixel inside the strip's frames
+            addSlot(slot(FIRST_CHIP + i, STRIP.slot(i).x() + 1, STRIP.slot(i).y() + 1));
         }
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);
         addDataSlots(data);
@@ -76,9 +84,9 @@ public class GeneratorMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        boolean moved = index < GeneratorBlockEntity.SLOTS
-                ? moveItemStackTo(stack, GeneratorBlockEntity.SLOTS, slots.size(), true)
-                : moveItemStackTo(stack, 0, GeneratorBlockEntity.SLOTS, false);
+        int machine = GeneratorBlockEntity.SLOTS;
+        boolean moved = MenuTransfers.moveBetweenMachineAndPlayer(this::moveItemStackTo, stack, new SlotRange(0, machine),
+                new PlayerInventorySlots(new SlotRange(machine, machine + 27), new SlotRange(machine + 27, machine + 36)), index);
         if (!moved) {
             return ItemStack.EMPTY;
         }

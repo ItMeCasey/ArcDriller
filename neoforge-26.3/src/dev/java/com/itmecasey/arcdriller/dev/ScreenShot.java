@@ -1,6 +1,8 @@
 package com.itmecasey.arcdriller.dev;
 
 import com.itmecasey.arcdriller.DrillRules;
+import com.itmecasey.arcdriller.ArcDriller;
+import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.ModContent;
@@ -56,9 +58,7 @@ public final class ScreenShot {
                 player.getInventory().setSelectedSlot(0);
                 BlockPos pos = player.blockPosition().east(2);
                 player.level().setBlock(pos, ModContent.TABLE.defaultBlockState(), 3);
-                player.openMenu(new SimpleMenuProvider((id, inventory, who) ->
-                        new AssemblyTableMenu(id, inventory, ContainerLevelAccess.create(player.level(), pos)),
-                        ModContent.TABLE.getName()));
+                ArcDriller.openTable(player, ModContent.TABLE.getName(), pos);
             });
         } else if (ticks == 260) {
             shoot("table_build");
@@ -84,8 +84,8 @@ public final class ScreenShot {
                 }
             });
         } else if (ticks == 400) {
-            server(player -> player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new DrillSettingsMenu(id, inventory),
-                    Component.translatable("gui.arcdriller.settings"))));
+            server(player -> Menus.SETTINGS.open(player, Component.translatable("gui.arcdriller.settings"), true,
+                    (id, inventory, who) -> new DrillSettingsMenu(id, inventory)));
         } else if (ticks == 460) {
             shoot("settings");
         } else if (ticks == 470) {
@@ -98,7 +98,7 @@ public final class ScreenShot {
                     generator.setItem(1, new ItemStack(ModContent.items().get("capacity_upgrade"), 3));
                     generator.setItem(2, new ItemStack(ModContent.items().get("speed_upgrade"), 4));
                     generator.setEnergy(4_200_000);
-                    player.openMenu(generator);
+                    Menus.GENERATOR.open(player, generator.getDisplayName(), pos, (id, inventory, who) -> generator.createMenu(id, inventory));
                 }
             });
         } else if (ticks == 478) {

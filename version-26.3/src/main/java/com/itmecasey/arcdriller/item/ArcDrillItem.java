@@ -1,13 +1,13 @@
 package com.itmecasey.arcdriller.item;
 
+import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.ModContent;
-import net.minecraft.world.SimpleMenuProvider;
 import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.Upgrades;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
+import com.itmecasey.barelycore.api.client.tooltip.TooltipLines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -28,7 +28,7 @@ public class ArcDrillItem extends Item {
     }
 
     public static int energy(ItemStack stack) {
-        return stack.getOrDefault(ModContent.ENERGY, 0);
+        return stack.getItem() instanceof BatteryPackItem ? BatteryPackItem.stored(stack) : stack.getOrDefault(ModContent.ENERGY, 0);
     }
 
     /** The augments fitted to this drill. */
@@ -47,15 +47,20 @@ public class ArcDrillItem extends Item {
     }
 
     public static void setEnergy(ItemStack stack, int energy) {
-        stack.set(ModContent.ENERGY, Math.clamp(energy, 0, capacity(stack)));
+        int clamped = Math.clamp(energy, 0, capacity(stack));
+        if (stack.getItem() instanceof BatteryPackItem) {
+            BatteryPackItem.store(stack, clamped);
+        } else {
+            stack.set(ModContent.ENERGY, clamped);
+        }
     }
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (player.isSecondaryUseActive()) {
             if (!level.isClientSide()) {
-                player.openMenu(new SimpleMenuProvider((id, inventory, who) -> new DrillSettingsMenu(id, inventory),
-                        Component.translatable("gui.arcdriller.settings")));
+                Menus.SETTINGS.open((ServerPlayer) player, Component.translatable("gui.arcdriller.settings"), true,
+                        (id, inventory, who) -> new DrillSettingsMenu(id, inventory));
             }
             return InteractionResult.SUCCESS;
         }
@@ -83,8 +88,8 @@ public class ArcDrillItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
-        tooltip.accept(Component.translatable("tooltip.arcdriller.energy", energy(stack), upgrades(stack).capacity())
-                .withStyle(ChatFormatting.AQUA));
+        TooltipLines.build(lines -> lines.value(Component.translatable("tooltip.arcdriller.stored"),
+                Component.translatable("tooltip.arcdriller.energy", energy(stack), upgrades(stack).capacity()))).forEach(tooltip);
     }
 
     @Override

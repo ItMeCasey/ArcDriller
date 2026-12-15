@@ -5,18 +5,13 @@ import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.block.GeneratorBlock;
 import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
-import com.itmecasey.arcdriller.menu.GeneratorMenu;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import com.mojang.serialization.Codec;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.network.codec.StreamCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
-import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -26,13 +21,11 @@ import java.util.Set;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.UseEffects;
@@ -81,8 +74,6 @@ public final class ModContent {
                             java.util.stream.IntStream.range(0, DrillSettings.SLOTS).mapToObj(n -> ByteBufCodecs.STRING_UTF8.decode(buf)).toList())))
             .build();
 
-    public static final MenuType<AssemblyTableMenu> TABLE_MENU = new MenuType<>(AssemblyTableMenu::new, FeatureFlags.VANILLA_SET);
-    public static final MenuType<DrillSettingsMenu> SETTINGS_MENU = new MenuType<>(DrillSettingsMenu::new, FeatureFlags.VANILLA_SET);
 
     /** The Assembly Table's recipe type, {@code arcdriller:assembly}. */
     public static final RecipeType<AssemblyRecipe> ASSEMBLY = new RecipeType<>() {
@@ -93,9 +84,8 @@ public final class ModContent {
     };
 
     /** The augments with five levels, then those with one. */
-    public static final List<String> TIERED_AUGMENTS = List.of("speed", "fortune", "capacity", "range", "width", "height",
-            "depth", "efficiency");
-    public static final List<String> SINGLE_AUGMENTS = List.of("silk_touch", "auto_smelt");
+    public static final List<String> TIERED_AUGMENTS = Names.TIERED_AUGMENTS;
+    public static final List<String> SINGLE_AUGMENTS = Names.SINGLE_AUGMENTS;
 
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
 
@@ -114,7 +104,6 @@ public final class ModContent {
     public static final BlockEntityType<ChargingStationBlockEntity> STATION_ENTITY;
     public static final GeneratorBlock GENERATOR;
     public static final BlockEntityType<GeneratorBlockEntity> GENERATOR_ENTITY;
-    public static final MenuType<GeneratorMenu> GENERATOR_MENU = new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET);
 
     static {
         DRILL = new ArcDrillItem(itemProps("arc_drill").stacksTo(1)
@@ -179,13 +168,5 @@ public final class ModContent {
 
     public static Map<String, Item> items() {
         return ITEMS;
-    }
-
-    public static CreativeModeTab creativeTab() {
-        return CreativeModeTab.builder()
-                .title(Component.translatable("itemGroup.arcdriller"))
-                .icon(() -> new ItemStack(DRILL))
-                .displayItems((params, output) -> ITEMS.values().forEach(output::accept))
-                .build();
     }
 }

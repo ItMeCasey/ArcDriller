@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 
 /** The Assembly Table's Build button: which recipe. */
 public record BuildPayload(Identifier recipe) implements CustomPacketPayload {
-    public static final Type<BuildPayload> TYPE = new Type<>(ModContent.id("build"));
+    public static final Type<BuildPayload> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModContent.MODID, "build"));
     public static final StreamCodec<RegistryFriendlyByteBuf, BuildPayload> CODEC =
             StreamCodec.composite(Identifier.STREAM_CODEC, BuildPayload::recipe, BuildPayload::new);
 

@@ -49,6 +49,7 @@ Spend: ElevenLabs sound effects, 82 credits
 
 ## Ports
 - [x] Move to Barely Core 2026.12.3 (w:2)
+- [x] Everything loader-neutral goes through Barely Core: registration, menus, messages, storage, tab, events, screens, tooltips (w:4)
 - [ ] NeoForge and Forge 26.x (w:4)
 - [ ] 1.21.1 (w:3)
 - [ ] 1.20.1 (w:3)

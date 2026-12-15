@@ -1,9 +1,13 @@
 package com.itmecasey.arcdriller.menu;
 
+import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
 import com.itmecasey.arcdriller.recipe.AssemblyInput;
+import com.itmecasey.barelycore.api.inventory.MenuTransfers;
+import com.itmecasey.barelycore.api.inventory.PlayerInventorySlots;
+import com.itmecasey.barelycore.api.inventory.SlotRange;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import com.itmecasey.arcdriller.script.ScriptEvents;
 import java.util.HashMap;
@@ -52,7 +56,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     }
 
     public AssemblyTableMenu(int id, Inventory inventory, ContainerLevelAccess access) {
-        super(ModContent.TABLE_MENU, id);
+        super(Menus.TABLE.type(), id);
         this.access = access;
         owner = inventory.player;
         addSlot(new Slot(table, DRILL_SLOT, 80, 112) {
@@ -147,9 +151,9 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
-        boolean moved = index < FIRST_INVENTORY
-                ? moveItemStackTo(stack, FIRST_INVENTORY, slots.size(), true)
-                : moveItemStackTo(stack, DRILL_SLOT, FIRST_INVENTORY, false);
+        boolean moved = MenuTransfers.moveBetweenMachineAndPlayer(this::moveItemStackTo, stack, new SlotRange(0, FIRST_INVENTORY),
+                new PlayerInventorySlots(new SlotRange(FIRST_INVENTORY, FIRST_INVENTORY + 27),
+                        new SlotRange(FIRST_INVENTORY + 27, FIRST_INVENTORY + 36)), index);
         if (!moved) {
             return ItemStack.EMPTY;
         }
@@ -190,7 +194,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         public void setChanged() {
             super.setChanged();
             // only the server moves things between the drill and the slots; the client is sent the result
-            if (syncing || access == ContainerLevelAccess.NULL) {
+            if (syncing || owner.level().isClientSide()) {
                 return;
             }
             syncing = true;

@@ -4,6 +4,7 @@ import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.net.HarvestPayload;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.arcdriller.script.ScriptEvents;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +42,8 @@ public final class DrillMining {
         void show(ServerPlayer player, BlockPos pos, List<ItemStack> drops, int blocks);
     }
 
-    public static Harvest harvest = (player, pos, drops, blocks) -> { };
+    public static Harvest harvest = (player, pos, drops, blocks) ->
+            BarelyCorePayloads.sendToTracking(player.level(), pos, new HarvestPayload(player.getId(), pos, drops, blocks));
 
     private record Progress(BlockPos pos, long gameTime, int ticks) {
     }

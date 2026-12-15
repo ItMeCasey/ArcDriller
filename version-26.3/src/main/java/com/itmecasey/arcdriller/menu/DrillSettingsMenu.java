@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.menu;
 
+import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
@@ -28,7 +29,7 @@ public class DrillSettingsMenu extends AbstractContainerMenu {
     private final InteractionHand hand;
 
     public DrillSettingsMenu(int id, Inventory inventory) {
-        super(ModContent.SETTINGS_MENU, id);
+        super(Menus.SETTINGS.type(), id);
         this.hand = inventory.player.getMainHandItem().getItem() instanceof ArcDrillItem ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
         ItemStack held = inventory.player.getItemInHand(hand);
         addStandardInventorySlots(inventory, INVENTORY_X, INVENTORY_Y);

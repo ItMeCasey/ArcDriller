@@ -3,29 +3,27 @@ package com.itmecasey.arcdriller.client;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.compat.AssemblyPages;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
+import com.itmecasey.arcdriller.net.BuildPayload;
+import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.barelycore.api.client.Canvas;
 import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
 import com.itmecasey.barelycore.api.client.widget.ScrollList;
+import com.itmecasey.barelycore.api.client.widget.TabBar;
 import com.itmecasey.barelycore.api.client.widget.TextButton;
+import com.itmecasey.barelycore.api.gui.Glyph;
 import com.itmecasey.barelycore.api.theme.Theme.Color;
 import java.util.List;
-import java.util.function.Consumer;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /** The Assembly Table: a Build tab with every recipe and an Upgrade tab around the drill. */
 public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> {
-    /** Sends the Build button to the server; the loader sets it. */
-    public static Consumer<Identifier> sendBuild = id -> { };
-
     private static final int WIDTH = 176;
     private static final int HEIGHT = 234;
-    private static final int TAB_WIDTH = 60;
 
     private int picked;
     private ScrollList list;
@@ -42,10 +40,10 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
 
     @Override
     protected void initWidgets() {
-        addRenderableWidget(new TextButton(panelLeft() + 8, panelTop() + 18, TAB_WIDTH,
-                Component.translatable("gui.arcdriller.build"), () -> menu.showUpgrades(false)));
-        addRenderableWidget(new TextButton(panelLeft() + 8 + TAB_WIDTH + 2, panelTop() + 18, TAB_WIDTH,
-                Component.translatable("gui.arcdriller.upgrade"), () -> menu.showUpgrades(true)));
+        addRenderableWidget(new TabBar(panelLeft() + 8, panelTop() + 18, 2 * TabBar.TAB_WIDTH, List.of(
+                new TabBar.Tab(Glyph.CRAFT_ALL, Component.translatable("gui.arcdriller.build")),
+                new TabBar.Tab(Glyph.UPGRADE_SPEED, Component.translatable("gui.arcdriller.upgrade"))),
+                () -> menu.upgrading() ? 1 : 0, tab -> menu.showUpgrades(tab == 1)));
         list = addRenderableWidget(new ScrollList(panelLeft() + 8, panelTop() + 34, 160, 74,
                 () -> AssemblyPages.pages().stream()
                         .map(page -> new ScrollList.Entry(page.output(), page.output().getHoverName())).toList(),
@@ -53,7 +51,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         build = addRenderableWidget(new TextButton(panelLeft() + 130, panelTop() + 116, 38,
                 Component.translatable("gui.arcdriller.build"), () -> {
                     if (page() != null) {
-                        sendBuild.accept(page().id());
+                        BarelyCorePayloads.sendToServer(new BuildPayload(page().id()));
                     }
                 }));
     }
@@ -91,9 +89,6 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         super.drawBackground(canvas, mouseX, mouseY, partialTick);
         int x = panelLeft();
         int y = panelTop();
-        // the accent line under the chosen tab
-        int tab = x + 8 + (menu.upgrading() ? TAB_WIDTH + 2 : 0);
-        canvas.fill(tab, y + 30, tab + TAB_WIDTH, y + 31, canvas.color(Color.ACCENT));
         if (menu.upgrading()) {
             drawEmptyChips(canvas);
             return;
