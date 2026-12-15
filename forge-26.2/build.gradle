@@ -1,0 +1,128 @@
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+base.archivesName = "${mod_id}-forge-mc${minecraft_version}"
+version = mod_version
+group = mod_group
+
+// Mojang ships Java 25 to end users in 26.1+, so the mod targets Java 25.
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26.2/src/main/java'
+        resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-26.2/src/main/resources'
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+}
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+            args '--mixin.config=arcdriller.mixins.json'
+        }
+        register('client') {
+            if (project.hasProperty('devTools')) {
+                args '--width', '1600', '--height', '900'
+            }
+        }
+        register('server') {
+            args '--nogui'
+        }
+        register('gameTestServer') {
+            systemProperty 'arcdriller.selftest', 'true'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Fills in mods.toml and pack.mcmeta from gradle.properties. Forge jars need the pack.mcmeta.
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version: minecraft_version, forge_version: forge_version,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+dependencies {
+    testImplementation platform("org.junit:junit-bom:5.11.4")
+    testImplementation "org.junit.jupiter:junit-jupiter"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+// Forge finds mixins by this manifest entry; without it none of them load.
+tasks.named('jar', Jar) {
+    manifest { attributes('MixinConfigs': 'arcdriller.mixins.json') }
+}
+
+// The dev checks live in src/dev and only build with -PdevTools, so release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir '../version-26.2/src/dev/java'
+}
+
+// --- Barely Core: the shared screens and widgets. Required. Comes from the private Maven (IMC_MAVEN_USER and
+// IMC_MAVEN_PASSWORD, or imcMavenUser and imcMavenPassword). ---
+def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+repositories {
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey Maven'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+    maven { name = 'BlameJared (JEI API)'; url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
+}
+def devMods = (project.findProperty('devMods') ?: '').toString().split(',').collect { it.trim() }
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+dependencies {
+    implementation 'com.itmecasey:barelycore:26.2-forge-2026.12.3'
+    compileOnly 'com.itmecasey:bei-api:26.2-forge-2026.11.7'
+    compileOnly 'com.itmecasey:smwti-api:26.2-forge-2026.11.3'
+    compileOnly 'mezz.jei:jei-26.2-common-api:30.48.0.244'
+    if (devMods.contains('bei')) {
+        localRuntime fileTree('devlibs').matching { include 'bei-*forge*.jar' }
+    }
+    if (project.hasProperty('modjsJar')) localRuntime files(project.property('modjsJar'))
+}
+sourceSets.main.java.srcDir '../version-26.2/src/jei/java'

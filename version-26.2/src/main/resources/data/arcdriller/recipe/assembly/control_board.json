@@ -1,0 +1,26 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:redstone",
+      "count": 2
+    },
+    {
+      "ingredient": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:green_dye",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:control_board",
+    "count": 1
+  }
+}
