@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-14
+Updated: 2026-12-15
 Summary: 2026.12.1 is uploaded to CurseForge as a beta and under review, with gallery and wiki live; ports and Barely Core 2 are later.
 Spend: ElevenLabs sound effects, 82 credits
 
@@ -48,7 +48,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] KubeJS support: datapack recipes and a helper script; no 26.3 KubeJS build to run it against (w:2)
 
 ## Ports
-- [ ] Move to Barely Core 2 when it is published (w:2)
+- [x] Move to Barely Core 2026.12.3 (w:2)
 - [ ] NeoForge and Forge 26.x (w:4)
 - [ ] 1.21.1 (w:3)
 - [ ] 1.20.1 (w:3)

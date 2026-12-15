@@ -7,7 +7,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
-logoFile="arcdriller_logo.png"
+iconFile="arcdriller_logo.png"
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]
@@ -27,7 +27,7 @@ description='''${mod_description}'''
 [[dependencies.${mod_id}]]
     modId="barelycore"
     type="required"
-    versionRange="[2026.12.1,)"
+    versionRange="[2026.12.3,)"
     ordering="AFTER"
     side="BOTH"
 
