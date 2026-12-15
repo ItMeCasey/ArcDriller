@@ -21,7 +21,8 @@ public final class BeamPipeline {
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build();
 
-    static final RenderType TYPE = RenderType.create("arcdriller_beam",
+    /** The render type beams are drawn with; an addon's beam uses it too. */
+    public static final RenderType TYPE = RenderType.create("arcdriller_beam",
             RenderSetup.builder(PIPELINE).setOitPipelines(RenderPipelines.OIT_LIGHTNING).sortOnUpload().createRenderSetup());
 
     private BeamPipeline() {
