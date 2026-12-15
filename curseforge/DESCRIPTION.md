@@ -4,6 +4,8 @@
 
 Build the drill from parts on the Assembly Table, charge it from your power setup, and fit augment chips until one squeeze of the trigger clears a wall. The beam grows with the drill: wider and taller cuts arc over the whole face.
 
+Docs and the numbers: [itmecasey.com/wiki/arcdriller](https://itmecasey.com/wiki/arcdriller/)
+
 ![Features](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_features.png)
 
 - **The drill:** hold use on a block. The arc breaks it and a plasma stream carries the drops into your inventory.

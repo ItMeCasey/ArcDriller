@@ -15,7 +15,7 @@
 | Required dependency | Barely Core (`barely-core`) |
 | License | MIT |
 | Source / Issues | https://github.com/ItMeCasey/ArcDriller and `/issues` |
-| Wiki | https://itmecasey.com/wiki/arcdriller/ (not built yet) |
+| Wiki | https://itmecasey.com/wiki/arcdriller/ |
 
 ### One-line description
 

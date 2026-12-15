@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: The NeoForge 26.3 code, branding, listing text and gallery are done and CurseForge project 1876050 exists; the wiki and the first release are left.
+Summary: 2026.12.1 is uploaded to CurseForge as a beta and under review, with gallery and wiki live; ports and Barely Core 2 are later.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
@@ -9,7 +9,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Local repository, license and readme (w:1)
 - [x] GitHub repository (w:1)
 - [x] NeoForge 26.3 module builds (w:2)
-- [~] CI and release workflows: build runs green; the release workflow has not run yet (w:2)
+- [x] CI and release workflows (w:2)
 
 ## Core loop
 - [x] Handheld drill with energy buffer, block breaking and item return (w:4)
@@ -58,9 +58,9 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Unit tests (w:2)
 - [x] Headless self test (w:3)
 - [~] Client check with screenshots (w:2)
-- [ ] First CurseForge release live (w:2)
+- [~] First CurseForge release live: 2026.12.1 uploaded as beta, under review (w:2)
 
 ## Documentation and branding
 - [x] Branding and listing text (w:3)
-- [ ] Wiki built (w:3)
-- [ ] Wiki live (w:1)
+- [x] Wiki built (w:3)
+- [x] Wiki live (w:1)
