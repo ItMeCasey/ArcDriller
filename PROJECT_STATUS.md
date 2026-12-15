@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: The NeoForge 26.3 code is complete on Barely Core; CI needs a push and secrets, and branding, wiki and the CurseForge release are left.
+Summary: The NeoForge 26.3 code, branding, listing text and gallery are done and CurseForge project 1876050 exists; the wiki and the first release are left.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
@@ -9,7 +9,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Local repository, license and readme (w:1)
 - [x] GitHub repository (w:1)
 - [x] NeoForge 26.3 module builds (w:2)
-- [~] CI and release workflows: written, not yet run; repository secrets and the CurseForge project id are missing (w:2)
+- [~] CI and release workflows: build runs green; the release workflow has not run yet (w:2)
 
 ## Core loop
 - [x] Handheld drill with energy buffer, block breaking and item return (w:4)

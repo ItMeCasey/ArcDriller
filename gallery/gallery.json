@@ -1,19 +1,7 @@
 {
-  "curseforgeProject": null,
-  "mediaPage": null,
+  "curseforgeProject": "1876050",
+  "mediaPage": "https://authors.curseforge.com/#/projects/1876050/media",
   "images": [
-    {
-      "file": "items.png",
-      "title": "Arc Driller drill, batteries and chips",
-      "description": "",
-      "uploaded": null
-    },
-    {
-      "file": "items_2.png",
-      "title": "Arc Driller parts",
-      "description": "",
-      "uploaded": null
-    },
     {
       "file": "charging_station.png",
       "title": "Charging Station",
@@ -42,6 +30,18 @@
       "file": "battery_packs.png",
       "title": "Battery Packs",
       "description": "Carried packs keep the drill full while you mine. The Charging Station fills them too.",
+      "uploaded": null
+    },
+    {
+      "file": "items.png",
+      "title": "Arc Driller drill, batteries and chips",
+      "description": "",
+      "uploaded": null
+    },
+    {
+      "file": "items_2.png",
+      "title": "Arc Driller parts",
+      "description": "",
       "uploaded": null
     }
   ]

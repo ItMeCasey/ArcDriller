@@ -9,8 +9,8 @@ import urllib.request
 import uuid
 from pathlib import Path
 
-# The CurseForge project id; 0 until the project exists.
-PROJECT_ID = 0
+# The CurseForge project id.
+PROJECT_ID = 1876050
 API = "https://minecraft.curseforge.com/api"
 GAME_VERSIONS = ("26.3", "NeoForge", "Client", "Server", "Java 25")
 

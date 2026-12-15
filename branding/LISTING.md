@@ -2,7 +2,7 @@
 
 | Field | CurseForge |
 |---|---|
-| Project ID | not created yet (goes in `.github/scripts/publish_curseforge.py`) |
+| Project ID | 1876050 (set in `.github/scripts/publish_curseforge.py`) |
 | Name | Arc Driller |
 | Slug / URL | `arc-driller` |
 | Mod id | `arcdriller` |
