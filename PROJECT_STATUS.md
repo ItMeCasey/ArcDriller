@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-15
-Summary: 2026.12.1 is uploaded to CurseForge as a beta and under review, with gallery and wiki live; ports and Barely Core 2 are later.
+Summary: 2026.12.1 is uploaded to CurseForge as a beta and under review, with gallery and wiki live; NeoForge, Forge and Fabric builds exist for 26.3, 26.2 and 26.1.2, with 1.21.1 and 1.20.1 in progress.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
@@ -50,10 +50,12 @@ Spend: ElevenLabs sound effects, 82 credits
 ## Ports
 - [x] Move to Barely Core 2026.12.3 (w:2)
 - [x] Everything loader-neutral goes through Barely Core: registration, menus, messages, storage, tab, events, screens, tooltips (w:4)
-- [ ] NeoForge and Forge 26.x (w:4)
-- [ ] 1.21.1 (w:3)
-- [ ] 1.20.1 (w:3)
-- [ ] Fabric (w:5)
+- [x] NeoForge, Forge and Fabric 26.3: build, self test and client tour (w:4)
+- [x] NeoForge, Forge and Fabric 26.2: build, self test and client tour (w:3)
+- [x] NeoForge, Forge and Fabric 26.1.2: build, self test and client tour (w:2)
+- [ ] NeoForge, Forge and Fabric 1.21.1 (w:4)
+- [ ] NeoForge, Forge and Fabric 1.20.1 (w:4)
+- [ ] Jade, REI and SMWTI where a build exists for the loader and version (Fabric has no BEI or SMWTI; SMWTI has none for 26.1.2) (w:2)
 
 ## Testing and release
 - [x] Unit tests (w:2)

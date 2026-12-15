@@ -25,38 +25,67 @@ permissions:
   contents: write
 
 jobs:
-  release:
+  plan:
     runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: plan
+        run: python3 .github/scripts/plan_matrix.py release --tag "${GITHUB_REF_NAME}"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
       IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
       IMC_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 25
+          java-version: ${{ matrix.java }}
       - name: Check the version
-        id: version
         run: |
-          version=$(sed -n 's/^mod_version=//p' neoforge-26.3/gradle.properties)
+          version=$(sed -n 's/^mod_version=//p' ${{ matrix.module }}/gradle.properties)
           if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$version" ]; then
             echo "the tag is ${GITHUB_REF_NAME} but the module is at $version"; exit 1
           fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Build, unit tests and self test
-        working-directory: neoforge-26.3
+        working-directory: ${{ matrix.module }}
         run: |
           chmod +x gradlew
           ./gradlew build --no-daemon
           mkdir -p ../dist
-          cp "build/libs/arcdriller-neoforge-mc26.3-${{ steps.version.outputs.version }}.jar" ../dist/
-          timeout 480 ./gradlew runGameTestServer -PdevTools --no-daemon 2>&1 | tee selftest.log || true
+          cp build/libs/arcdriller-*.jar ../dist/
+          mkdir -p run; echo "eula=true" > run/eula.txt
+          timeout 480 ./gradlew ${{ matrix.selftest }} -PdevTools --no-daemon 2>&1 | tee selftest.log || true
           grep -q "SELFTEST DONE failures=0" selftest.log
           ! grep -q "SELFTEST FAIL" selftest.log
-      - name: The release jar holds no development tools
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jar-${{ matrix.module }}
+          path: dist/*.jar
+
+  publish:
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: jar-*
+          path: dist
+          merge-multiple: true
+      - name: The release jars hold no development tools
         run: |
           for jar in dist/*.jar; do
             if unzip -l "$jar" | grep -E "/dev/|SelfTest"; then echo "dev files in $jar"; exit 1; fi
@@ -65,7 +94,7 @@ jobs:
         run: |
           previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2>/dev/null || true)
           {
-            echo "A handheld drill that mines with an electric arc. NeoForge 26.3. Needs Barely Core."
+            echo "A handheld drill that mines with an electric arc. Needs Barely Core."
             echo
             echo "Changes:"
             if [ -n "$previous" ]; then git log --no-merges --pretty='format:- %s' "$previous..${GITHUB_SHA}"; else echo "- First release"; fi
@@ -77,17 +106,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/*.jar --title "Arc Driller ${{ steps.version.outputs.version }}" \
-            --notes-file notes.md --prerelease
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "${GITHUB_REF_NAME}" dist/*.jar --title "Arc Driller ${version}" --notes-file notes.md --prerelease
       - name: Upload to CurseForge
         if: github.ref_type == 'tag' || inputs.publish || inputs.dry_run
         env:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
         run: |
-          python3 .github/scripts/publish_curseforge.py --jar dist/*.jar --version "${{ steps.version.outputs.version }}" \
+          version=$(ls dist/*.jar | head -1 | sed -E 's/.*-([0-9.]+)\.jar/\1/')
+          python3 .github/scripts/publish_curseforge.py --jar dist/*.jar --version "$version" \
             --changelog-file notes.md --release-type "${{ inputs.release_type || 'beta' }}" ${{ inputs.dry_run && '--dry-run' || '' }}
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: release-jars
-          path: dist/*.jar

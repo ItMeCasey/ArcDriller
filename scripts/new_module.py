@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOADERS = {
     "26.2": {"neoforge": ("neo_version", "26.2.0.93"), "forge": ("forge_version", "65.1.6"), "fabric": ("fabric_version", "0.161.0+26.2")},
+    "1.21.1": {"neoforge": ("neo_version", "21.1.200"), "forge": ("forge_version", "52.1.0"), "fabric": ("fabric_version", "0.116.17+1.21.1")},
     "26.1.2": {"neoforge": ("neo_version", "26.1.2.125"), "forge": ("forge_version", "64.1.6"), "fabric": ("fabric_version", "0.155.3+26.1.2")},
 }
 IGNORE = shutil.ignore_patterns("build", "run", ".gradle", "*.log", "libs", "devlibs", ".idea")
