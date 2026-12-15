@@ -40,6 +40,8 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     private static final int[][] CHIP_AT = {{20, 42}, {20, 62}, {20, 82}, {20, 102}, {140, 42}, {140, 62}, {140, 82},
             {140, 102}, {50, 112}, {110, 112}};
     public static final int DRILL_SLOT = 0;
+    /** The button number of Eject. */
+    public static final int EJECT = 1;
     public static final int FIRST_CHIP = 1;
     private static final int FIRST_INVENTORY = 1 + 10;
     public static final int INVENTORY_X = 8;
@@ -141,6 +143,20 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
 
     private void playWork() {
         access.execute((level, pos) -> level.playSound(null, pos, ModContent.TABLE_WORK, SoundSource.BLOCKS, 0.8F, 1.0F));
+    }
+
+    /** Eject: the drill, with its chips fitted, goes back to the player. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        ItemStack drill = table.getItem(DRILL_SLOT);
+        if (id != EJECT || drill.isEmpty()) {
+            return false;
+        }
+        // emptying the slot also clears the chip slots, which mirror it
+        table.setItem(DRILL_SLOT, ItemStack.EMPTY);
+        player.getInventory().placeItemBackInInventory(drill, Prediction.SERVER_ONLY);
+        broadcastChanges();
+        return true;
     }
 
     @Override

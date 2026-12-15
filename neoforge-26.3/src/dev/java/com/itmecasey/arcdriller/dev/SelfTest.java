@@ -207,6 +207,27 @@ public final class SelfTest {
         ItemStack back = player.getInventory().getNonEquipmentItems().stream().filter(s -> s.is(ModContent.DRILL)).findFirst().orElse(ItemStack.EMPTY);
         check("closing_returns_the_drill_with_its_chips", Map.of("speed", 3, "fortune", 1).equals(back.get(ModContent.AUGMENTS)));
         check("closing_gives_no_chips_back", player.getInventory().countItem(chips("speed", 1).getItem()) == 0);
+        // shift-click moves the drill in from the inventory and back out
+        player.getInventory().clearContent();
+        player.getInventory().setItem(0, new ItemStack(ModContent.DRILL));
+        AssemblyTableMenu shift = new AssemblyTableMenu(3, player.getInventory(), ContainerLevelAccess.create(level, pos));
+        int hotbar = shift.slots.stream().filter(sl -> sl.container == player.getInventory() && sl.getContainerSlot() == 0).findFirst().get().index;
+        shift.quickMoveStack(player, hotbar);
+        check("shift_click_drill_in", shift.getSlot(AssemblyTableMenu.DRILL_SLOT).getItem().is(ModContent.DRILL)
+                && player.getInventory().getItem(0).isEmpty());
+        shift.quickMoveStack(player, AssemblyTableMenu.DRILL_SLOT);
+        check("shift_click_drill_out", shift.getSlot(AssemblyTableMenu.DRILL_SLOT).getItem().isEmpty()
+                && player.getInventory().countItem(ModContent.DRILL) == 1);
+        // Eject puts the drill and its chips back in the inventory and empties the slots
+        player.getInventory().clearContent();
+        AssemblyTableMenu eject = new AssemblyTableMenu(2, player.getInventory(), ContainerLevelAccess.create(level, pos));
+        eject.getSlot(AssemblyTableMenu.DRILL_SLOT).set(new ItemStack(ModContent.DRILL));
+        eject.getSlot(speed).set(chips("speed", 2));
+        check("eject_works", eject.clickMenuButton(player, AssemblyTableMenu.EJECT));
+        ItemStack ejected = player.getInventory().getNonEquipmentItems().stream().filter(s -> s.is(ModContent.DRILL)).findFirst().orElse(ItemStack.EMPTY);
+        check("eject_returns_the_drill_with_its_chips", Map.of("speed", 2).equals(ejected.get(ModContent.AUGMENTS))
+                && eject.getSlot(AssemblyTableMenu.DRILL_SLOT).getItem().isEmpty() && eject.getSlot(speed).getItem().isEmpty());
+        check("eject_with_no_drill_does_nothing", !eject.clickMenuButton(player, AssemblyTableMenu.EJECT));
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
     }
 

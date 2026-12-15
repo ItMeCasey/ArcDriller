@@ -72,6 +72,10 @@ public final class ScreenShot {
             });
         } else if (ticks == 340) {
             shoot("table_upgrade");
+        } else if (ticks == 345) {
+            server(player -> ((AssemblyTableMenu) player.containerMenu).clickMenuButton(player, AssemblyTableMenu.EJECT));
+        } else if (ticks == 352) {
+            shoot("table_empty");
         } else if (ticks == 360) {
             server(player -> {
                 player.closeContainer();

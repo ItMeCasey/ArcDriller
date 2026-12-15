@@ -6,7 +6,9 @@ import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import com.itmecasey.arcdriller.net.BuildPayload;
 import com.itmecasey.barelycore.api.network.BarelyCorePayloads;
 import com.itmecasey.barelycore.api.client.Canvas;
+import com.itmecasey.barelycore.api.client.MouseKey;
 import com.itmecasey.barelycore.api.client.screen.CoreContainerScreen;
+import com.itmecasey.barelycore.api.client.widget.GlyphButton;
 import com.itmecasey.barelycore.api.client.widget.ScrollList;
 import com.itmecasey.barelycore.api.client.widget.TabBar;
 import com.itmecasey.barelycore.api.client.widget.TextButton;
@@ -17,6 +19,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -28,6 +31,14 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
     private int picked;
     private ScrollList list;
     private TextButton build;
+    private GlyphButton eject;
+    private boolean hadDrill;
+
+    /** Where the drill sits on the Upgrade tab: a framed bay in the middle of the chip slots. */
+    private static final int BAY_LEFT = 50;
+    private static final int BAY_TOP = 46;
+    private static final int BAY_RIGHT = 126;
+    private static final int BAY_BOTTOM = 108;
 
     public AssemblyTableScreen(AssemblyTableMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, WIDTH, HEIGHT);
@@ -48,7 +59,9 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
                 () -> AssemblyPages.pages().stream()
                         .map(page -> new ScrollList.Entry(page.output(), page.output().getHoverName())).toList(),
                 () -> picked, index -> picked = index));
-        build = addRenderableWidget(new TextButton(panelLeft() + 130, panelTop() + 116, 38,
+        eject = addRenderableWidget(GlyphButton.plain(panelLeft() + 82, panelTop() + 32, GlyphButton.SIZE, Glyph.MODE_EXPORT,
+                () -> false, () -> sendButton(AssemblyTableMenu.EJECT), Component.translatable("gui.arcdriller.eject")));
+        build = addRenderableWidget(new TextButton(panelLeft() + 120, panelTop() + 18, 48,
                 Component.translatable("gui.arcdriller.build"), () -> {
                     if (page() != null) {
                         BarelyCorePayloads.sendToServer(new BuildPayload(page().id()));
@@ -82,6 +95,13 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         list.visible = !menu.upgrading();
         build.visible = !menu.upgrading();
         build.active = ready();
+        boolean drill = menu.slots.get(AssemblyTableMenu.DRILL_SLOT).hasItem();
+        // a drill that arrives while the Build tab is showing (shift-click) opens the tab it sits on
+        if (drill && !hadDrill && !menu.upgrading()) {
+            menu.showUpgrades(true);
+        }
+        hadDrill = drill;
+        eject.visible = menu.upgrading() && drill;
     }
 
     @Override
@@ -90,6 +110,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         int x = panelLeft();
         int y = panelTop();
         if (menu.upgrading()) {
+            drawBay(canvas);
             drawEmptyChips(canvas);
             return;
         }
@@ -102,16 +123,45 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
             if (input.isEmpty()) {
                 continue;
             }
-            // one row under the list, the count under each; no recipe has more than six
-            int left = x + 8 + i * 20;
-            int top = y + 112;
+            // two rows of three under the list, each count beside its icon; no recipe has more than six
+            int left = x + 8 + i % 3 * 54;
+            int top = y + 112 + i / 3 * 18;
             ItemStack shown = input.get((int) (System.currentTimeMillis() / 1000 % input.size()));
             canvas.fakeItem(shown, left, top);
             int need = shown.getCount();
             int have = carried(input);
-            canvas.text(Component.literal(Math.min(have, 99) + "/" + need), left, top + 16,
+            canvas.text(Component.literal(Math.min(have, 99) + "/" + need), left + 19, top + 4,
                     canvas.color(have >= need ? Color.ACCENT : Color.TEXT_MUTED));
         }
+    }
+
+    /** The frame the drill sits in, and a faded drill in the slot below when there is none. */
+    private void drawBay(Canvas canvas) {
+        int x = panelLeft();
+        int y = panelTop();
+        int accent = canvas.color(Color.ACCENT);
+        canvas.fill(x + BAY_LEFT, y + BAY_TOP, x + BAY_RIGHT, y + BAY_TOP + 1, accent);
+        canvas.fill(x + BAY_LEFT, y + BAY_BOTTOM - 1, x + BAY_RIGHT, y + BAY_BOTTOM, accent);
+        canvas.fill(x + BAY_LEFT, y + BAY_TOP, x + BAY_LEFT + 1, y + BAY_BOTTOM, accent);
+        canvas.fill(x + BAY_RIGHT - 1, y + BAY_TOP, x + BAY_RIGHT, y + BAY_BOTTOM, accent);
+        Slot slot = menu.slots.get(AssemblyTableMenu.DRILL_SLOT);
+        if (!slot.hasItem()) {
+            canvas.fakeItem(new ItemStack(ModContent.DRILL), x + slot.x, y + slot.y);
+            canvas.nextLayer();
+            canvas.fill(x + slot.x, y + slot.y, x + slot.x + 16, y + slot.y + 16, 0xB0000000 | canvas.color(Color.SLOT) & 0xFFFFFF);
+        }
+    }
+
+    /** Clicking the bay takes the drill out, or puts the one in hand in, as clicking its slot does. */
+    @Override
+    protected boolean onClick(double x, double y, MouseKey key) {
+        if (menu.upgrading() && key != MouseKey.OTHER && x >= panelLeft() + BAY_LEFT && x < panelLeft() + BAY_RIGHT
+                && y >= panelTop() + BAY_TOP && y < panelTop() + BAY_BOTTOM) {
+            minecraft.gameMode.handleContainerInput(menu.containerId, AssemblyTableMenu.DRILL_SLOT, key == MouseKey.RIGHT ? 1 : 0,
+                    ContainerInput.PICKUP, minecraft.player);
+            return true;
+        }
+        return super.onClick(x, y, key);
     }
 
     /** A faded chip in each empty augment slot says what belongs there. */

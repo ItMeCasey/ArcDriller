@@ -226,6 +226,7 @@ write(ASSETS / "lang/en_us.json", {
     "block.arcdriller.assembly_table": "Assembly Table",
     "block.arcdriller.generator": "Arc Generator",
     "gui.arcdriller.rate": "%s FE/t",
+    "gui.arcdriller.eject": "Eject",
     "gui.arcdriller.fuel": "Arc Generator Fuel",
     "item.arcdriller.copper_coil": "Copper Coil",
     "item.arcdriller.quartz_lens": "Quartz Focusing Lens",
