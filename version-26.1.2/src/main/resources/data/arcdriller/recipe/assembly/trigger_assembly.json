@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:gold_ingot",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:tripwire_hook",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:trigger_assembly",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "assembly",
+  "ingredients": [
+    {
+      "ingredient": "arcdriller:pistol_grip",
+      "count": 1
+    },
+    {
+      "ingredient": "arcdriller:trigger_assembly",
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:grip_assembly",
+    "count": 1
+  }
+}

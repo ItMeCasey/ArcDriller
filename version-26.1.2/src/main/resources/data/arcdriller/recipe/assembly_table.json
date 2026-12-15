@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CTC",
+    "IKI",
+    "I I"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "T": "minecraft:crafting_table",
+    "I": "minecraft:iron_ingot",
+    "K": "minecraft:iron_block"
+  },
+  "result": {
+    "id": "arcdriller:assembly_table",
+    "count": 1
+  }
+}
