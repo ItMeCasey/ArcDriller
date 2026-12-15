@@ -31,13 +31,13 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     public static final List<String> AUGMENTS = List.of("speed", "capacity", "efficiency", "fortune", "width", "height",
             "depth", "range", "silk_touch", "auto_smelt");
     /** Where each chip slot sits on the Upgrade tab, in the same order. */
-    private static final int[][] CHIP_AT = {{56, 36}, {56, 56}, {56, 76}, {56, 96}, {176, 36}, {176, 56}, {176, 76},
-            {176, 96}, {86, 106}, {146, 106}};
+    private static final int[][] CHIP_AT = {{20, 42}, {20, 62}, {20, 82}, {20, 102}, {140, 42}, {140, 62}, {140, 82},
+            {140, 102}, {50, 112}, {110, 112}};
     public static final int DRILL_SLOT = 0;
     public static final int FIRST_CHIP = 1;
     private static final int FIRST_INVENTORY = 1 + 10;
-    public static final int INVENTORY_X = 44;
-    public static final int INVENTORY_Y = 138;
+    public static final int INVENTORY_X = 8;
+    public static final int INVENTORY_Y = 150;
 
     private final ContainerLevelAccess access;
     private final Table table = new Table();
@@ -51,7 +51,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     public AssemblyTableMenu(int id, Inventory inventory, ContainerLevelAccess access) {
         super(ModContent.TABLE_MENU, id);
         this.access = access;
-        addSlot(new Slot(table, DRILL_SLOT, 116, 106) {
+        addSlot(new Slot(table, DRILL_SLOT, 80, 112) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.getItem() instanceof ArcDrillItem;

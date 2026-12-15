@@ -23,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** Shift and use with the drill: safe mining, volume, cut size, the fitted augments and the item filter. */
 public class DrillSettingsScreen extends CoreContainerScreen<DrillSettingsMenu> {
-    private static final int WIDTH = 200;
+    private static final int WIDTH = 176;
     private static final int HEIGHT = 232;
     private static final int LABEL = 8;
     private static final int CONTROL = 68;
@@ -57,7 +57,7 @@ public class DrillSettingsScreen extends CoreContainerScreen<DrillSettingsMenu> 
         int y = panelTop();
         addRenderableWidget(new SlideSwitch(panelLeft() + LABEL, y + 18, () -> chosen().safeMining(),
                 () -> send(DrillSettingsMenu.SAFE, 0), Component.translatable("gui.arcdriller.safe_mining")));
-        addRenderableWidget(new ValueSlider(panelLeft() + CONTROL, y + 33, 124, 0, 100, () -> chosen().volume(),
+        addRenderableWidget(new ValueSlider(panelLeft() + CONTROL, y + 33, 100, 0, 100, () -> chosen().volume(),
                 v -> send(DrillSettingsMenu.VOLUME, v), Component.translatable("gui.arcdriller.volume")));
         size(0, y + 47, "gui.arcdriller.width", DrillSettingsMenu.WIDTH, Upgrades::width, DrillSettings::width);
         size(1, y + 61, "gui.arcdriller.height", DrillSettingsMenu.HEIGHT, Upgrades::height, DrillSettings::height);
@@ -82,7 +82,7 @@ public class DrillSettingsScreen extends CoreContainerScreen<DrillSettingsMenu> 
         int limit = most.applyAsInt(fitted());
         sized[index] = limit > 1;
         if (sized[index]) {
-            addRenderableWidget(new ValueSlider(panelLeft() + CONTROL, y, 124, 1, limit,
+            addRenderableWidget(new ValueSlider(panelLeft() + CONTROL, y, 100, 1, limit,
                     () -> Math.min(chosen.applyAsInt(chosen()), most.applyAsInt(fitted())),
                     v -> send(what, v >= most.applyAsInt(fitted()) ? DrillSettings.NO_LIMIT : v), Component.translatable(name)));
         }
@@ -112,8 +112,7 @@ public class DrillSettingsScreen extends CoreContainerScreen<DrillSettingsMenu> 
             ItemStack chip = new ItemStack(ModContent.items().get(augment.getKey() + "_upgrade"));
             canvas.fakeItem(chip, at, y + 89);
             if (augment.getValue() > 1) {
-                canvas.nextLayer();
-                canvas.text(Component.literal(Integer.toString(augment.getValue())), at + 11, y + 98, canvas.color(Color.TEXT));
+                LevelBadge.draw(canvas, at, y + 89, augment.getValue());
             }
             at += 18;
         }

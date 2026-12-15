@@ -23,8 +23,8 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
     /** Sends the Build button to the server; the loader sets it. */
     public static Consumer<Identifier> sendBuild = id -> { };
 
-    private static final int WIDTH = 248;
-    private static final int HEIGHT = 222;
+    private static final int WIDTH = 176;
+    private static final int HEIGHT = 234;
     private static final int TAB_WIDTH = 60;
 
     private int picked;
@@ -46,11 +46,11 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
                 Component.translatable("gui.arcdriller.build"), () -> menu.showUpgrades(false)));
         addRenderableWidget(new TextButton(panelLeft() + 8 + TAB_WIDTH + 2, panelTop() + 18, TAB_WIDTH,
                 Component.translatable("gui.arcdriller.upgrade"), () -> menu.showUpgrades(true)));
-        list = addRenderableWidget(new ScrollList(panelLeft() + 8, panelTop() + 34, 128, 92,
+        list = addRenderableWidget(new ScrollList(panelLeft() + 8, panelTop() + 34, 160, 74,
                 () -> AssemblyPages.pages().stream()
                         .map(page -> new ScrollList.Entry(page.output(), page.output().getHoverName())).toList(),
                 () -> picked, index -> picked = index));
-        build = addRenderableWidget(new TextButton(panelLeft() + 166, panelTop() + 116, 66,
+        build = addRenderableWidget(new TextButton(panelLeft() + 130, panelTop() + 116, 38,
                 Component.translatable("gui.arcdriller.build"), () -> {
                     if (page() != null) {
                         sendBuild.accept(page().id());
@@ -102,20 +102,19 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         if (page == null) {
             return;
         }
-        canvas.fakeItem(page.output(), x + 143, y + 114);
         for (int i = 0; i < page.inputs().size(); i++) {
             List<ItemStack> input = page.inputs().get(i);
             if (input.isEmpty()) {
                 continue;
             }
-            // six rows would not fit one column, so two columns of three
-            int left = x + 142 + i / 3 * 50;
-            int top = y + 40 + i % 3 * 20;
+            // one row under the list, the count under each; no recipe has more than six
+            int left = x + 8 + i * 20;
+            int top = y + 112;
             ItemStack shown = input.get((int) (System.currentTimeMillis() / 1000 % input.size()));
             canvas.fakeItem(shown, left, top);
             int need = shown.getCount();
             int have = carried(input);
-            canvas.text(Component.literal(Math.min(have, 99) + "/" + need), left + 18, top + 5,
+            canvas.text(Component.literal(Math.min(have, 99) + "/" + need), left, top + 16,
                     canvas.color(have >= need ? Color.ACCENT : Color.TEXT_MUTED));
         }
     }
@@ -138,6 +137,16 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         return new ItemStack(ModContent.items().get(AssemblyTableMenu.AUGMENTS.get(index) + "_upgrade"));
     }
 
+    @Override
+    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack stack, Slot slot, String count) {
+        int index = menu.slots.indexOf(slot);
+        boolean chip = index >= AssemblyTableMenu.FIRST_CHIP && index < AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.size();
+        super.renderSlotContents(graphics, stack, slot, chip ? "" : count);
+        if (chip && stack.getCount() > 1) {
+            LevelBadge.draw(Canvas.of(graphics), slot.x, slot.y, stack.getCount());
+        }
+    }
+
     /** The drill, large, between the chip slots. */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
@@ -147,7 +156,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
             // the model as held, with every augment on it, in place of the flat icon; its item file draws it large
             ItemStack preview = drill.copy();
             preview.set(DataComponents.ITEM_MODEL, ModContent.id("arc_drill_preview"));
-            graphics.item(preview, panelLeft() + 116, panelTop() + 60);
+            graphics.item(preview, panelLeft() + 80, panelTop() + 66);
         }
     }
 

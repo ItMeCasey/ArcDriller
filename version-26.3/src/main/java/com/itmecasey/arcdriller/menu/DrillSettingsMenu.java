@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 
 /** The settings of the drill in the player's hand. Every change arrives as a button number. */
 public class DrillSettingsMenu extends AbstractContainerMenu {
-    public static final int INVENTORY_X = 19;
+    public static final int INVENTORY_X = 8;
     public static final int INVENTORY_Y = 148;
     public static final int SAFE = 1;
     public static final int VOLUME = 2;
