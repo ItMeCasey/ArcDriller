@@ -1,0 +1,7 @@
+{
+  "type": "arcdriller:battery_upgrade",
+  "input": "arcdriller:battery_pack",
+  "material": "minecraft:gold_ingot",
+  "material_count": 4,
+  "result": "arcdriller:battery_pack_2"
+}

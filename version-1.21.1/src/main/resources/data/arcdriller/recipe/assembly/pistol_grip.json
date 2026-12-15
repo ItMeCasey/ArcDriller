@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:leather"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "arcdriller:pistol_grip",
+    "count": 1
+  }
+}

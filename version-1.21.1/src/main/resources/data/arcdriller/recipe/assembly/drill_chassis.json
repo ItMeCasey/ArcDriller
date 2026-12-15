@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 6
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:insulated_casing"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:drill_chassis",
+    "count": 1
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "arcdriller:battery_pack"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:capacitor_bank_cell"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:power_conduit"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "id": "arcdriller:power_pack",
+    "count": 1
+  }
+}

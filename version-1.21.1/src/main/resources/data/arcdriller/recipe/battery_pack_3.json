@@ -1,0 +1,7 @@
+{
+  "type": "arcdriller:battery_upgrade",
+  "input": "arcdriller:battery_pack_2",
+  "material": "minecraft:diamond",
+  "material_count": 4,
+  "result": "arcdriller:battery_pack_3"
+}
