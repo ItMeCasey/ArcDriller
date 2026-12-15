@@ -1,6 +1,8 @@
 package com.itmecasey.arcdriller.client;
 
+import com.itmecasey.arcdriller.Augments;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.item.ArcTool;
 import com.itmecasey.arcdriller.compat.AssemblyPages;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import com.itmecasey.arcdriller.net.BuildPayload;
@@ -166,7 +168,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
 
     /** A faded chip in each empty augment slot says what belongs there. */
     private void drawEmptyChips(Canvas canvas) {
-        for (int i = 0; i < AssemblyTableMenu.AUGMENTS.size(); i++) {
+        for (int i = 0; i < menu.augments().size(); i++) {
             Slot slot = menu.slots.get(AssemblyTableMenu.FIRST_CHIP + i);
             if (!slot.hasItem()) {
                 int x = panelLeft() + slot.x;
@@ -178,14 +180,14 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         }
     }
 
-    private static ItemStack chip(int index) {
-        return new ItemStack(ModContent.items().get(AssemblyTableMenu.AUGMENTS.get(index) + "_upgrade"));
+    private ItemStack chip(int index) {
+        return new ItemStack(Augments.chip(menu.augments().get(index)));
     }
 
     @Override
     protected void extractSlot(GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY) {
         int index = menu.slots.indexOf(slot);
-        boolean chip = index >= AssemblyTableMenu.FIRST_CHIP && index < AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.size();
+        boolean chip = index >= AssemblyTableMenu.FIRST_CHIP && index < AssemblyTableMenu.FIRST_CHIP + menu.augments().size();
         if (!chip || !slot.hasItem()) {
             super.extractSlot(graphics, slot, mouseX, mouseY);
             return;
@@ -206,7 +208,9 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         if (menu.upgrading() && !drill.isEmpty()) {
             // the model as held, with every augment on it, in place of the flat icon; its item file draws it large
             ItemStack preview = drill.copy();
-            preview.set(DataComponents.ITEM_MODEL, ModContent.id("arc_drill_preview"));
+            if (drill.getItem() instanceof ArcTool tool && tool.previewModel() != null) {
+                preview.set(DataComponents.ITEM_MODEL, tool.previewModel());
+            }
             graphics.item(preview, panelLeft() + 80, panelTop() + 66);
         }
     }
@@ -215,7 +219,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         Canvas canvas = Canvas.of(graphics);
-        for (int i = 0; menu.upgrading() && i < AssemblyTableMenu.AUGMENTS.size(); i++) {
+        for (int i = 0; menu.upgrading() && i < menu.augments().size(); i++) {
             Slot slot = menu.slots.get(AssemblyTableMenu.FIRST_CHIP + i);
             int x = panelLeft() + slot.x;
             int y = panelTop() + slot.y;

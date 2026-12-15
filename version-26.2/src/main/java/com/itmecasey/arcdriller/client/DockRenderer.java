@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.beam.BeamMath;
 import com.itmecasey.arcdriller.beam.Vec;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.item.ArcTool;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
@@ -31,6 +32,8 @@ public final class DockRenderer implements BlockEntityRenderer<ChargingStationBl
         final ItemStackRenderState drill = new ItemStackRenderState();
         Direction facing = Direction.NORTH;
         boolean docked;
+        float scale = 0.85F;
+        float shift;
         boolean charging;
         double time;
     }
@@ -51,7 +54,14 @@ public final class DockRenderer implements BlockEntityRenderer<ChargingStationBl
         state.time = station.getLevel().getGameTime() + partialTicks;
         state.drill.clear();
         if (state.docked) {
-            Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.drill, new ItemStack(ModContent.DRILL),
+            // the drill is drawn as the plain drill; another tool, such as the rifle, is drawn as it is, with its chips
+            ItemStack docked = station.drill();
+            ItemStack shown = docked.getItem() instanceof ArcTool && !docked.is(ModContent.DRILL) ? docked : new ItemStack(ModContent.DRILL);
+            if (shown.getItem() instanceof ArcTool tool) {
+                state.scale = tool.dockScale();
+                state.shift = tool.dockShift();
+            }
+            Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.drill, shown,
                     ItemDisplayContext.NONE, station.getLevel(), null, 0);
         }
     }
@@ -68,7 +78,8 @@ public final class DockRenderer implements BlockEntityRenderer<ChargingStationBl
         // emitter to the front, rear resting higher against the back stop
         poseStack.translate(0.0F, 9.2F / 16.0F, -1.0F / 16.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-14.0F));
-        poseStack.scale(0.85F, 0.85F, 0.85F);
+        poseStack.scale(state.scale, state.scale, state.scale);
+        poseStack.translate(0.0F, 0.0F, -state.shift / 16.0F);
         state.drill.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
 
