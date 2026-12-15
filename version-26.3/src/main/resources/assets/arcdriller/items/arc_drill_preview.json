@@ -9,8 +9,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "speed",
+        "property": "minecraft:custom_model_data",
+        "index": 0,
         "entries": [
           {
             "threshold": 1,
@@ -54,8 +54,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "fortune",
+        "property": "minecraft:custom_model_data",
+        "index": 1,
         "entries": [
           {
             "threshold": 1,
@@ -99,8 +99,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "capacity",
+        "property": "minecraft:custom_model_data",
+        "index": 2,
         "entries": [
           {
             "threshold": 1,
@@ -144,8 +144,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "range",
+        "property": "minecraft:custom_model_data",
+        "index": 3,
         "entries": [
           {
             "threshold": 1,
@@ -189,8 +189,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "width",
+        "property": "minecraft:custom_model_data",
+        "index": 4,
         "entries": [
           {
             "threshold": 1,
@@ -234,8 +234,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "height",
+        "property": "minecraft:custom_model_data",
+        "index": 5,
         "entries": [
           {
             "threshold": 1,
@@ -279,8 +279,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "depth",
+        "property": "minecraft:custom_model_data",
+        "index": 6,
         "entries": [
           {
             "threshold": 1,
@@ -324,8 +324,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "efficiency",
+        "property": "minecraft:custom_model_data",
+        "index": 7,
         "entries": [
           {
             "threshold": 1,
@@ -369,8 +369,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "silk_touch",
+        "property": "minecraft:custom_model_data",
+        "index": 8,
         "entries": [
           {
             "threshold": 1,
@@ -386,8 +386,8 @@
       },
       {
         "type": "minecraft:range_dispatch",
-        "property": "arcdriller:augment_tier",
-        "augment": "auto_smelt",
+        "property": "minecraft:custom_model_data",
+        "index": 9,
         "entries": [
           {
             "threshold": 1,

@@ -67,7 +67,8 @@ def drill_model():
             return {"type": "minecraft:model", "model": f"{MOD}:item/{folder}{path}"}
         out = [part("arc_drill_held")]
         for name, tiers in detail_models.AUGMENT_TIERS.items():
-            out.append({"type": "minecraft:range_dispatch", "property": f"{MOD}:augment_tier", "augment": name,
+            out.append({"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data",
+                        "index": list(detail_models.AUGMENT_TIERS).index(name),
                         "entries": [{"threshold": tier, "model": part(f"augment/{name}_{tier}")}
                                     for tier in range(1, tiers + 1)],
                         "fallback": {"type": "minecraft:empty"}})

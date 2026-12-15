@@ -1,7 +1,6 @@
 package com.itmecasey.arcdriller.neoforge;
 
 import com.itmecasey.arcdriller.ModContent;
-import com.itmecasey.arcdriller.client.AugmentTierProperty;
 import com.itmecasey.arcdriller.client.BeamPipeline;
 import com.itmecasey.arcdriller.client.BeamRenderer;
 import net.minecraft.client.Minecraft;
@@ -12,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -22,11 +20,6 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 @EventBusSubscriber(modid = ModContent.MODID, value = Dist.CLIENT)
 public final class NeoForgeClient {
     private NeoForgeClient() {
-    }
-
-    @SubscribeEvent
-    public static void itemProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-        event.register(ModContent.id("augment_tier"), AugmentTierProperty.MAP_CODEC);
     }
 
     @SubscribeEvent

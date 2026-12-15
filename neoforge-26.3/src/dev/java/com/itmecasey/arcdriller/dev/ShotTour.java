@@ -272,7 +272,7 @@ public final class ShotTour {
         then(2, () -> {
             server("kill @e[type=!player]", "clear @p",
                     "item replace entity @p weapon.mainhand with arcdriller:arc_drill[arcdriller:augments={"
-                            + high.substring(0, high.length() - 1) + "}]");
+                            + high.substring(0, high.length() - 1) + "},minecraft:custom_model_data={floats:" + floats(high.substring(0, high.length() - 1)) + "}]");
             camera(false);
             hud(true);
             stand(-20.0F, 8.0F);
@@ -291,7 +291,8 @@ public final class ShotTour {
         for (int tier : new int[] {0, 2, 5}) {
             then(10, () -> {
                 server(wall, "item replace entity @p weapon.mainhand with arcdriller:arc_drill[arcdriller:energy=1000000,"
-                        + "arcdriller:augments={capacity:5" + (tier == 0 ? "" : ",width:" + tier + ",height:" + tier) + "}]");
+                        + "arcdriller:augments={capacity:5" + (tier == 0 ? "" : ",width:" + tier + ",height:" + tier) + "},"
+                        + "minecraft:custom_model_data={floats:" + floats("capacity:5" + (tier == 0 ? "" : ",width:" + tier + ",height:" + tier)) + "}]");
                 camera(false);
                 hud(true);
                 stand(0.0F, -19.0F);
@@ -311,10 +312,20 @@ public final class ShotTour {
         });
     }
 
+    /** The tiers an item model reads, as a list of floats, from "speed:3,width:2". */
+    private static String floats(String fitted) {
+        java.util.Map<String, Integer> tiers = new java.util.HashMap<>();
+        for (String entry : fitted.isEmpty() ? new String[0] : fitted.split(",")) {
+            tiers.put(entry.split(":")[0], Integer.parseInt(entry.split(":")[1]));
+        }
+        return com.itmecasey.arcdriller.Names.AUGMENTS.stream().map(name -> tiers.getOrDefault(name, 0) + "f")
+                .collect(java.util.stream.Collectors.joining(",", "[", "]"));
+    }
+
     private static void augmentShot(int g, String name, String fitted) {
         then(2, () -> server("kill @e[type=minecraft:item_display]",
                 "summon minecraft:item_display 0.5 " + (g + 1.6) + " 2.6 {Rotation:[180f,0f],item_display:\"none\",item:{id:\"arcdriller:arc_drill\","
-                        + "components:{\"arcdriller:augments\":{" + fitted + "}}}}"));
+                        + "components:{\"arcdriller:augments\":{" + fitted + "},\"minecraft:custom_model_data\":{floats:" + floats(fitted) + "}}}}"));
         shot(12, name);
     }
 

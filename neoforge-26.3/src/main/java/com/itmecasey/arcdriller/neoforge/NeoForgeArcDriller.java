@@ -5,7 +5,7 @@ import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.client.ArcDrillerClient;
-import com.itmecasey.arcdriller.compat.AssemblyPages;
+import com.itmecasey.arcdriller.compat.PagesSync;
 import com.itmecasey.arcdriller.item.DrillMining;
 import java.util.Map;
 import net.neoforged.api.distmarker.Dist;
@@ -15,7 +15,6 @@ import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -33,13 +32,10 @@ public final class NeoForgeArcDriller {
         modBus.addListener(NeoForgeArcDriller::capabilities);
         DrillMining.permission = (level, player, pos, state) ->
                 !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled();
-        // the server sends the assembly recipes, so that recipe viewers (and the table) have them on the client
-        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.sendRecipes(ModContent.ASSEMBLY));
+        // joining players and reloads: the table's recipes go to the client in a message of the mod's own
+        NeoForge.EVENT_BUS.addListener((OnDatapackSyncEvent event) -> event.getRelevantPlayers().forEach(PagesSync::sendTo));
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             ArcDrillerClient.init();
-            NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> AssemblyPages.set(event.getRecipeMap()
-                    .byType(ModContent.ASSEMBLY).stream()
-                    .map(holder -> Map.entry(holder.id().identifier(), holder.value())).toList()));
         }
         devTools();
     }

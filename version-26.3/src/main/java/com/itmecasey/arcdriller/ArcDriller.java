@@ -90,6 +90,9 @@ public final class ArcDriller {
         BarelyCorePayloads.playToClient(HarvestPayload.TYPE, HarvestPayload.CODEC,
                 (payload, player) -> com.itmecasey.arcdriller.client.ReturningItems.add(payload));
 
+        BarelyCorePayloads.playToClient(com.itmecasey.arcdriller.net.PagesPayload.TYPE, com.itmecasey.arcdriller.net.PagesPayload.CODEC,
+                (payload, player) -> com.itmecasey.arcdriller.compat.AssemblyPages.setPages(payload.pages()));
+
         BarelyCoreEvents.serverStarted(server -> ArcApi.read(new ScriptReads(server)));
         BarelyCoreEvents.serverStopping(server -> ArcApi.read(null));
 

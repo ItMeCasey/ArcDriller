@@ -49,7 +49,7 @@ public final class ScreenShot {
         if (ticks == 200) {
             server(player -> {
                 ItemStack drill = new ItemStack(ModContent.DRILL);
-                drill.set(ModContent.AUGMENTS, Map.of("speed", 3, "width", 4, "height", 4, "depth", 2, "capacity", 2, "fortune", 2));
+                ArcDrillItem.setAugments(drill, Map.of("speed", 3, "width", 4, "height", 4, "depth", 2, "capacity", 2, "fortune", 2));
                 drill.set(ModContent.SETTINGS, DrillSettings.DEFAULT.withItem(0, "minecraft:cobblestone")
                         .withItem(1, "minecraft:dirt").withFilter(DrillSettings.Filter.VOID));
                 player.getInventory().setItem(0, drill);

@@ -16,9 +16,17 @@ public final class Names {
     public static final List<String> TIERED_AUGMENTS = List.of("speed", "fortune", "capacity", "range", "width", "height", "depth",
             "efficiency");
     public static final List<String> SINGLE_AUGMENTS = List.of("silk_touch", "auto_smelt");
+    /** Every augment, in the order the item model reads their tiers. */
+    public static final List<String> AUGMENTS = augments();
     public static final List<String> ITEMS = items();
 
     private Names() {
+    }
+
+    private static List<String> augments() {
+        List<String> names = new ArrayList<>(TIERED_AUGMENTS);
+        names.addAll(SINGLE_AUGMENTS);
+        return List.copyOf(names);
     }
 
     private static List<String> items() {

@@ -49,6 +49,27 @@ public final class AssemblyPages {
         return pages;
     }
 
+    /** What the viewers and the table show, from the pages the server sent. */
+    public static void setPages(List<Page> sent) {
+        pages = List.copyOf(sent);
+    }
+
+    /** The server's pages, grouped parts first and chips last. */
+    public static List<Page> collect(net.minecraft.server.MinecraftServer server) {
+        return server.getRecipeManager().recipeMap().byType(ModContent.ASSEMBLY).stream()
+                .map(holder -> java.util.Map.entry(holder.id().identifier(), holder.value())).map(AssemblyPages::sorted).toList()
+                .stream().sorted(Comparator.<Sorted, AssemblyRecipe.Category>comparing(s -> s.recipe().category())
+                        .thenComparing(s -> s.id().toString()))
+                .map(s -> page(s.id(), s.recipe())).toList();
+    }
+
+    private record Sorted(Identifier id, AssemblyRecipe recipe) {
+    }
+
+    private static Sorted sorted(java.util.Map.Entry<Identifier, AssemblyRecipe> entry) {
+        return new Sorted(entry.getKey(), entry.getValue());
+    }
+
     /** Takes the recipes the server has just sent, grouped parts first and chips last. */
     public static void set(List<? extends java.util.Map.Entry<Identifier, AssemblyRecipe>> recipes) {
         pages = recipes.stream()

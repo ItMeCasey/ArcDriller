@@ -378,7 +378,7 @@ public final class SelfTest {
 
     private static ItemStack fitted(Map<String, Integer> augments) {
         ItemStack drill = new ItemStack(ModContent.DRILL);
-        drill.set(ModContent.AUGMENTS, augments);
+        ArcDrillItem.setAugments(drill, augments);
         ArcDrillItem.setEnergy(drill, Integer.MAX_VALUE);
         return drill;
     }

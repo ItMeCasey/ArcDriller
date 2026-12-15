@@ -2,9 +2,16 @@ package com.itmecasey.arcdriller.item;
 
 import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.Names;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.component.CustomModelData;
 import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.Upgrades;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import com.itmecasey.barelycore.api.client.tooltip.TooltipLines;
@@ -35,6 +42,27 @@ public class ArcDrillItem extends Item {
     public static Upgrades upgrades(ItemStack stack) {
         DrillSettings chosen = settings(stack);
         return new Upgrades(stack.getOrDefault(ModContent.AUGMENTS, Map.of()), chosen.width(), chosen.height(), chosen.depth());
+    }
+
+    /** Sets the augments, and the numbers the item model reads to show each one: its tier, in {@link Names#AUGMENTS} order. */
+    public static void setAugments(ItemStack stack, Map<String, Integer> augments) {
+        if (augments.isEmpty()) {
+            stack.remove(ModContent.AUGMENTS);
+            stack.remove(DataComponents.CUSTOM_MODEL_DATA);
+            return;
+        }
+        stack.set(ModContent.AUGMENTS, Map.copyOf(augments));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(
+                Names.AUGMENTS.stream().map(name -> (float) augments.getOrDefault(name, 0)).toList(), List.of(), List.of(), List.of()));
+    }
+
+    /** Drills of the first release have augments but not the model numbers; they get them when carried. */
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, EquipmentSlot slot) {
+        Map<String, Integer> augments = stack.getOrDefault(ModContent.AUGMENTS, Map.of());
+        if (!augments.isEmpty() && !stack.has(DataComponents.CUSTOM_MODEL_DATA)) {
+            setAugments(stack, augments);
+        }
     }
 
     public static DrillSettings settings(ItemStack stack) {

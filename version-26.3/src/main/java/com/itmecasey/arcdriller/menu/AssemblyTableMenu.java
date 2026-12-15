@@ -250,11 +250,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
             if (now.equals(before)) {
                 return;
             }
-            if (now.isEmpty()) {
-                drill.remove(ModContent.AUGMENTS);
-            } else {
-                drill.set(ModContent.AUGMENTS, now);
-            }
+            ArcDrillItem.setAugments(drill, now);
             // a smaller Capacity holds less
             ArcDrillItem.setEnergy(drill, ArcDrillItem.energy(drill));
             if (more) {
