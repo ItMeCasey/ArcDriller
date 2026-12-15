@@ -118,12 +118,11 @@ configurations {
 dependencies {
     implementation 'com.itmecasey:barelycore:26.1.2-forge-2026.12.3'
     compileOnly 'com.itmecasey:bei-api:26.1.2-forge-2026.11.7'
+    compileOnly 'com.itmecasey:smwti-api:26.1.2-forge-2026.11.7'
     compileOnly 'mezz.jei:jei-26.1.2-common-api:29.53.0.115'
     if (devMods.contains('bei')) {
         localRuntime fileTree('devlibs').matching { include 'bei-*forge*.jar' }
     }
     if (project.hasProperty('modjsJar')) localRuntime files(project.property('modjsJar'))
 }
-// SMWTI has no 26.1.2 build, so its plugin stays out of this one.
-sourceSets.main.java.exclude '**/compat/smwti/**'
 sourceSets.main.java.srcDir '../version-26.1.2/src/jei/java'

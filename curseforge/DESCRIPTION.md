@@ -51,7 +51,7 @@ Docs and the numbers: [itmecasey.com/wiki/arcdriller](https://itmecasey.com/wiki
 
 Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core). Fabric also needs Fabric API.
 
-Optional, where that mod has a build for your version and loader: Assembly Table recipes in **JEI** (every build), **BEI** (NeoForge and Forge) and **REI** (NeoForge, 26.x and 1.21.1), the docked drill in **SMWTI** (NeoForge and Forge, not 26.1.2) and **Jade** (NeoForge, 26.x and 1.21.1), and an `ArcDriller` global for **ModJS** scripts. Assembly recipes are datapack JSON.
+Optional, where that mod has a build for your version and loader: Assembly Table recipes in **JEI** (every build), **BEI** (NeoForge and Forge) and **REI** (NeoForge, 26.x and 1.21.1), the docked drill in **SMWTI** (NeoForge and Forge) and **Jade** (NeoForge, 26.x and 1.21.1), and an `ArcDriller` global for **ModJS** scripts. Assembly recipes are datapack JSON.
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_faq.png)
 

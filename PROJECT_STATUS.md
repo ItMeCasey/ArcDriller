@@ -55,7 +55,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] NeoForge, Forge and Fabric 26.1.2: build, self test and client tour (w:2)
 - [x] NeoForge, Forge and Fabric 1.21.1 (w:4)
 - [x] Forge and Fabric 1.20.1 (NeoForge 1.20.1 uses the Forge build) (w:4)
-- [ ] Jade, REI and SMWTI where a build exists for the loader and version (Fabric has no BEI or SMWTI; SMWTI has none for 26.1.2) (w:2)
+- [ ] Jade, REI and SMWTI where a build exists for the loader and version (Fabric has no BEI or SMWTI) (w:2)
 
 ## Testing and release
 - [x] Unit tests (w:2)
