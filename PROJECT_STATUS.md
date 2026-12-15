@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-15
-Summary: 2026.12.2 is released as a beta on CurseForge for 14 builds (NeoForge, Forge and Fabric on 26.3, 26.2, 26.1.2 and 1.21.1; Forge and Fabric on 1.20.1), with wiki updated.
+Summary: 2026.12.2 is released as a beta on CurseForge for 14 builds (NeoForge, Forge and Fabric on 26.3, 26.2, 26.1.2 and 1.21.1; Forge and Fabric on 1.20.1); NeoForge and Forge 26.1.2 are at 2026.12.3 with SMWTI; wiki updated.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
