@@ -50,12 +50,15 @@ def main():
     args = parser.parse_args()
 
     known = request(f"{API}/game/versions")
+    # other products on CurseForge have versions with the same names (26.4), so a Minecraft version must be of a Minecraft type
+    minecraft_types = {t["id"] for t in request(f"{API}/game/version-types") if t["slug"].startswith("minecraft-")}
     uploads = []
     for jar in args.jar:
         loader, mc = describe(jar)
         ids = []
         for name in (mc, LOADER_NAMES[loader], "Client", "Server", java_for(mc)):
-            matches = [v["id"] for v in known if v["name"] == name]
+            matches = [v["id"] for v in known if v["name"] == name
+                       and (name != mc or v["gameVersionTypeID"] in minecraft_types)]
             if not matches:
                 sys.exit(f"CurseForge has no game version named '{name}'")
             ids.append(matches[0])
