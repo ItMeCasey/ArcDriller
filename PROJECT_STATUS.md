@@ -51,6 +51,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Move to Barely Core 2026.12.3 (w:2)
 - [x] Everything loader-neutral goes through Barely Core: registration, menus, messages, storage, tab, events, screens, tooltips (w:4)
 - [x] NeoForge, Forge and Fabric 26.3: build, self test and client tour (w:4)
+- [~] NeoForge, Forge and Fabric 26.4: all three build and pass the self test; client tour on NeoForge only; not released (w:4)
 - [x] NeoForge, Forge and Fabric 26.2: build, self test and client tour (w:3)
 - [x] NeoForge, Forge and Fabric 26.1.2: build, self test and client tour (w:2)
 - [x] NeoForge, Forge and Fabric 1.21.1 (w:4)

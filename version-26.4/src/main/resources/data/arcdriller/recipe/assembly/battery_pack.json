@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": "minecraft:iron_ingot",
+      "count": 4
+    },
+    {
+      "ingredient": "minecraft:copper_ingot",
+      "count": 1
+    },
+    {
+      "ingredient": "minecraft:redstone_block",
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "arcdriller:battery_pack",
+    "count": 1
+  }
+}

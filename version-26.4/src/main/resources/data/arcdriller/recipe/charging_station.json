@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    "CBC",
+    "ISI"
+  ],
+  "key": {
+    "C": "arcdriller:copper_coil",
+    "B": "arcdriller:capacitor_bank_cell",
+    "I": "minecraft:iron_ingot",
+    "S": "arcdriller:insulated_casing"
+  },
+  "result": {
+    "id": "arcdriller:charging_station",
+    "count": 1
+  }
+}

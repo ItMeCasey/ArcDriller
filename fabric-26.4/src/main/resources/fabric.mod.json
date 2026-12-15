@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "arcdriller",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "${mod_license}",
+  "icon": "arcdriller_logo.png",
+  "contact": {"homepage": "https://itmecasey.com/wiki/arcdriller/", "sources": "https://github.com/ItMeCasey/ArcDriller"},
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.itmecasey.arcdriller.fabric.FabricArcDriller"],
+    "client": ["com.itmecasey.arcdriller.fabric.FabricArcDrillerClient"],
+    "jei_mod_plugin": ["com.itmecasey.arcdriller.compat.jei.ArcJeiPlugin"]
+  },
+  "mixins": ["arcdriller.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~${minecraft}",
+    "java": ">=25",
+    "fabric-api": "*",
+    "barelycore": ">=2026.12.3"
+  },
+  "suggests": {
+    "modjs": ">=2026.12.12"
+  }
+}

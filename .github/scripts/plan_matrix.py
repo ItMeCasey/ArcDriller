@@ -14,7 +14,7 @@ import re
 import subprocess
 
 # (module, shared version folder, java, mc)
-VERSIONS = [("26.3", "version-26.3", 25), ("26.2", "version-26.2", 25), ("26.1.2", "version-26.1.2", 25),
+VERSIONS = [("26.4", "version-26.4", 25), ("26.3", "version-26.3", 25), ("26.2", "version-26.2", 25), ("26.1.2", "version-26.1.2", 25),
             ("1.21.1", "version-1.21.1", 21), ("1.20.1", "version-1.20.1", 17)]
 LOADERS = ("neoforge", "forge", "fabric")
 SKIP = {"neoforge-1.20.1"}  # NeoForge 1.20.1 players use the Forge 1.20.1 build
