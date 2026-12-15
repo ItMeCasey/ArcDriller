@@ -1,0 +1,93 @@
+name: release
+
+# A tag such as v2026.12.1 builds the module at that version, makes a GitHub prerelease and uploads to CurseForge as a beta.
+# A manual run only builds, unless "publish" is ticked. Modrinth is deliberately not part of this.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: CurseForge release type
+        type: choice
+        options: [beta, alpha, release]
+        default: beta
+      publish:
+        description: Upload to CurseForge
+        type: boolean
+        default: false
+      dry_run:
+        description: Check the CurseForge game version ids and print the upload plan, uploading nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
+      IMC_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: Check the version
+        id: version
+        run: |
+          version=$(sed -n 's/^mod_version=//p' neoforge-26.3/gradle.properties)
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$version" ]; then
+            echo "the tag is ${GITHUB_REF_NAME} but the module is at $version"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build, unit tests and self test
+        working-directory: neoforge-26.3
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+          mkdir -p ../dist
+          cp "build/libs/arcdriller-neoforge-mc26.3-${{ steps.version.outputs.version }}.jar" ../dist/
+          timeout 480 ./gradlew runGameTestServer -PdevTools --no-daemon 2>&1 | tee selftest.log || true
+          grep -q "SELFTEST DONE failures=0" selftest.log
+          ! grep -q "SELFTEST FAIL" selftest.log
+      - name: The release jar holds no development tools
+        run: |
+          for jar in dist/*.jar; do
+            if unzip -l "$jar" | grep -E "/dev/|SelfTest"; then echo "dev files in $jar"; exit 1; fi
+          done
+      - name: Write the release notes
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_SHA}^" 2>/dev/null || true)
+          {
+            echo "A handheld drill that mines with an electric arc. NeoForge 26.3. Needs Barely Core."
+            echo
+            echo "Changes:"
+            if [ -n "$previous" ]; then git log --no-merges --pretty='format:- %s' "$previous..${GITHUB_SHA}"; else echo "- First release"; fi
+            echo
+          } > notes.md
+          cat notes.md
+      - name: GitHub release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.jar --title "Arc Driller ${{ steps.version.outputs.version }}" \
+            --notes-file notes.md --prerelease
+      - name: Upload to CurseForge
+        if: github.ref_type == 'tag' || inputs.publish || inputs.dry_run
+        env:
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          python3 .github/scripts/publish_curseforge.py --jar dist/*.jar --version "${{ steps.version.outputs.version }}" \
+            --changelog-file notes.md --release-type "${{ inputs.release_type || 'beta' }}" ${{ inputs.dry_run && '--dry-run' || '' }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: release-jars
+          path: dist/*.jar

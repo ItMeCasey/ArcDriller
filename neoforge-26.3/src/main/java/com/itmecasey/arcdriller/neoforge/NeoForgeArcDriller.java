@@ -6,6 +6,10 @@ import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.compat.AssemblyPages;
+import com.itmecasey.arcdriller.compat.ScriptReads;
+import com.itmecasey.arcdriller.script.ArcApi;
+import com.itmecasey.arcdriller.script.KubeJsBridge;
+import com.itmecasey.arcdriller.script.ModJsBridge;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.DrillMining;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
@@ -19,6 +23,9 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
@@ -52,6 +59,11 @@ public final class NeoForgeArcDriller {
                     .byType(ModContent.ASSEMBLY).stream()
                     .map(holder -> Map.entry(holder.id().identifier(), holder.value())).toList()));
         }
+        // optional scripting: the ArcDriller global for ModJS, and a helper script for KubeJS
+        ModJsBridge.install();
+        KubeJsBridge.install(FMLPaths.GAMEDIR.get());
+        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> ArcApi.read(new ScriptReads(event.getServer())));
+        NeoForge.EVENT_BUS.addListener((ServerStoppedEvent event) -> ArcApi.read(null));
         devTools();
     }
 

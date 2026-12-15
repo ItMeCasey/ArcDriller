@@ -5,9 +5,11 @@ import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
 import com.itmecasey.arcdriller.recipe.AssemblyInput;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
+import com.itmecasey.arcdriller.script.ScriptEvents;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -40,6 +42,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     public static final int INVENTORY_Y = 150;
 
     private final ContainerLevelAccess access;
+    private final Player owner;
     private final Table table = new Table();
     /** Which tab the client shows; the server does not care. */
     private boolean upgrading;
@@ -51,6 +54,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     public AssemblyTableMenu(int id, Inventory inventory, ContainerLevelAccess access) {
         super(ModContent.TABLE_MENU, id);
         this.access = access;
+        owner = inventory.player;
         addSlot(new Slot(table, DRILL_SLOT, 80, 112) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -114,6 +118,9 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         }
         player.getInventory().placeItemBackInInventory(recipe.result().create(), Prediction.SERVER_ONLY);
         player.containerMenu.broadcastChanges();
+        if (ScriptEvents.heard("built")) {
+            fire("built", player, player.blockPosition(), id.toString(), recipe.result().create().getCount());
+        }
         return true;
     }
 
@@ -121,6 +128,11 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         if (stillValid(player) && build(player, recipe)) {
             playWork();
         }
+    }
+
+    private static void fire(String name, Player player, BlockPos pos, String subject, int count) {
+        ScriptEvents.fire(new ScriptEvents.Event(name, player.getName().getString(), player.level().dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ(), subject, count, List.of()));
     }
 
     private void playWork() {
@@ -209,7 +221,10 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
                 int level = getItem(FIRST_CHIP + i).getCount();
                 if (level > 0) {
                     now.put(AUGMENTS.get(i), level);
-                    more |= level > before.getOrDefault(AUGMENTS.get(i), 0);
+                    if (level > before.getOrDefault(AUGMENTS.get(i), 0)) {
+                        more = true;
+                        fire("upgraded", owner, owner.blockPosition(), AUGMENTS.get(i), level);
+                    }
                 }
             }
             if (now.equals(before)) {

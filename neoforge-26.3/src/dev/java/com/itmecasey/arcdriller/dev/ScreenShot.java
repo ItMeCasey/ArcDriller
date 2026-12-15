@@ -1,13 +1,17 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.DrillSettings;
+import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.client.AssemblyTableScreen;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,6 +19,7 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -82,7 +87,26 @@ public final class ScreenShot {
                     Component.translatable("gui.arcdriller.settings"))));
         } else if (ticks == 460) {
             shoot("settings");
-        } else if (ticks == 500) {
+        } else if (ticks == 480) {
+            // for the in-world info mods: a dock with a drill in it, under the crosshair
+            server(player -> {
+                player.closeContainer();
+                BlockPos pos = player.blockPosition().south(2);
+                player.level().setBlock(pos, ModContent.STATION.defaultBlockState(), 3);
+                if (player.level().getBlockEntity(pos) instanceof ChargingStationBlockEntity station) {
+                    ItemStack docked = player.getInventory().getItem(0).copy();
+                    ArcDrillItem.setEnergy(docked, ArcDrillItem.capacity(docked) / 3);
+                    station.setEnergy(DrillRules.STATION_CAPACITY / 2);
+                    station.dock(docked);
+                }
+                player.teleportTo(player.getX(), player.getY(), player.getZ());
+            });
+        } else if (ticks >= 500 && ticks < 580) {
+            BlockPos pos = minecraft.player.blockPosition().south(2);
+            minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(pos).subtract(0, 0.2, 0));
+        } else if (ticks == 580) {
+            shoot("look");
+        } else if (ticks == 600) {
             LOGGER.info("ARCDRILLER-SHOTS done");
             minecraft.stop();
         }

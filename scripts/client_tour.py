@@ -24,7 +24,9 @@ def launcher(*args):
 # "python client_tour.py jei" (or bei, rei) pictures the recipe viewer pages instead of running the tour
 VIEWER = sys.argv[1] if len(sys.argv) > 1 else ""
 setting = f"ARCDRILLER_VIEWER={VIEWER}" if VIEWER else "ARCDRILLER_SHOTS=1"
-mods = f" -PdevMods={VIEWER}" if VIEWER else ""
+# a second argument adds mods to the run, e.g. "ui smwti"
+MODS = sys.argv[2] if len(sys.argv) > 2 else VIEWER
+mods = f" -PdevMods={MODS}" if MODS else ""
 command = f'cd /d "{FOLDER}" && set "{setting}"&& {GRADLE} runClient -PdevTools{mods} --no-daemon'
 if LOG.exists():
     LOG.unlink()

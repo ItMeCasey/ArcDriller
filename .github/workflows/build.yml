@@ -1,0 +1,41 @@
+name: build
+
+# Code changes only: documents, status, branding and workflow edits build nothing.
+on:
+  push:
+    branches: [main]
+    paths: ['common/**', 'version-26.3/**', 'neoforge-26.3/**']
+  pull_request:
+    paths: ['common/**', 'version-26.3/**', 'neoforge-26.3/**']
+  workflow_dispatch:
+
+jobs:
+  neoforge-26_3:
+    runs-on: ubuntu-latest
+    env:
+      IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
+      IMC_MAVEN_PASSWORD: ${{ secrets.IMC_MAVEN_PASSWORD }}
+    defaults:
+      run:
+        working-directory: neoforge-26.3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: chmod +x gradlew
+      - name: Build and unit tests
+        run: ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v5
+        with:
+          name: jars
+          path: neoforge-26.3/build/libs/arcdriller-*.jar
+          if-no-files-found: error
+      - name: Headless self test (game test server, no EULA needed)
+        # after the upload: -PdevTools rebuilds the jar with the dev tools in it
+        run: |
+          timeout 480 ./gradlew runGameTestServer -PdevTools --no-daemon 2>&1 | tee selftest.log || true
+          grep -q "SELFTEST DONE failures=0" selftest.log
+          ! grep -q "SELFTEST FAIL" selftest.log
+          test "$(grep -c "SELFTEST PASS" selftest.log)" -ge 60

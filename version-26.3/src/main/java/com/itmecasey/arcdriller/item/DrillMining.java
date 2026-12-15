@@ -4,6 +4,7 @@ import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.Upgrades;
 import com.itmecasey.arcdriller.net.HarvestPayload;
+import com.itmecasey.arcdriller.script.ScriptEvents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -128,6 +129,12 @@ public final class DrillMining {
         // copied first: adding to the inventory empties the stacks
         List<ItemStack> shown = haul.stream().limit(HarvestPayload.MAX_DROPS).map(ItemStack::copy).toList();
         harvest.show(player, pos.immutable(), shown, broken);
+        if (ScriptEvents.heard("mined")) {
+            List<Map<String, Object>> drops = haul.stream().map(drop -> Map.<String, Object>of(
+                    "item", BuiltInRegistries.ITEM.getKey(drop.getItem()).toString(), "count", drop.getCount())).toList();
+            ScriptEvents.fire(new ScriptEvents.Event("mined", player.getName().getString(), level.dimension().identifier().toString(),
+                    pos.getX(), pos.getY(), pos.getZ(), "", broken, drops));
+        }
         if (!creative) {
             for (ItemStack drop : haul) {
                 if (!player.getInventory().add(drop) && !drop.isEmpty()) {

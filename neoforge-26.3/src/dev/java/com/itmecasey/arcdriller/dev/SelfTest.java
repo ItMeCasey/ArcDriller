@@ -1,6 +1,7 @@
 package com.itmecasey.arcdriller.dev;
 
 import net.minecraft.world.item.crafting.RecipeHolder;
+import com.itmecasey.arcdriller.compat.DockLines;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import com.itmecasey.arcdriller.recipe.AssemblyInput;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -113,7 +114,9 @@ public final class SelfTest {
         check("station_charges_drill", ArcDrillItem.energy(station.drill()) == DrillRules.STATION_INPUT && station.energy() == 0);
         BlockState charged = level.getBlockState(stationPos);
         check("gauge_state", charged.getValue(ChargingStationBlock.CHARGE) == DrillRules.gauge(DrillRules.STATION_INPUT, DrillRules.DRILL_CAPACITY));
+        check("dock_info_lines", DockLines.lines(station).size() == 1);
         ItemStack drill = station.undock();
+        check("empty_dock_no_lines", DockLines.lines(station).isEmpty());
         check("undock", !drill.isEmpty() && !level.getBlockState(stationPos).getValue(ChargingStationBlock.DOCKED));
 
         station.dock(drill.copy());
@@ -145,6 +148,18 @@ public final class SelfTest {
         battery(level, player, base.offset(0, 0, 8), stationPos);
         table(level, player, base.offset(-4, 0, 0));
         settings(level, player, base.offset(0, 0, 8));
+        String probe = ModJsProbe.run();
+        if (probe != null) {
+            LOGGER.info("ModJS probe: {}", probe.isEmpty() ? "ok" : probe);
+            check("modjs_global", probe.isEmpty());
+        }
+        // when the run has the check script (scripts/modjs_check.js), it added one recipe and removed one
+        if (java.nio.file.Files.exists(server.getServerDirectory().resolve("modjs/server_scripts/arcdriller_check.js"))) {
+            check("modjs_recipe_added", server.getRecipeManager()
+                    .byKey(ResourceKey.create(Registries.RECIPE, net.minecraft.resources.Identifier.parse("arctest:dirt"))).isPresent());
+            check("modjs_recipe_removed", server.getRecipeManager()
+                    .byKey(ResourceKey.create(Registries.RECIPE, ModContent.id("assembly/trigger_assembly"))).isEmpty());
+        }
     }
 
     private static ItemStack chips(String augment, int count) {

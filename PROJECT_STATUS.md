@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-14
-Summary: NeoForge 26.3 has the drill, charging station, Assembly Table screen, drill settings and recipe viewer pages on Barely Core; SMWTI or Jade, ModJS, KubeJS, CI and release work are left.
+Summary: The NeoForge 26.3 code is complete on Barely Core; CI needs a push and secrets, and branding, wiki and the CurseForge release are left.
 Spend: ElevenLabs sound effects, 82 credits
 
 ## Foundation
@@ -9,7 +9,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Local repository, license and readme (w:1)
 - [x] GitHub repository (w:1)
 - [x] NeoForge 26.3 module builds (w:2)
-- [ ] CI and release workflows (w:2)
+- [~] CI and release workflows: written, not yet run; repository secrets and the CurseForge project id are missing (w:2)
 
 ## Core loop
 - [x] Handheld drill with energy buffer, block breaking and item return (w:4)
@@ -42,9 +42,9 @@ Spend: ElevenLabs sound effects, 82 credits
 
 ## Compatibility and tooling
 - [x] BEI, JEI and REI (EMI has no 26.3 build) (w:3)
-- [ ] SMWTI or Jade info (w:2)
-- [ ] ModJS global with docs and tests (w:4)
-- [ ] KubeJS support (w:2)
+- [x] SMWTI and Jade info (w:2)
+- [x] ModJS global with docs and tests (w:4)
+- [x] KubeJS support: datapack recipes and a helper script; no 26.3 KubeJS build to run it against (w:2)
 
 ## Ports
 - [ ] Move to Barely Core 2 when it is published (w:2)

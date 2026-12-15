@@ -105,6 +105,9 @@ repositories {
 }
 dependencies {
     implementation 'com.itmecasey:barelycore:26.3-neoforge-2026.12.1'
+    // optional in-world info, like the viewers below
+    compileOnly 'com.itmecasey:smwti-api:26.3-neoforge-2026.11.3'
+    compileOnly 'curse.maven:jade-324717:9042207'
 }
 
 // --- Optional recipe viewers: compiled against, loaded by the viewer when it is installed. -PdevMods=bei (or jei, rei)
@@ -127,6 +130,12 @@ dependencies {
     if (devMods.contains('bei')) {
         localRuntime fileTree('devlibs').matching { include 'bei-*.jar' }
     }
+    if (devMods.contains('jade')) localRuntime 'curse.maven:jade-324717:9042207'
+    if (devMods.contains('smwti')) {
+        localRuntime fileTree('devlibs').matching { include 'smwti-*.jar' }
+    }
+    // -PmodjsJar=<path> puts ModJS in the dev runs
+    if (project.hasProperty('modjsJar')) localRuntime files(project.property('modjsJar'))
     if (devMods.contains('jei')) localRuntime 'curse.maven:jei-238222:9453343'
     if (devMods.contains('rei')) {
         localRuntime 'curse.maven:roughly-enough-items-310111:9090699'
@@ -134,5 +143,6 @@ dependencies {
         localRuntime 'me.shedaniel.cloth:cloth-config-neoforge:26.3.159'
     }
 }
+sourceSets.main.java.srcDir '../version-26.3/src/jade/java'
 sourceSets.main.java.srcDir '../version-26.3/src/jei/java'
 sourceSets.main.java.srcDir '../version-26.3/src/rei/java'

@@ -210,6 +210,7 @@ write(ASSETS / "lang/en_us.json", {
     "item.arcdriller.capacitor_bank_cell": "Capacitor Bank Cell",
     "item.arcdriller.singularity_lens": "Singularity Phase Lens",
     "item.arcdriller.cryo_coil": "Cryo-Coil",
+    "config.jade.plugin_arcdriller.dock": "Charging Station",
     "tooltip.arcdriller.energy": "%s / %s FE",
     **{f"item.arcdriller.{part}": name for part, name in NEW_PARTS.items()},
     **{f"item.arcdriller.{augment}_upgrade": f"{name} Upgrade" for augment, name in {**TIERED, **SINGLE}.items()},
