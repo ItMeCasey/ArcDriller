@@ -1,0 +1,28 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:gold_ingot"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:ender_pearl"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "arcdriller:flux_resonator",
+    "count": 1
+  }
+}

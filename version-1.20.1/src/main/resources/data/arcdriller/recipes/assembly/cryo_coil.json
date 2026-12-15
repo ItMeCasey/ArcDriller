@@ -1,0 +1,22 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:blue_ice"
+      },
+      "count": 8
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:copper_coil"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "arcdriller:cryo_coil",
+    "count": 1
+  }
+}

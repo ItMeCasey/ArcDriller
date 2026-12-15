@@ -1,0 +1,34 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "arcdriller:emitter_barrel"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:focusing_prongs"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:arc_exciter"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:quartz_lens"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "arcdriller:emitter_head",
+    "count": 1
+  }
+}

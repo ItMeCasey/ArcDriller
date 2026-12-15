@@ -1,0 +1,28 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "part",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:diamond"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:ender_eye"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:quartz_lens"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "arcdriller:singularity_lens",
+    "count": 1
+  }
+}

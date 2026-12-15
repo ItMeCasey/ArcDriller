@@ -1,0 +1,46 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "drill",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "arcdriller:drill_chassis"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:emitter_head"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:grip_assembly"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:power_pack"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:flux_resonator"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:control_board"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "arcdriller:arc_drill",
+    "count": 1
+  }
+}

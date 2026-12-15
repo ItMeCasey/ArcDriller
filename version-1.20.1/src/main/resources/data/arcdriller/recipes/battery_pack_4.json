@@ -1,0 +1,7 @@
+{
+  "type": "arcdriller:battery_upgrade",
+  "input": "arcdriller:battery_pack_3",
+  "material": "minecraft:netherite_ingot",
+  "material_count": 2,
+  "result": "arcdriller:battery_pack_4"
+}
