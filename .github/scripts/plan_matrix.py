@@ -17,7 +17,9 @@ import subprocess
 VERSIONS = [("26.3", "version-26.3", 25), ("26.2", "version-26.2", 25), ("26.1.2", "version-26.1.2", 25),
             ("1.21.1", "version-1.21.1", 21), ("1.20.1", "version-1.20.1", 17)]
 LOADERS = ("neoforge", "forge", "fabric")
-ALL = [(f"{loader}-{mc}", shared, java, loader) for mc, shared, java in VERSIONS for loader in LOADERS]
+SKIP = {"neoforge-1.20.1"}  # NeoForge 1.20.1 players use the Forge 1.20.1 build
+ALL = [(f"{loader}-{mc}", shared, java, loader) for mc, shared, java in VERSIONS for loader in LOADERS
+       if f"{loader}-{mc}" not in SKIP]
 ZERO = "0" * 40
 
 
