@@ -30,10 +30,10 @@ def turn(point, axis, degrees):
     return p
 
 
-def render(size):
-    model = json.loads((ASSETS / "models/item/arc_drill_held.json").read_text(encoding="utf-8"))
-    atlas = Image.open(ASSETS / "textures/item/arc_drill_model.png").convert("RGBA")
-    rx, ry, rz = model["display"]["gui"]["rotation"]
+def render(size, path="models/item/arc_drill_held.json", texture="textures/item/arc_drill_model.png", turned=None):
+    model = json.loads((ASSETS / path).read_text(encoding="utf-8"))
+    atlas = Image.open(ASSETS / texture).convert("RGBA")
+    rx, ry, rz = turned or model["display"]["gui"]["rotation"]
 
     def view(p):
         return turn(turn(turn(p, 2, rz), 1, ry), 0, rx)
@@ -133,6 +133,9 @@ def main():
     square = Image.new("RGBA", (max(drill.size),) * 2)
     square.paste(drill, ((square.width - drill.width) // 2, (square.height - drill.height) // 2))
     square.save(OUT / "drill.png", optimize=True)
+    # turned as a block sits in an inventory slot, the front to the viewer
+    generator = render(512, "models/block/generator_lit.json", "textures/block/generator.png", (30, 225 - 180 + 180, 0))
+    generator.crop(generator.getbbox()).save(OUT / "generator.png", optimize=True)
 
     icon = tile(1024)
     art = drill.copy()

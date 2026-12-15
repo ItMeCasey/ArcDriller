@@ -157,6 +157,7 @@ function el(tag, attrs = {}, ...kids) {
 function iconImg(px) { return el("img", {class: "icon", src: "../icon/icon_512.png", width: px, height: px}); }
 function tex(name, px) { return el("img", {src: TEX + name + ".png", width: px, height: px, style: "image-rendering:pixelated"}); }
 function drill(px) { return el("img", {src: "../icon/drill.png", style: `width:${px}px;height:${px}px;object-fit:contain`}); }
+function generator(px) { return el("img", {src: "../icon/generator.png", style: `width:${px}px;height:${px}px;object-fit:contain`}); }
 function pills(list, style = "") {
   const m = el("div", {class: "meta", style});
   for (const [t, on] of list) m.append(el("span", {class: "pill" + (on ? " on" : "")}, t));
@@ -186,17 +187,18 @@ const ASSETS = {
     r.append(iconImg(210));
     r.append(pixelText("Arc Driller", 11));
     r.append(el("div", {class: "tag"}, "A handheld arc drill for NeoForge."));
-    r.append(pills([["NeoForge", 1], ["Charging Station"], ["Assembly Table"], ["Ten augments"]]));
+    r.append(pills([["NeoForge", 1], ["Arc Generator"], ["Charging Station"], ["Assembly Table"], ["Ten augments"]]));
   }],
   features: [1920, 1080, (r) => {
     r.style.cssText += "display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 60px;gap:44px";
     r.append(el("div", {style: "display:flex;align-items:center;gap:30px"}, iconImg(110), pixelText("Arc Driller", 9)));
-    r.append(el("div", {class: "tag", style: "font-size:34px;text-align:center"}, "Build it from parts, keep it charged, grow the cut."));
-    r.append(el("div", {style: "display:flex;gap:18px;align-items:stretch"},
-      card(tex("drill_chassis", 120), "Build", "Sixteen parts, put together on the Assembly Table.", 340), arrow(),
-      card(drill(120), "Drill", "The arc breaks the block and the stream brings the drops to you.", 340), arrow(),
-      card(tex("battery_pack_4", 120), "Charge", "Burn fuel in the Arc Generator, dock the drill, or carry Battery Packs.", 340)));
-    r.append(pills([["NeoForge", 1], ["Arc Generator"], ["Safe Mining"], ["Item filter"], ["MIT license"]]));
+    r.append(el("div", {class: "tag", style: "font-size:34px;text-align:center"}, "Power it, build it from parts, grow the cut."));
+    r.append(el("div", {style: "display:flex;gap:14px;align-items:stretch"},
+      card(generator(120), "Power", "The Arc Generator burns furnace fuel and takes your chips.", 320), arrow(),
+      card(tex("drill_chassis", 120), "Build", "Sixteen parts, put together on the Assembly Table.", 320), arrow(),
+      card(drill(120), "Drill", "The arc breaks the block and the stream brings the drops to you.", 320), arrow(),
+      card(tex("battery_pack_4", 120), "Charge", "Dock the drill, or carry Battery Packs.", 320)));
+    r.append(pills([["NeoForge", 1], ["Forge Energy"], ["Safe Mining"], ["Item filter"], ["MIT license"]]));
   }],
   gallery: [1920, 1080, (r) => {
     r.style.cssText += "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px";
@@ -218,10 +220,10 @@ const ASSETS = {
     sheet(r, "The arc", [["cut_5", 1180, 664], ["first_person_day_3", 640, 360], ["cut_side_5", 640, 360]], true);
   }],
   shot_machines: [1920, 1080, (r) => {
-    sheet(r, "Dock and table", [["dock_charging_2", 760, 428], ["machines", 760, 428], ["dock_battery_4", 760, 428], ["aug_all_5", 760, 428]]);
+    sheet(r, "The machines", [["generator_lit", 600, 338], ["dock_charging_2", 600, 338], ["machines", 600, 338], ["dock_battery_4", 600, 338], ["aug_all_5", 600, 338]]);
   }],
   shot_screens: [1920, 1080, (r) => {
-    sheet(r, "Screens", [["screen_table_build", 580, 771], ["screen_table_upgrade", 580, 771], ["screen_settings", 580, 764]]);
+    sheet(r, "Screens", [["screen_generator", 440, 415], ["screen_table_build", 440, 585], ["screen_table_upgrade", 440, 585], ["screen_settings", 440, 580]]);
   }],
 };
 // A titled sheet of in-game frames; "lead" puts the first one large with the rest stacked beside it.

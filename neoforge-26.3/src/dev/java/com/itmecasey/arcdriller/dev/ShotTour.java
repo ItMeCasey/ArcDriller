@@ -233,6 +233,14 @@ public final class ShotTour {
         });
         then(30, () -> camera(true));
         shot(10, "machines");
+        then(5, () -> server("kill @e[type=!player]",
+                "setblock 1 " + g + " 3 minecraft:air",
+                "setblock -1 " + g + " 3 minecraft:air",
+                "setblock 0 " + g + " 3 arcdriller:generator[facing=north]",
+                "item replace block 0 " + g + " 3 container.0 with minecraft:coal 64",
+                "summon minecraft:armor_stand -0.35 " + (g + 1.7) + " 1.7 {NoGravity:1b,Invisible:1b,Marker:1b,Rotation:[-25f,27f]}"));
+        then(30, () -> camera(true));
+        shot(10, "generator_lit");
         augments(g);
         wideBeams(g);
         then(40, () -> {

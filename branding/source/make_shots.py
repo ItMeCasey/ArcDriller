@@ -15,9 +15,9 @@ SCENE = (200, 0, 1600, 788)
 SHOTS = {
     "cut_5": (260, 40, 1600, 794), "first_person_day_3": SCENE, "cut_side_5": (0, 0, 1280, 720),
     "dock_charging_2": (320, 130, 1280, 670), "machines": (320, 130, 1280, 670), "aug_all_5": (320, 180, 1280, 720),
-    "dock_battery_4": (320, 130, 1280, 670),
+    "dock_battery_4": (320, 130, 1280, 670), "generator_lit": (320, 130, 1280, 670),
     "screen_table_build": (624, 216, 976, 684), "screen_table_upgrade": (624, 216, 976, 684),
-    "screen_settings": (624, 218, 976, 682),
+    "screen_settings": (624, 218, 976, 682), "screen_generator": (624, 284, 976, 616),
 }
 
 OUT.mkdir(parents=True, exist_ok=True)
