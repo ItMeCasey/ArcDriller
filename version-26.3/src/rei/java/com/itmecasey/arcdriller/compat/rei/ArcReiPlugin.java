@@ -23,6 +23,7 @@ import me.shedaniel.rei.api.common.entry.EntryIngredient;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.forge.REIPluginClient;
+import me.shedaniel.rei.plugin.common.BuiltinPlugin;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 
@@ -40,6 +41,8 @@ public class ArcReiPlugin implements REIClientPlugin {
     public void registerCategories(CategoryRegistry registry) {
         registry.add(new Category());
         registry.configure(ID, config -> config.addWorkstations(EntryStacks.of(ModContent.TABLE)));
+        // the generator burns what a furnace burns
+        registry.addWorkstations(BuiltinPlugin.FUEL, EntryStacks.of(ModContent.GENERATOR));
     }
 
     @Override

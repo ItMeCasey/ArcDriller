@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
 import com.itmecasey.arcdriller.client.AssemblyTableScreen;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
@@ -87,6 +88,21 @@ public final class ScreenShot {
                     Component.translatable("gui.arcdriller.settings"))));
         } else if (ticks == 460) {
             shoot("settings");
+        } else if (ticks == 470) {
+            server(player -> {
+                player.closeContainer();
+                BlockPos pos = player.blockPosition().west(2);
+                player.level().setBlock(pos, ModContent.GENERATOR.defaultBlockState(), 3);
+                if (player.level().getBlockEntity(pos) instanceof GeneratorBlockEntity generator) {
+                    generator.setItem(0, new ItemStack(Items.COAL, 12));
+                    generator.setItem(1, new ItemStack(ModContent.items().get("capacity_upgrade"), 3));
+                    generator.setItem(2, new ItemStack(ModContent.items().get("speed_upgrade"), 4));
+                    generator.setEnergy(4_200_000);
+                    player.openMenu(generator);
+                }
+            });
+        } else if (ticks == 478) {
+            shoot("generator");
         } else if (ticks == 480) {
             // for the in-world info mods: a dock with a drill in it, under the crosshair
             server(player -> {

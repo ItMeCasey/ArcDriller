@@ -42,3 +42,4 @@ Every event has `name()`, `player()`, `dimension()`, `x()`, `y()`, `z()`. `mined
 | `heldDrill(playerName)` | the held drill's stats plus `energy`, `augments`, `safeMining`, `volume`, `filter`; null without a drill |
 | `dockAt(dimension, x, y, z)` | a Charging Station's `energy`, `item`, `itemEnergy`, `itemCapacity`; null if there is none |
 | `stationCapacity()` | FE a Charging Station holds |
+| `generatorAt(dimension, x, y, z)` | an Arc Generator's `energy`, `capacity`, `rate`, `burning`; null if there is none |

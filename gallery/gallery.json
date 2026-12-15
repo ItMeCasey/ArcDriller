@@ -9,6 +9,12 @@
       "uploaded": null
     },
     {
+      "file": "generator.png",
+      "title": "Arc Generator",
+      "description": "Burns any furnace fuel into Forge Energy and fills what stands next to it. It takes Capacity, Speed and Efficiency chips.",
+      "uploaded": null
+    },
+    {
       "file": "assembly_table.png",
       "title": "Assembly Table",
       "description": "Parts and the drill are built here from what you carry.",

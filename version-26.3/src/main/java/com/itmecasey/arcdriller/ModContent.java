@@ -3,6 +3,9 @@ package com.itmecasey.arcdriller;
 import com.itmecasey.arcdriller.block.AssemblyTableBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.block.GeneratorBlock;
+import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
+import com.itmecasey.arcdriller.menu.GeneratorMenu;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.BatteryPackItem;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
@@ -109,6 +112,9 @@ public final class ModContent {
     public static final ChargingStationBlock STATION;
     public static final AssemblyTableBlock TABLE;
     public static final BlockEntityType<ChargingStationBlockEntity> STATION_ENTITY;
+    public static final GeneratorBlock GENERATOR;
+    public static final BlockEntityType<GeneratorBlockEntity> GENERATOR_ENTITY;
+    public static final MenuType<GeneratorMenu> GENERATOR_MENU = new MenuType<>(GeneratorMenu::new, FeatureFlags.VANILLA_SET);
 
     static {
         DRILL = new ArcDrillItem(itemProps("arc_drill").stacksTo(1)
@@ -129,6 +135,12 @@ public final class ModContent {
                 .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion());
         ITEMS.put("assembly_table", new BlockItem(TABLE, itemProps("assembly_table").useBlockDescriptionPrefix()));
         STATION_ENTITY = new BlockEntityType<>(ChargingStationBlockEntity::new, Set.of(STATION));
+        GENERATOR = new GeneratorBlock(BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, id("generator")))
+                .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
+                .lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 10 : 0));
+        ITEMS.put("generator", new BlockItem(GENERATOR, itemProps("generator").useBlockDescriptionPrefix()));
+        GENERATOR_ENTITY = new BlockEntityType<>(GeneratorBlockEntity::new, Set.of(GENERATOR));
         for (String name : new String[] {"copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_resonator",
                 "capacitor_bank_cell", "singularity_lens", "cryo_coil", "drill_chassis", "pistol_grip", "trigger_assembly", "power_conduit", "control_board",
                 "emitter_barrel", "focusing_prongs", "emitter_head", "grip_assembly", "power_pack"}) {

@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 public final class AssemblyPages {
     /** Built from the constant alone: viewers load their plugins before the items exist. */
     public static final Identifier CATEGORY = Identifier.fromNamespaceAndPath(ModContent.MODID, "assembly");
+    public static final Identifier FUEL_CATEGORY = Identifier.fromNamespaceAndPath(ModContent.MODID, "generator_fuel");
     public static final int SLOT = 18;
     public static final int PAD = 6;
     public static final int WIDTH = 116;

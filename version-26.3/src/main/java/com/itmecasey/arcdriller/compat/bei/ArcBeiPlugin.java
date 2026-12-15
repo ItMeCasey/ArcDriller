@@ -11,12 +11,16 @@ import com.itmecasey.bei.api.IRecipeRegistration;
 import com.itmecasey.bei.api.RecipeCategory;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /** Barely Enough Items: the Assembly Table's recipes. BEI finds this class by its annotation, so only BEI loads it. */
 @BeiPlugin
 public class ArcBeiPlugin implements IBeiPlugin {
     private RecipeCategory category;
+    private RecipeCategory fuel;
 
     @Override
     public void registerCategories(ICategoryRegistration registration) {
@@ -29,6 +33,15 @@ public class ArcBeiPlugin implements IBeiPlugin {
         }
         category = builder.output(AssemblyPages.OUTPUT_X, AssemblyPages.OUTPUT_Y).painter(new Arrow()).build();
         registration.register(category);
+        // BEI has no way to add a block to its own fuel pages, so the generator has one of its own
+        fuel = RecipeCategory.builder(AssemblyPages.FUEL_CATEGORY)
+                .title(Component.translatable("gui.arcdriller.fuel"))
+                .station(new ItemStack(ModContent.GENERATOR))
+                .size(80, 26)
+                .input(6, 4)
+                .output(56, 4)
+                .build();
+        registration.register(fuel);
     }
 
     @Override
@@ -40,6 +53,10 @@ public class ArcBeiPlugin implements IBeiPlugin {
             }
             registration.add(category, builder.output(page.output()).build());
         }
+        List<ItemStack> fuels = BuiltInRegistries.ITEM.stream().map(ItemStack::new)
+                .filter(stack -> stack.has(DataComponents.COOKING_FUEL)).toList();
+        registration.add(fuel, CustomRecipe.builder().id(AssemblyPages.FUEL_CATEGORY.toString()).input(fuels)
+                .output(new ItemStack(ModContent.GENERATOR)).build());
     }
 
     private static final class Arrow implements CardPainter {

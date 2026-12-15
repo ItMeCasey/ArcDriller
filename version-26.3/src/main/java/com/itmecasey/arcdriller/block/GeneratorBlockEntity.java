@@ -1,0 +1,217 @@
+package com.itmecasey.arcdriller.block;
+
+import com.itmecasey.arcdriller.GeneratorRules;
+import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.item.UpgradeChipItem;
+import com.itmecasey.arcdriller.menu.GeneratorMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.Containers;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import org.jetbrains.annotations.Nullable;
+
+/** A fuel slot, three chip slots and the FE made from them. */
+public class GeneratorBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
+    public static final int FUEL = 0;
+    /** The chip slots, after the fuel, in this order. */
+    public static final String[] CHIPS = {"capacity", "speed", "efficiency"};
+    public static final int SLOTS = 1 + CHIPS.length;
+
+    /** Set by the loader: moves energy into the blocks around the generator. */
+    public interface Output {
+        void push(ServerLevel level, BlockPos pos, GeneratorBlockEntity generator);
+    }
+
+    public static Output output = (level, pos, generator) -> { };
+
+    private static final int[] FUEL_ONLY = {FUEL};
+
+    private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+    private int energy;
+    /** FE still to come from the piece of fuel that is burning, and what it gave in all. */
+    private int pool;
+    private int poolTotal;
+
+    /** What the screen shows: numbers past a short are sent as two. */
+    private final ContainerData data = new ContainerData() {
+        @Override
+        public int get(int index) {
+            return switch (index) {
+                case 0 -> energy & 0xFFFF;
+                case 1 -> energy >>> 16;
+                case 2 -> capacity() & 0xFFFF;
+                case 3 -> capacity() >>> 16;
+                case 4 -> rate();
+                default -> poolTotal == 0 ? 0 : (int) Math.ceil(pool * 1000.0 / poolTotal);
+            };
+        }
+
+        @Override
+        public void set(int index, int value) {
+        }
+
+        @Override
+        public int getCount() {
+            return 6;
+        }
+    };
+
+    public GeneratorBlockEntity(BlockPos pos, BlockState state) {
+        super(ModContent.GENERATOR_ENTITY, pos, state);
+    }
+
+    public int energy() {
+        return energy;
+    }
+
+    public void setEnergy(int value) {
+        energy = Math.clamp(value, 0, capacity());
+    }
+
+    /** The level of the chip in a slot, by its place in {@link #CHIPS}. */
+    private int level(int chip) {
+        return items.get(1 + chip).getCount();
+    }
+
+    public int capacity() {
+        return GeneratorRules.capacity(level(0));
+    }
+
+    public int rate() {
+        return GeneratorRules.rate(level(1));
+    }
+
+    public boolean burning() {
+        return pool > 0;
+    }
+
+    /** How long the item would burn in a furnace, 0 if it is no fuel. */
+    private int burnTicks(ServerLevel level, ItemStack fuel) {
+        return ResolvableInt.getFromItem(fuel, DataComponents.COOKING_FUEL, CookingFuel::burnTime, getLootContext(level, fuel), 0);
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, GeneratorBlockEntity generator) {
+        generator.tick((ServerLevel) level, pos, state);
+    }
+
+    private void tick(ServerLevel level, BlockPos pos, BlockState state) {
+        int before = energy;
+        // a smaller Capacity holds less
+        energy = Math.min(energy, capacity());
+        ItemStack fuel = items.get(FUEL);
+        if (pool == 0 && energy < capacity() && !fuel.isEmpty()) {
+            pool = poolTotal = GeneratorRules.energyFrom(burnTicks(level, fuel), level(2));
+            if (pool > 0) {
+                var remainder = fuel.getCraftingRemainder();
+                fuel.shrink(1);
+                if (remainder != null) {
+                    if (fuel.isEmpty()) {
+                        items.set(FUEL, remainder.create());
+                    } else {
+                        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), remainder.create());
+                    }
+                }
+            }
+        }
+        int made = Math.min(rate(), Math.min(pool, capacity() - energy));
+        energy += made;
+        pool -= made;
+        if (energy > 0) {
+            output.push(level, pos, this);
+        }
+        if (made > 0 || energy != before) {
+            setChanged();
+        }
+        if (state.getValue(GeneratorBlock.LIT) != made > 0) {
+            level.setBlock(pos, state.setValue(GeneratorBlock.LIT, made > 0), 3);
+        }
+    }
+
+    @Override
+    protected Component getDefaultName() {
+        return getBlockState().getBlock().getName();
+    }
+
+    @Override
+    protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
+        return new GeneratorMenu(id, inventory, this, data);
+    }
+
+    @Override
+    protected NonNullList<ItemStack> getItems() {
+        return items;
+    }
+
+    @Override
+    protected void setItems(NonNullList<ItemStack> replacement) {
+        items = replacement;
+    }
+
+    @Override
+    public int getContainerSize() {
+        return SLOTS;
+    }
+
+    /** What may sit in a slot: any furnace fuel, or the chip that belongs there. */
+    public static boolean fits(int slot, ItemStack stack) {
+        return slot == FUEL ? stack.has(DataComponents.COOKING_FUEL)
+                : stack.getItem() instanceof UpgradeChipItem chip && chip.augment().equals(CHIPS[slot - 1]);
+    }
+
+    // hoppers and pipes reach the fuel only, and can take the empty bucket back
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return FUEL_ONLY;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == FUEL && fits(slot, stack);
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
+        return canPlaceItem(slot, stack);
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return slot == FUEL && !stack.has(DataComponents.COOKING_FUEL);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput out) {
+        super.saveAdditional(out);
+        ContainerHelper.saveAllItems(out, items);
+        out.putInt("energy", energy);
+        out.putInt("pool", pool);
+        out.putInt("pool_total", poolTotal);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(input, items);
+        energy = input.getIntOr("energy", 0);
+        pool = input.getIntOr("pool", 0);
+        poolTotal = input.getIntOr("pool_total", 0);
+    }
+}

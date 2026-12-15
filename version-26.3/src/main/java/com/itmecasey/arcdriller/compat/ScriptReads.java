@@ -3,6 +3,7 @@ package com.itmecasey.arcdriller.compat;
 import com.itmecasey.arcdriller.DrillSettings;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.script.ArcApi;
 import java.util.LinkedHashMap;
@@ -35,6 +36,23 @@ public final class ScriptReads implements ArcApi.Reader {
                 out.put("item", docked.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(docked.getItem()).toString());
                 out.put("itemEnergy", docked.isEmpty() ? 0 : ArcDrillItem.energy(docked));
                 out.put("itemCapacity", docked.isEmpty() ? 0 : ArcDrillItem.capacity(docked));
+                return out;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public Map<String, Object> generatorAt(String dimension, int x, int y, int z) {
+        BlockPos pos = new BlockPos(x, y, z);
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.dimension().identifier().toString().equals(dimension) && level.isLoaded(pos)
+                    && level.getBlockEntity(pos) instanceof GeneratorBlockEntity generator) {
+                Map<String, Object> out = new LinkedHashMap<>();
+                out.put("energy", generator.energy());
+                out.put("capacity", generator.capacity());
+                out.put("rate", generator.rate());
+                out.put("burning", generator.burning());
                 return out;
             }
         }

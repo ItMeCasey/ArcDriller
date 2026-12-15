@@ -15,6 +15,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Handheld drill with energy buffer, block breaking and item return (w:4)
 - [x] Charging station block with FE input that charges the docked drill (w:4)
 - [x] Component items and base recipes (w:2)
+- [x] Arc Generator: burns furnace fuel, takes Capacity, Speed and Efficiency chips (w:4)
 
 ## Docking and upgrades
 - [x] Drill and station models with docked display (w:4)

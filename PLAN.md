@@ -8,7 +8,8 @@ The full design is `laser_miner_mod_complete/MOD_PLAN.md`. This file records wha
 - Layout: `common/` + `version-<mc>/` + `<loader>-<mc>/`, one jar per loader per version (replaces the Stonecutter suggestion).
 - First release: handheld drill and charging station only. The block-mounted miner is later.
 - Side: client and server. License: MIT.
-- Energy: FE from other mods into the charging station; the mod adds no generator.
+- Energy: FE from other mods, or from the Arc Generator (added 2026-12-14): it burns any furnace fuel, takes the Capacity,
+  Speed and Efficiency chips and fills the blocks next to it.
 - Dependencies: Barely Core (required, added 2026-12-14; move to v2 when it is published). Optional: BEI, JEI, REI, EMI, SMWTI (or Jade), ModJS, KubeJS. Which have a 26.3 build is
   not checked yet.
 - Beam by tier (Casey, 2026-12-14): as the drill goes up in upgrade tiers the cyan lightning gets more intense.

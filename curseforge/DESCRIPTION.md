@@ -7,6 +7,7 @@ Build the drill from parts on the Assembly Table, charge it from your power setu
 ![Features](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_features.png)
 
 - **The drill:** hold use on a block. The arc breaks it and a plasma stream carries the drops into your inventory.
+- **Arc Generator:** burns any furnace fuel into FE and fills what stands next to it. It takes Capacity, Speed and Efficiency chips, to hold more, make power faster and get more from each fuel.
 - **Charging Station:** takes Forge Energy (FE) from other mods and fills the docked drill. A gauge and lamps show the charge.
 - **Assembly Table:** a Build tab with every part, and an Upgrade tab with the drill in the middle and a slot for each chip.
 - **Ten augments:** you can see them on the drill, in your hand, in the dock and on the table.
@@ -16,9 +17,9 @@ Build the drill from parts on the Assembly Table, charge it from your power setu
 
 ![How it works](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_how.png)
 
-1. Craft an Assembly Table and a Charging Station.
+1. Craft an Assembly Table, a Charging Station and an Arc Generator.
 2. Build the parts on the table, then the Arc Drill.
-3. Feed FE into the Charging Station and right-click it with the drill to dock it.
+3. Feed the generator fuel and set it beside the Charging Station, then right-click the station with the drill to dock it.
 4. Mine. Recharge at the dock, or carry Battery Packs.
 5. Build augment chips and fit them on the Upgrade tab. A stack of chips in a slot is that augment's level.
 
@@ -44,7 +45,7 @@ Optional: Assembly Table recipes in **BEI, JEI and REI**, the docked drill in **
 
 ![FAQ](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_faq.png)
 
-**Where does the power come from?** Any mod that makes FE. Arc Driller adds no generator.
+**Where does the power come from?** The Arc Generator, or any mod that makes FE.
 
 **What can it break?** Whatever a diamond pickaxe can mine, obsidian included. Never bedrock.
 

@@ -116,6 +116,20 @@ def table_model():
         "random_sequence": f"{MOD}:blocks/assembly_table"})
 
 
+def generator_models():
+    atlas, models = detail_models.bake({"generator": detail_models.generator(False), "generator_lit": detail_models.generator(True)})
+    atlas.save(ASSETS / "textures/block/generator.png")
+    texture = f"{MOD}:block/generator"
+    for name, elements in models.items():
+        write(ASSETS / f"models/block/{name}.json",
+              {"parent": "minecraft:block/block", "textures": {"atlas": texture, "particle": texture}, "elements": elements})
+    turns = {"north": {}, "east": {"y": 90}, "south": {"y": 180}, "west": {"y": 270}}
+    write(ASSETS / "blockstates/generator.json", {"variants": {
+        f"facing={facing},lit={lit}": {"model": f"{MOD}:block/generator{'_lit' if lit == 'true' else ''}", **turn}
+        for facing, turn in turns.items() for lit in ("false", "true")}})
+    write(RES / f"assets/{MOD}/items/generator.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/generator"}})
+
+
 def dock_models():
     atlas, models = detail_models.bake({"charging_station": detail_models.dock(), **detail_models.dock_parts()})
     atlas.save(ASSETS / "textures/block/charging_station.png")
@@ -179,6 +193,7 @@ drill_model()
 
 dock_models()
 table_model()
+generator_models()
 write(RES / f"assets/{MOD}/items/charging_station.json",
       {"model": {"type": "minecraft:model", "model": f"{MOD}:block/charging_station"}})
 
@@ -209,6 +224,9 @@ write(ASSETS / "lang/en_us.json", {
     "item.arcdriller.battery_pack_4": "Battery Pack IV",
     "block.arcdriller.charging_station": "Charging Station",
     "block.arcdriller.assembly_table": "Assembly Table",
+    "block.arcdriller.generator": "Arc Generator",
+    "gui.arcdriller.rate": "%s FE/t",
+    "gui.arcdriller.fuel": "Arc Generator Fuel",
     "item.arcdriller.copper_coil": "Copper Coil",
     "item.arcdriller.quartz_lens": "Quartz Focusing Lens",
     "item.arcdriller.insulated_casing": "Insulated Casing",
@@ -234,6 +252,14 @@ shaped("battery_pack", [" I ", "RCR", "III"], {"I": iron, "C": copper, "R": mc +
 shaped("assembly_table", ["CTC", "IKI", "I I"], {"C": copper, "T": mc + "crafting_table", "I": iron, "K": mc + "iron_block"})
 shaped("charging_station", ["C C", "CBC", "ISI"],
        {"C": f"{MOD}:copper_coil", "B": f"{MOD}:capacitor_bank_cell", "I": iron, "S": f"{MOD}:insulated_casing"})
+
+
+shaped("generator", ["IRI", "CFC", "IRI"], {"I": iron, "R": redstone, "C": copper, "F": mc + "furnace"})
+write(RES / f"data/{MOD}/loot_table/blocks/generator.json", {
+    "type": "minecraft:block",
+    "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
+               "entries": [{"type": "minecraft:item", "name": f"{MOD}:generator"}]}],
+    "random_sequence": f"{MOD}:blocks/generator"})
 
 
 # ---- parts and upgrade chips, and what the Assembly Table builds
@@ -318,4 +344,4 @@ write(RES / f"data/{MOD}/loot_table/blocks/charging_station.json", {
     "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
                "entries": [{"type": "minecraft:item", "name": f"{MOD}:charging_station"}]}],
     "random_sequence": f"{MOD}:blocks/charging_station"})
-write(COMMON / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:charging_station", f"{MOD}:assembly_table"]})
+write(COMMON / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:charging_station", f"{MOD}:assembly_table", f"{MOD}:generator"]})

@@ -364,6 +364,37 @@ def table():
     return e
 
 
+def generator(lit):
+    """The dock's plinth under a firebox: a grille in front, copper coils on the sides and a capped flue at the back."""
+    e = [box([0.25, 0, 0.25], [15.75, 0.5, 15.75], "black"), box([0, 0.5, 0], [16, 1.6, 16], "metal"),
+         box([0.6, 1.6, 0.6], [15.4, 2, 15.4], "dark")]
+    for x in (0, 13.6):
+        for z in (0, 13.6):
+            e.append(box([x, 1.6, z], [x + 2.4, 2.3, z + 2.4], "trim"))
+    e += [box([1, 2, 1], [15, 11, 15], "metal"), box([0.8, 11, 0.8], [15.2, 12, 15.2], "trim"),
+          box([2.5, 12, 2.5], [13.5, 12.4, 8], "vent")]
+    # the firebox door, framed, with bars over the fire
+    e.append(box([3.6, 3.4, 0.75], [12.4, 8.6, 1], "ember" if lit else "black", lit))
+    e += [box([3, 8.6, 0.4], [13, 9.4, 1], "trim"), box([3, 2.6, 0.4], [13, 3.4, 1], "trim"),
+          box([3, 3.4, 0.4], [3.6, 8.6, 1], "trim"), box([12.4, 3.4, 0.4], [13, 8.6, 1], "trim")]
+    for x in (5.2, 7.0, 8.8, 10.6):
+        e.append(box([x, 3.4, 0.5], [x + 0.35, 8.6, 0.75], "dark"))
+    e.append(box([6.5, 9.7, 0.6], [9.5, 10.5, 1], "cyan" if lit else "black", lit))
+    # copper coils on both sides between trim rails
+    for i in range(9):
+        z = 2.4 + i * 1.25
+        for x0, x1 in ((0.15, 1.0), (15.0, 15.85)):
+            e.append(box([x0, 3.4, z], [x1, 10, z + 0.7], "copper"))
+    for x0, x1 in ((0.05, 1.0), (15.0, 15.95)):
+        e += [box([x0, 2.6, 1.6], [x1, 3.4, 14], "trim"), box([x0, 10, 1.6], [x1, 10.8, 14], "trim")]
+    # the flue
+    e += [box([5, 12, 9.5], [11, 12.8, 14.5], "trim"), box([5.8, 12.8, 10.2], [10.2, 15.2, 13.8], "metal"),
+          box([5.4, 15.2, 9.8], [10.6, 16, 14.2], "trim"), box([6.4, 15.95, 10.8], [9.6, 16, 13.2], "black")]
+    for y in (3.8, 5.0, 6.2):
+        e.append(box([5, y, 15], [11, y + 0.6, 15.2], "gold"))
+    return e
+
+
 # ---- augments: extra pieces stacked on the drill, one model per augment and tier
 
 AUGMENT_TIERS = {"speed": 5, "fortune": 5, "capacity": 5, "range": 5, "width": 5, "height": 5, "depth": 5,

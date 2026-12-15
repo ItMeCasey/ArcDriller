@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.compat.AssemblyPages;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
@@ -54,6 +55,8 @@ public class ArcJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addCraftingStation(TYPE, ModContent.TABLE);
+        // the generator burns what a furnace burns
+        registration.addCraftingStation(RecipeTypes.SMELTING_FUEL, ModContent.GENERATOR);
     }
 
     private static final class Category implements IRecipeCategory<AssemblyPages.Page> {

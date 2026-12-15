@@ -3,7 +3,9 @@ package com.itmecasey.arcdriller.neoforge;
 import com.itmecasey.arcdriller.DrillRules;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.Upgrades;
+import com.itmecasey.arcdriller.GeneratorRules;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
 import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.compat.AssemblyPages;
 import com.itmecasey.arcdriller.compat.ScriptReads;
@@ -17,7 +19,10 @@ import com.itmecasey.arcdriller.net.BuildPayload;
 import com.itmecasey.arcdriller.net.HarvestPayload;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
 import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -36,6 +41,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
+import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -49,6 +56,7 @@ public final class NeoForgeArcDriller {
         DrillMining.permission = (level, player, pos, state) ->
                 !CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player, pos, state).isCanceled();
         modBus.addListener(NeoForgeArcDriller::payloads);
+        GeneratorBlockEntity.output = NeoForgeArcDriller::push;
         DrillMining.harvest = (player, pos, drops, blocks) ->
                 PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HarvestPayload(player.getId(), pos, drops, blocks));
         // the server sends the assembly recipes, so that recipe viewers (and later the table) have them on the client
@@ -92,6 +100,23 @@ public final class NeoForgeArcDriller {
         }
     }
 
+    /** The generator fills whatever around it takes energy. */
+    private static void push(ServerLevel level, BlockPos pos, GeneratorBlockEntity generator) {
+        for (Direction side : Direction.values()) {
+            int offered = Math.min(generator.energy(), GeneratorRules.OUTPUT);
+            if (offered <= 0) {
+                return;
+            }
+            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(side), side.getOpposite());
+            if (target != null) {
+                try (Transaction transaction = Transaction.openRoot()) {
+                    generator.setEnergy(generator.energy() - target.insert(offered, transaction));
+                    transaction.commit();
+                }
+            }
+        }
+    }
+
     private static void payloads(RegisterPayloadHandlersEvent event) {
         event.registrar("1").playToClient(HarvestPayload.TYPE, HarvestPayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> ReturningItems.add(payload)));
@@ -109,14 +134,17 @@ public final class NeoForgeArcDriller {
         event.register(Registries.MENU, helper -> {
             helper.register(ModContent.id("assembly_table"), ModContent.TABLE_MENU);
             helper.register(ModContent.id("drill_settings"), ModContent.SETTINGS_MENU);
+            helper.register(ModContent.id("generator"), ModContent.GENERATOR_MENU);
         });
         event.register(Registries.SOUND_EVENT, helper -> ModContent.sounds().forEach((name, sound) -> helper.register(ModContent.id(name), sound)));
         event.register(Registries.BLOCK, helper -> {
             helper.register(ModContent.id("charging_station"), ModContent.STATION);
             helper.register(ModContent.id("assembly_table"), ModContent.TABLE);
+            helper.register(ModContent.id("generator"), ModContent.GENERATOR);
         });
         event.register(Registries.ITEM, helper -> ModContent.items().forEach((name, item) -> helper.register(ModContent.id(name), item)));
         event.register(Registries.BLOCK_ENTITY_TYPE, helper -> helper.register(ModContent.id("charging_station"), ModContent.STATION_ENTITY));
+        event.register(Registries.BLOCK_ENTITY_TYPE, helper -> helper.register(ModContent.id("generator"), ModContent.GENERATOR_ENTITY));
         event.register(Registries.RECIPE_TYPE, helper -> helper.register(ModContent.id("assembly"), ModContent.ASSEMBLY));
         event.register(Registries.RECIPE_SERIALIZER, helper -> helper.register(ModContent.id("assembly"), AssemblyRecipe.SERIALIZER));
         event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(ModContent.id("main"), ModContent.creativeTab()));
@@ -128,12 +156,65 @@ public final class NeoForgeArcDriller {
                 (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY,
                         new Upgrades(access.getResource().getOrDefault(ModContent.AUGMENTS, Map.of())).capacity(), DrillRules.CHARGE_RATE, 0),
                 ModContent.DRILL);
+        // the generator only gives energy; hoppers and pipes reach its fuel
+        event.registerBlockEntity(Capabilities.Energy.BLOCK, ModContent.GENERATOR_ENTITY, (generator, side) -> new GeneratorOutput(generator));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, ModContent.GENERATOR_ENTITY,
+                (generator, side) -> new WorldlyContainerWrapper(generator, side));
         // a battery pack can also give its energy back to other mods' machines
         for (BatteryPackItem battery : ModContent.BATTERIES) {
             event.registerItem(Capabilities.Energy.ITEM,
                     (stack, access) -> new ItemAccessEnergyHandler(access, ModContent.ENERGY, battery.capacity(),
                             DrillRules.BATTERY_RATE, DrillRules.BATTERY_RATE),
                     battery);
+        }
+    }
+
+    /** The generator as cables see it: energy comes out, none goes in. */
+    private static final class GeneratorOutput extends SnapshotJournal<Integer> implements EnergyHandler {
+        private final GeneratorBlockEntity generator;
+
+        GeneratorOutput(GeneratorBlockEntity generator) {
+            this.generator = generator;
+        }
+
+        @Override
+        protected Integer createSnapshot() {
+            return generator.energy();
+        }
+
+        @Override
+        protected void revertToSnapshot(Integer snapshot) {
+            generator.setEnergy(snapshot);
+        }
+
+        @Override
+        protected void onRootCommit(Integer original) {
+            generator.setChanged();
+        }
+
+        @Override
+        public long getAmountAsLong() {
+            return generator.energy();
+        }
+
+        @Override
+        public long getCapacityAsLong() {
+            return generator.capacity();
+        }
+
+        @Override
+        public int insert(int amount, TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        public int extract(int amount, TransactionContext transaction) {
+            int given = Math.max(0, Math.min(amount, Math.min(GeneratorRules.OUTPUT, generator.energy())));
+            if (given > 0) {
+                updateSnapshots(transaction);
+                generator.setEnergy(generator.energy() - given);
+            }
+            return given;
         }
     }
 

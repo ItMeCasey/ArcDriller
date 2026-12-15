@@ -16,6 +16,8 @@ public final class ArcApi {
         Map<String, Object> dockAt(String dimension, int x, int y, int z);
 
         Map<String, Object> heldDrill(String player);
+
+        Map<String, Object> generatorAt(String dimension, int x, int y, int z);
     }
 
     private static volatile Reader reader;
@@ -78,6 +80,12 @@ public final class ArcApi {
     public Map<String, Object> dockAt(String dimension, int x, int y, int z) {
         Reader r = reader;
         return r == null ? null : r.dockAt(dimension, x, y, z);
+    }
+
+    /** The Arc Generator at a position: energy, capacity, rate (FE a tick), burning. Null when there is none loaded there. */
+    public Map<String, Object> generatorAt(String dimension, int x, int y, int z) {
+        Reader r = reader;
+        return r == null ? null : r.generatorAt(dimension, x, y, z);
     }
 
     /** The drill a player holds: energy, augments, safeMining, volume, filter, and the stats. Null when they hold none. */

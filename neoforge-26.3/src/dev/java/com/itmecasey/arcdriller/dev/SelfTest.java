@@ -1,5 +1,8 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.arcdriller.GeneratorRules;
+import com.itmecasey.arcdriller.block.GeneratorBlock;
+import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import com.itmecasey.arcdriller.compat.DockLines;
 import com.itmecasey.arcdriller.recipe.AssemblyRecipe;
@@ -148,6 +151,7 @@ public final class SelfTest {
         battery(level, player, base.offset(0, 0, 8), stationPos);
         table(level, player, base.offset(-4, 0, 0));
         settings(level, player, base.offset(0, 0, 8));
+        generator(level, base.offset(8, 0, 0));
         String probe = ModJsProbe.run();
         if (probe != null) {
             LOGGER.info("ModJS probe: {}", probe.isEmpty() ? "ok" : probe);
@@ -202,6 +206,51 @@ public final class SelfTest {
         check("closing_returns_the_drill_with_its_chips", Map.of("speed", 3, "fortune", 1).equals(back.get(ModContent.AUGMENTS)));
         check("closing_gives_no_chips_back", player.getInventory().countItem(chips("speed", 1).getItem()) == 0);
         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+    }
+
+    private static void generator(ServerLevel level, BlockPos pos) {
+        level.setBlock(pos, ModContent.GENERATOR.defaultBlockState(), 3);
+        level.setBlock(pos.east(), Blocks.AIR.defaultBlockState(), 3);
+        GeneratorBlockEntity generator = (GeneratorBlockEntity) level.getBlockEntity(pos);
+        check("recipe_generator", level.getServer().getRecipeManager()
+                .byKey(ResourceKey.create(Registries.RECIPE, ModContent.id("generator"))).isPresent());
+        check("generator_takes_fuel_only", generator.canPlaceItem(0, new ItemStack(Items.COAL))
+                && !generator.canPlaceItem(0, new ItemStack(Items.DIRT)) && !generator.canPlaceItem(1, new ItemStack(Items.COAL)));
+        generator.setItem(0, new ItemStack(Items.COAL, 2));
+        tick(level, pos, generator);
+        check("generator_makes_power", generator.energy() == GeneratorRules.rate(0) && generator.getItem(0).getCount() == 1);
+        check("generator_lights", level.getBlockState(pos).getValue(GeneratorBlock.LIT));
+        for (int i = 0; i < 400; i++) {
+            tick(level, pos, generator);
+        }
+        // one piece of coal is 1600 burn ticks
+        check("generator_coal_value", generator.getItem(0).isEmpty()
+                && generator.energy() == Math.min(2 * GeneratorRules.energyFrom(1600, 0), 401 * GeneratorRules.rate(0)));
+        generator.setItem(1, new ItemStack(ModContent.items().get("capacity_upgrade"), 2));
+        generator.setItem(2, new ItemStack(ModContent.items().get("speed_upgrade"), 5));
+        generator.setItem(3, new ItemStack(ModContent.items().get("efficiency_upgrade"), 5));
+        check("generator_chips", generator.capacity() == GeneratorRules.capacity(2) && generator.rate() == GeneratorRules.rate(5)
+                && GeneratorRules.energyFrom(1600, 5) == 2 * GeneratorRules.energyFrom(1600, 0));
+        generator.setEnergy(generator.capacity());
+        generator.setItem(0, new ItemStack(Items.COAL));
+        tick(level, pos, generator);
+        boolean kept = generator.getItem(0).getCount() == 1 || generator.burning();
+        check("generator_stops_when_full", kept && generator.energy() == generator.capacity()
+                && !level.getBlockState(pos).getValue(GeneratorBlock.LIT));
+        level.setBlock(pos.east(), ModContent.STATION.defaultBlockState(), 3);
+        ChargingStationBlockEntity station = (ChargingStationBlockEntity) level.getBlockEntity(pos.east());
+        tick(level, pos, generator);
+        check("generator_fills_the_station", station.energy() == DrillRules.STATION_INPUT);
+        // a lava bucket leaves the bucket behind
+        level.setBlock(pos.above(2), ModContent.GENERATOR.defaultBlockState(), 3);
+        GeneratorBlockEntity lava = (GeneratorBlockEntity) level.getBlockEntity(pos.above(2));
+        lava.setItem(0, new ItemStack(Items.LAVA_BUCKET));
+        tick(level, pos.above(2), lava);
+        check("generator_keeps_the_bucket", lava.getItem(0).is(Items.BUCKET) && lava.energy() > 0);
+    }
+
+    private static void tick(ServerLevel level, BlockPos pos, GeneratorBlockEntity generator) {
+        GeneratorBlockEntity.serverTick(level, pos, level.getBlockState(pos), generator);
     }
 
     private static void settings(ServerLevel level, ServerPlayer player, BlockPos target) {

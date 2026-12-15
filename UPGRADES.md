@@ -44,3 +44,18 @@ The Charging Station charges one in its cradle the same way it charges a drill. 
 | IV | 500,000,000 | Battery Pack III, 2 netherite ingot |
 
 Upgrading a pack keeps its charge.
+
+## Arc Generator
+
+Burns any furnace fuel and hands up to 100,000 FE a tick to the blocks around it. Chips go in its own three slots.
+Coal, 1600 furnace ticks, gives 160,000 FE bare. A lava bucket leaves the bucket. It stops while it is full.
+
+| Chip | 0 | I | II | III | IV | V |
+|---|---|---|---|---|---|---|
+| Speed: FE made a tick | 500 | 1,000 | 2,000 | 3,000 | 4,000 | 5,000 |
+| Capacity: FE stored | 1,000,000 | 2,500,000 | 5,000,000 | 10,000,000 | 25,000,000 | 50,000,000 |
+| Efficiency: FE a furnace tick | 100 | 120 | 140 | 160 | 180 | 200 |
+
+Recipe (crafting table): iron ingots in the corners, redstone above and below, copper ingots left and right, a furnace
+in the middle.
+

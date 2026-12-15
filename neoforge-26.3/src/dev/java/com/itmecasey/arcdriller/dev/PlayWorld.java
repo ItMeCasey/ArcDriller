@@ -113,6 +113,12 @@ public final class PlayWorld {
             }
             // a dock off to the side, already full of power
             BlockPos dock = new BlockPos(3, ground, 2);
+            if (level.getBlockState(dock.north()).isAir()) {
+                level.setBlock(dock.north(), ModContent.GENERATOR.defaultBlockState(), 3);
+                if (level.getBlockEntity(dock.north()) instanceof com.itmecasey.arcdriller.block.GeneratorBlockEntity generator) {
+                    generator.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+                }
+            }
             level.setBlock(dock, ModContent.STATION.defaultBlockState(), 3);
             if (level.getBlockEntity(dock) instanceof ChargingStationBlockEntity station) {
                 station.setEnergy(DrillRules.STATION_CAPACITY);
