@@ -14,6 +14,12 @@ public final class ForgeArcDrillItem extends ArcDrillItem {
         super(properties);
     }
 
+    /** Charging and mining change the stack; that must not restart the hand animation. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || oldStack.getItem() != newStack.getItem();
+    }
+
     @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {

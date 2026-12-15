@@ -108,12 +108,6 @@ public class ArcDrillItem extends Item {
         }
     }
 
-    /** Charging and mining change the stack; that must not restart the hand animation. */
-    @Override
-    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
-        return slotChanged || oldStack.getItem() != newStack.getItem();
-    }
-
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         TooltipLines.build(lines -> lines.value(Component.translatable("tooltip.arcdriller.stored"),

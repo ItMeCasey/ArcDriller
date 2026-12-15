@@ -28,6 +28,7 @@ import net.neoforged.neoforge.transfer.energy.ItemAccessEnergyHandler;
 @Mod(ModContent.MODID)
 public final class NeoForgeArcDriller {
     public NeoForgeArcDriller(IEventBus modBus) {
+        com.itmecasey.arcdriller.LoaderHooks.drillFactory = NeoForgeArcDrillItem::new;
         ArcDriller.init(FMLPaths.GAMEDIR.get());
         modBus.addListener(NeoForgeArcDriller::capabilities);
         DrillMining.permission = (level, player, pos, state) ->
