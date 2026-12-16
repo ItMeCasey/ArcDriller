@@ -1,8 +1,6 @@
-package com.itmecasey.arcdriller.neoforge;
+package com.itmecasey.arcdriller.client;
 
 import com.itmecasey.arcdriller.Upgrades;
-import com.itmecasey.arcdriller.client.BeamRenderer;
-import com.itmecasey.arcdriller.client.ReturningItems;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.item.DrillMining;
 import com.itmecasey.arcdriller.net.HarvestPayload;

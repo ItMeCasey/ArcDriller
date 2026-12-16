@@ -101,6 +101,7 @@ repositories {
 def devMods = (project.findProperty('devMods') ?: '').toString().split(',').collect { it.trim() }
 dependencies {
     implementation 'com.itmecasey:barelycore:26.3-fabric-2026.12.3'
+    implementation 'com.itmecasey:arceffects:26.3-fabric-2026.12.1'
     include 'com.itmecasey:barelycore:26.3-fabric-2026.12.3'
     compileOnly 'mezz.jei:jei-26.3-common-api:31.17.0.109'
 }
