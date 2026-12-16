@@ -70,3 +70,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] Branding and listing text (w:3)
 - [x] Wiki built (w:3)
 - [x] Wiki live (w:1)
+
+## Arc Effects
+- [x] Drill beam and returning items drawn by Arc Effects, NeoForge 26.3, on branch `arc-effects`, pixel-compared in game (w:3)
+- [ ] The other loaders and versions (w:5)

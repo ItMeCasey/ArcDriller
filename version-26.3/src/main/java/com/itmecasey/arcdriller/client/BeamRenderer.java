@@ -54,6 +54,12 @@ public final class BeamRenderer {
     /** What an addon adds, once, while it starts on the client. */
     public static final List<Layer> LAYERS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
+    /** Set where the drill's beam and returning items are drawn by Arc Effects instead. Addon layers are drawn either way. */
+    public static boolean external;
+    /** Takes a harvest's returning items while {@link #external} is set. */
+    public static java.util.function.Consumer<com.itmecasey.arcdriller.net.HarvestPayload> externalItems = payload -> {
+    };
+
     private BeamRenderer() {
     }
 
@@ -64,6 +70,9 @@ public final class BeamRenderer {
         }
         for (Layer layer : LAYERS) {
             layer.submit(poseStack, collector, camera, partialTick);
+        }
+        if (external) {
+            return;
         }
         double time = minecraft.level.getGameTime() + partialTick;
         for (Player player : minecraft.level.players()) {
@@ -90,7 +99,7 @@ public final class BeamRenderer {
     }
 
     /** The block a player's running drill is aimed at, or null when there is no beam. */
-    static BlockHitResult target(Player player, float partialTick) {
+    public static BlockHitResult target(Player player, float partialTick) {
         if (!player.isUsingItem() || !player.getUseItem().is(ModContent.DRILL)
                 || (!player.getAbilities().instabuild && ArcDrillItem.energy(player.getUseItem())
                 < ArcDrillItem.upgrades(player.getUseItem()).energyPerBlock())) {

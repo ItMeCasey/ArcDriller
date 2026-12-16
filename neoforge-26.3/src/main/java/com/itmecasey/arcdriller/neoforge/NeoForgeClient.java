@@ -23,6 +23,11 @@ public final class NeoForgeClient {
     }
 
     @SubscribeEvent
+    public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(ArcBeams::install);
+    }
+
+    @SubscribeEvent
     public static void pipelines(RegisterRenderPipelinesEvent event) {
         event.registerPipeline(BeamPipeline.PIPELINE);
     }
