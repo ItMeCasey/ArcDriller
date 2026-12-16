@@ -9,6 +9,8 @@ import com.itmecasey.arcdriller.item.ArcDrillItem;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
 import com.itmecasey.arcdriller.block.GeneratorBlockEntity;
+import com.itmecasey.arcdriller.block.WirelessChargerBlock;
+import com.itmecasey.arcdriller.block.WirelessChargerBlockEntity;
 import com.itmecasey.arcdriller.client.AssemblyTableScreen;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import com.itmecasey.arcdriller.menu.DrillSettingsMenu;
@@ -31,6 +33,7 @@ import org.slf4j.LoggerFactory;
 public final class ScreenShot {
     private static final Logger LOGGER = LoggerFactory.getLogger("ArcDriller");
     private static int ticks;
+    private static volatile BlockPos charger;
 
     private ScreenShot() {
     }
@@ -126,6 +129,47 @@ public final class ScreenShot {
         } else if (ticks == 580) {
             shoot("look");
         } else if (ticks == 600) {
+            server(player -> {
+                BlockPos pos = player.blockPosition().north(3);
+                charger = pos;
+                player.level().setBlock(pos, ModContent.WIRELESS.defaultBlockState()
+                        .setValue(WirelessChargerBlock.FACING, net.minecraft.core.Direction.SOUTH), 3);
+                if (player.level().getBlockEntity(pos) instanceof WirelessChargerBlockEntity block) {
+                    block.setItem(0, new ItemStack(ModContent.items().get("range_upgrade"), 2));
+                    block.setItem(1, new ItemStack(ModContent.items().get("capacity_upgrade"), 3));
+                    block.setItem(4, new ItemStack(ModContent.items().get("parallel_upgrade"), 4));
+                    block.setEnergy(block.capacity() * 7 / 10);
+                }
+                ItemStack empty = new ItemStack(ModContent.DRILL);
+                ArcDrillItem.setAugments(empty, Map.of("capacity", 5));
+                ArcDrillItem.setEnergy(empty, 0);
+                player.getInventory().setItem(20, empty);
+                player.getInventory().setSelectedSlot(8);
+            });
+        } else if (ticks > 605 && ticks < 700 && charger != null) {
+            minecraft.player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(charger).add(0, 0.3, 0));
+        } else if (ticks == 700) {
+            shoot("wireless_charging");
+        } else if (ticks == 712) {
+            server(player -> {
+                if (player.level().getBlockEntity(charger) instanceof WirelessChargerBlockEntity block) {
+                    Menus.WIRELESS.open(player, block.getDisplayName(), charger, (id, inventory, who) -> block.createMenu(id, inventory));
+                }
+            });
+        } else if (ticks == 750) {
+            shoot("wireless_gui");
+        } else if (ticks == 760 && minecraft.gui.screen() instanceof com.itmecasey.arcdriller.client.WirelessChargerScreen page) {
+            page.show(true);
+            server(player -> {
+                if (player.level().getBlockEntity(charger) instanceof WirelessChargerBlockEntity block) {
+                    block.movePriority(2, -1);
+                    block.setBlacklisted(0, new ItemStack(ModContent.BATTERIES.get(3)));
+                    block.setBlacklisted(1, new ItemStack(Items.DIAMOND_SWORD));
+                }
+            });
+        } else if (ticks == 800) {
+            shoot("wireless_settings");
+        } else if (ticks == 820) {
             LOGGER.info("ARCDRILLER-SHOTS done");
             minecraft.stop();
         }

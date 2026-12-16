@@ -45,6 +45,15 @@ public final class BeamRenderer {
     /** More bolts than this turn into a solid sheet. */
     private static final int MAX_SIDE_BOLTS = 14;
 
+    /** Something else that draws with the beams, each frame. */
+    @FunctionalInterface
+    public interface Layer {
+        void submit(PoseStack poseStack, SubmitNodeCollector collector, Vec3 camera, float partialTick);
+    }
+
+    /** What is drawn with the beams, added once while the client starts. */
+    public static final List<Layer> LAYERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private BeamRenderer() {
     }
 
@@ -52,6 +61,9 @@ public final class BeamRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;
+        }
+        for (Layer layer : LAYERS) {
+            layer.submit(poseStack, collector, camera, partialTick);
         }
         double time = minecraft.level.getGameTime() + partialTick;
         for (Player player : minecraft.level.players()) {
