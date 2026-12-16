@@ -16,7 +16,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -51,6 +54,8 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
     public static final int CELL = 2;
     public static final int OTHER = 3;
 
+    /** How many items the blacklist holds. */
+    public static final int BLACKLIST = 9;
     private static final int[] NO_SLOTS = new int[0];
     /** How long the block keeps showing that it charges after the last FE moved, so it does not blink. */
     private static final int LINGER = 10;
@@ -58,6 +63,10 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
     private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
     private BarelyCoreBattery battery = new BarelyCoreBattery(WirelessRules.capacity(0), WirelessRules.INPUT, 0, this::setChanged);
     private int charging;
+    /** The four kinds of item, first served first. */
+    private int[] order = {ARMOR, WEAPON, CELL, OTHER};
+    /** Ids of items this charger leaves alone, empty for a free place. */
+    private final String[] blacklist = emptyBlacklist();
     private int linger;
     /** Entity ids of the players being charged, sent to clients for the arcs. */
     private int[] targets = new int[0];
@@ -73,7 +82,9 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
                 case 4 -> rate() & 0xFFFF;
                 case 5 -> rate() >>> 16;
                 case 6 -> charging;
-                default -> range();
+                case 7 -> range();
+                case 8 -> packOrder(order);
+                default -> blacklisted(index - 9);
             };
         }
 
@@ -83,9 +94,87 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
 
         @Override
         public int getCount() {
-            return 8;
+            return 9 + BLACKLIST;
         }
     };
+
+    private static String[] emptyBlacklist() {
+        String[] empty = new String[BLACKLIST];
+        Arrays.fill(empty, "");
+        return empty;
+    }
+
+    /** The order as one number, two bits a place, for the menu and the save. */
+    public static int packOrder(int[] order) {
+        int packed = 0;
+        for (int i = 0; i < order.length; i++) {
+            packed |= order[i] << i * 2;
+        }
+        return packed;
+    }
+
+    /** The order in a packed number, or the default one if the number is not an order. */
+    public static int[] unpackOrder(int packed) {
+        int[] order = new int[4];
+        int seen = 0;
+        for (int i = 0; i < 4; i++) {
+            order[i] = packed >> i * 2 & 3;
+            seen |= 1 << order[i];
+        }
+        return seen == 15 ? order : new int[] {ARMOR, WEAPON, CELL, OTHER};
+    }
+
+    public int[] order() {
+        return order.clone();
+    }
+
+    /** Swaps the kind at a place with the one {@code by} places further down. */
+    public void movePriority(int place, int by) {
+        int other = place + by;
+        if (place < 0 || place >= order.length || other < 0 || other >= order.length) {
+            return;
+        }
+        int kind = order[place];
+        order[place] = order[other];
+        order[other] = kind;
+        setChanged();
+    }
+
+    public void setBlacklisted(int place, ItemStack stack) {
+        if (place < 0 || place >= BLACKLIST) {
+            return;
+        }
+        blacklist[place] = stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        setChanged();
+    }
+
+    /** The blacklisted item at a place as its registry number plus one, 0 for none. */
+    private int blacklisted(int place) {
+        if (blacklist[place].isEmpty()) {
+            return 0;
+        }
+        Identifier id = Identifier.tryParse(blacklist[place]);
+        return id == null || !BuiltInRegistries.ITEM.containsKey(id) ? 0 : BuiltInRegistries.ITEM.getId(BuiltInRegistries.ITEM.getValue(id)) + 1;
+    }
+
+    private boolean refused(ItemStack stack) {
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        for (String entry : blacklist) {
+            if (entry.equals(id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int place(int kind) {
+        for (int i = 0; i < order.length; i++) {
+            if (order[i] == kind) {
+                return i;
+            }
+        }
+        return order.length;
+    }
 
     public WirelessChargerBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.WIRELESS_ENTITY, pos, state);
@@ -154,8 +243,8 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
         return stack.getItem() instanceof ArcTool || stack.getItem() instanceof BatteryPackItem;
     }
 
-    private static void add(List<Candidate> queue, ItemStack stack) {
-        if (ours(stack) && stack.getCount() == 1) {
+    private void add(List<Candidate> queue, ItemStack stack) {
+        if (ours(stack) && stack.getCount() == 1 && !refused(stack)) {
             int room = ArcDrillItem.capacity(stack) - ArcDrillItem.energy(stack);
             if (room > 0) {
                 queue.add(new Candidate(rank(stack), max -> Math.min(max, room), amount -> {
@@ -167,9 +256,9 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
     }
 
     /** Barely Core reaches another mod's energy only through a player's hand, so those charge while held. */
-    private static void addHeld(List<Candidate> queue, Player player, InteractionHand hand) {
+    private void addHeld(List<Candidate> queue, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.isEmpty() || ours(stack)) {
+        if (stack.isEmpty() || ours(stack) || refused(stack)) {
             return;
         }
         var storage = BarelyCoreTransfers.energy(player, hand);
@@ -191,7 +280,7 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
         add(queue, player.getItemBySlot(EquipmentSlot.OFFHAND));
         addHeld(queue, player, InteractionHand.MAIN_HAND);
         addHeld(queue, player, InteractionHand.OFF_HAND);
-        queue.sort(Comparator.comparingInt(Candidate::rank));
+        queue.sort(Comparator.comparingInt((Candidate candidate) -> place(candidate.rank())));
         int served = 0;
         for (Candidate candidate : queue) {
             if (served >= parallel()) {
@@ -315,6 +404,8 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
         super.saveAdditional(out);
         ContainerHelper.saveAllItems(out, items);
         battery().save(out, "energy");
+        out.putInt("order", packOrder(order));
+        out.store("blacklist", Codec.STRING.listOf(), List.of(blacklist));
     }
 
     @Override
@@ -325,5 +416,10 @@ public class WirelessChargerBlockEntity extends BaseContainerBlockEntity impleme
         ContainerHelper.loadAllItems(input, items);
         battery = new BarelyCoreBattery(capacity(), WirelessRules.INPUT, 0, this::setChanged);
         battery.load(input, "energy");
+        order = unpackOrder(input.getIntOr("order", packOrder(new int[] {ARMOR, WEAPON, CELL, OTHER})));
+        List<String> saved = input.read("blacklist", Codec.STRING.listOf()).orElse(List.of());
+        for (int i = 0; i < BLACKLIST; i++) {
+            blacklist[i] = i < saved.size() ? saved.get(i) : "";
+        }
     }
 }

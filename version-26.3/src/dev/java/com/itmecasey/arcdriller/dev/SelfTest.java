@@ -315,6 +315,28 @@ public final class SelfTest {
         charger.setItem(4, chips("parallel", 4));
         check("wireless_parallel_five", charger.charge(player) == 5);
 
+        player.getInventory().clearContent();
+        player.getInventory().setItem(10, new ItemStack(ModContent.BATTERIES.get(0)));
+        player.getInventory().setItem(20, new ItemStack(ModContent.DRILL));
+        pack = player.getInventory().getItem(10);
+        drill = player.getInventory().getItem(20);
+        charger.setItem(4, ItemStack.EMPTY);
+        charger.movePriority(2, -1);
+        check("wireless_priority_moves", java.util.Arrays.equals(charger.order(), new int[] {0, 2, 1, 3}));
+        check("wireless_priority_charges_cell_first", charger.charge(player) == 1
+                && ArcDrillItem.energy(pack) == WirelessRules.rate(0) && ArcDrillItem.energy(drill) == 0);
+        charger.setBlacklisted(0, pack);
+        check("wireless_blacklist", charger.charge(player) == 1
+                && ArcDrillItem.energy(pack) == WirelessRules.rate(0) && ArcDrillItem.energy(drill) == WirelessRules.rate(0));
+        var saved = charger.saveWithoutMetadata(level.registryAccess());
+        charger.setBlacklisted(0, ItemStack.EMPTY);
+        charger.movePriority(2, -1);
+        charger.loadCustomOnly(net.minecraft.world.level.storage.TagValueInput.create(
+                net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), saved));
+        check("wireless_settings_saved", java.util.Arrays.equals(charger.order(), new int[] {0, 2, 1, 3})
+                && charger.charge(player) == 1 && ArcDrillItem.energy(pack) == WirelessRules.rate(0));
+        charger.setBlacklisted(0, ItemStack.EMPTY);
+
         charger.setItem(0, chips("range", 5));
         charger.setItem(1, chips("capacity", 5));
         charger.setItem(2, chips("speed", 5));

@@ -72,3 +72,5 @@ It takes in up to 100,000 FE/tick. Chips go in its own five slots. Built on the 
 | Speed: FE a tick into each item | 5,000 | 10,000 | 25,000 | 50,000 | 75,000 | 100,000 |
 | Efficiency: FE lost in the air | 25% | 20% | 15% | 10% | 5% | 0% |
 | Parallel: items at once, per player | 1 | 2 | 3 | 4 | 5 | |
+
+The charger's Settings tab changes the order of the four kinds, and holds a blacklist of up to nine items it never charges.

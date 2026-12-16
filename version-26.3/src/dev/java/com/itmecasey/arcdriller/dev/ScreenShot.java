@@ -158,7 +158,18 @@ public final class ScreenShot {
             });
         } else if (ticks == 750) {
             shoot("wireless_gui");
-        } else if (ticks == 770) {
+        } else if (ticks == 760 && minecraft.gui.screen() instanceof com.itmecasey.arcdriller.client.WirelessChargerScreen page) {
+            page.show(true);
+            server(player -> {
+                if (player.level().getBlockEntity(charger) instanceof WirelessChargerBlockEntity block) {
+                    block.movePriority(2, -1);
+                    block.setBlacklisted(0, new ItemStack(ModContent.BATTERIES.get(3)));
+                    block.setBlacklisted(1, new ItemStack(Items.DIAMOND_SWORD));
+                }
+            });
+        } else if (ticks == 800) {
+            shoot("wireless_settings");
+        } else if (ticks == 820) {
             LOGGER.info("ARCDRILLER-SHOTS done");
             minecraft.stop();
         }
