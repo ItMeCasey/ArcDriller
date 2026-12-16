@@ -2,6 +2,7 @@
   "values": [
     "arcdriller:charging_station",
     "arcdriller:assembly_table",
-    "arcdriller:generator"
+    "arcdriller:generator",
+    "arcdriller:wireless_charger"
   ]
 }

@@ -14,6 +14,9 @@ public final class ArcDrillerClient {
         BarelyCoreClient.screen(Menus.TABLE, AssemblyTableScreen::new);
         BarelyCoreClient.screen(Menus.SETTINGS, DrillSettingsScreen::new);
         BarelyCoreClient.screen(Menus.GENERATOR, GeneratorScreen::new);
+        BarelyCoreClient.screen(Menus.WIRELESS, WirelessChargerScreen::new);
+        BeamRenderer.LAYERS.add(ChargerArcs::submit);
+        com.itmecasey.arcdriller.block.WirelessChargerBlockEntity.clientTick = ChargerArcs::track;
         BarelyCoreClient.blockEntityRenderer(() -> ModContent.STATION_ENTITY, context -> new DockRenderer());
         ChargingStationBlockEntity.clientTick = MachineSounds::dock;
         BarelyCoreClient.tick(minecraft -> MachineSounds.tick());

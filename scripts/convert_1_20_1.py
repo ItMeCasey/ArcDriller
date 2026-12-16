@@ -37,5 +37,5 @@ for path in SRC.rglob("*.json"):
 # the mineable tag (common holds the 1.21 and newer folder name)
 tag = DST / "minecraft/tags/blocks/mineable/pickaxe.json"
 tag.parent.mkdir(parents=True, exist_ok=True)
-tag.write_text(json.dumps({"values": ["arcdriller:charging_station", "arcdriller:assembly_table", "arcdriller:generator"]}, indent=2) + "\n", encoding="utf-8")
+tag.write_text(json.dumps({"values": ["arcdriller:charging_station", "arcdriller:assembly_table", "arcdriller:generator", "arcdriller:wireless_charger"]}, indent=2) + "\n", encoding="utf-8")
 print("converted data")

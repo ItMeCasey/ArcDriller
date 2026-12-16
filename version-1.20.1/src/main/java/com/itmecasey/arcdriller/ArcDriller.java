@@ -51,11 +51,16 @@ public final class ArcDriller {
         register(Registries.BLOCK, Names.BLOCKS, name -> () -> switch (name) {
             case "charging_station" -> ModContent.STATION;
             case "assembly_table" -> ModContent.TABLE;
+            case "wireless_charger" -> ModContent.WIRELESS;
             default -> ModContent.GENERATOR;
         });
         register(Registries.ITEM, Names.ITEMS, name -> () -> ModContent.items().get(name));
-        register(Registries.BLOCK_ENTITY_TYPE, List.of("charging_station", "generator"),
-                name -> () -> name.equals("generator") ? ModContent.GENERATOR_ENTITY : ModContent.STATION_ENTITY);
+        register(Registries.BLOCK_ENTITY_TYPE, List.of("charging_station", "generator", "wireless_charger"),
+                name -> () -> switch (name) {
+                    case "generator" -> ModContent.GENERATOR_ENTITY;
+                    case "wireless_charger" -> ModContent.WIRELESS_ENTITY;
+                    default -> ModContent.STATION_ENTITY;
+                });
         register(Registries.RECIPE_TYPE, List.of("assembly"), name -> () -> ModContent.ASSEMBLY);
         register(Registries.RECIPE_SERIALIZER, List.of("assembly", "battery_upgrade"),
                 name -> () -> name.equals("assembly") ? AssemblyRecipe.SERIALIZER : com.itmecasey.arcdriller.recipe.BatteryUpgradeRecipe.SERIALIZER);
@@ -66,6 +71,8 @@ public final class ArcDriller {
                 (id, inventory, open) -> new DrillSettingsMenu(id, inventory));
         Menus.GENERATOR = BarelyCoreMenu.register(ModContent.MODID, "generator", POS,
                 (id, inventory, pos) -> new GeneratorMenu(id, inventory));
+        Menus.WIRELESS = BarelyCoreMenu.register(ModContent.MODID, "wireless_charger", POS,
+                (id, inventory, pos) -> new com.itmecasey.arcdriller.menu.WirelessChargerMenu(id, inventory));
 
         BarelyCoreTabs.register(ModContent.MODID, "main", Component.translatable("itemGroup.arcdriller"),
                 () -> ModContent.DRILL, output -> ModContent.items().values().forEach(output::accept));
@@ -73,6 +80,7 @@ public final class ArcDriller {
         // what other mods can fill and drain: the station and generator through their batteries, the packs as held items
         BarelyCoreStorages.exposeEnergy(() -> ModContent.STATION_ENTITY, (station, side) -> station.battery());
         BarelyCoreStorages.exposeEnergy(() -> ModContent.GENERATOR_ENTITY, (generator, side) -> generator.battery());
+        BarelyCoreStorages.exposeEnergy(() -> ModContent.WIRELESS_ENTITY, (charger, side) -> charger.battery());
         BarelyCoreStorages.exposeItems(() -> ModContent.GENERATOR_ENTITY, (generator, side) -> generator);
         for (int tier = 1; tier <= DrillRules.BATTERY_TIERS; tier++) {
             int index = tier - 1;
