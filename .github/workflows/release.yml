@@ -51,6 +51,11 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+      - name: Gradle settings for CI (plugins and libraries come from our Maven first)
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
       - name: Check the version
         run: |
           version=$(sed -n 's/^mod_version=//p' ${{ matrix.module }}/gradle.properties)

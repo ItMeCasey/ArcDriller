@@ -41,6 +41,11 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+      - name: Gradle settings for CI (plugins and libraries come from our Maven first)
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
       - run: chmod +x gradlew
       - name: Build and unit tests
         run: ./gradlew build --no-daemon
