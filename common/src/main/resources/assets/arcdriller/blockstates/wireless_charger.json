@@ -1,0 +1,277 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "status": "idle"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_idle"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "charging"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_charging"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "status": "no_power"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_no_power"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "idle"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_idle",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "charging"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_charging",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "status": "no_power"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_no_power",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "idle"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_idle",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "charging"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_charging",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "status": "no_power"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_no_power",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "idle"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_idle",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "charging"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_charging",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "status": "no_power"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_charger_no_power",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "1|2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "2|3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "3|4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "charge": "4"
+      },
+      "apply": {
+        "model": "arcdriller:block/wireless_bar_4",
+        "y": 270
+      }
+    }
+  ]
+}
