@@ -154,6 +154,21 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         }
     }
 
+    private boolean inBay(double x, double y) {
+        return menu.upgrading() && x >= panelLeft() + BAY_LEFT && x < panelLeft() + BAY_RIGHT
+                && y >= panelTop() + BAY_TOP && y < panelTop() + BAY_BOTTOM;
+    }
+
+    /** A tool dragged onto the bay goes in when it is let go. */
+    @Override
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        Slot bay = menu.slots.get(AssemblyTableMenu.DRILL_SLOT);
+        if (inBay(event.x(), event.y()) && !bay.hasItem() && bay.mayPlace(menu.getCarried())) {
+            minecraft.gameMode.handleContainerInput(menu.containerId, AssemblyTableMenu.DRILL_SLOT, 0, ContainerInput.PICKUP, minecraft.player);
+        }
+        return super.mouseReleased(event);
+    }
+
     /** Clicking the bay takes the drill out, or puts the one in hand in, as clicking its slot does. */
     @Override
     protected boolean onClick(double x, double y, MouseKey key) {

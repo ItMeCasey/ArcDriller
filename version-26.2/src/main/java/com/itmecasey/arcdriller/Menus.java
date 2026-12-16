@@ -12,6 +12,8 @@ public final class Menus {
     public static BarelyCoreMenu<DrillSettingsMenu, Boolean> SETTINGS;
     public static BarelyCoreMenu<GeneratorMenu, BlockPos> GENERATOR;
 
+    public static BarelyCoreMenu<com.itmecasey.arcdriller.menu.WirelessChargerMenu, BlockPos> WIRELESS;
+
     private Menus() {
     }
 }

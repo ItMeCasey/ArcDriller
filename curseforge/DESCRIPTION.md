@@ -11,11 +11,14 @@ Docs and the numbers: [itmecasey.com/wiki/arcdriller](https://itmecasey.com/wiki
 - **The drill:** hold use on a block. The arc breaks it and a plasma stream carries the drops into your inventory.
 - **Arc Generator:** burns any furnace fuel into FE and fills what stands next to it. It takes Capacity, Speed and Efficiency chips, to hold more, make power faster and get more from each fuel.
 - **Charging Station:** takes Forge Energy (FE) from other mods and fills the docked drill. A gauge and lamps show the charge.
+- **Arc Wireless Charger:** a tesla coil that charges the armor, tools and Battery Packs of every player in range. Range, Capacity, Speed and Efficiency chips, plus a Parallel chip that charges up to five items at once. A settings tab sets what charges first and holds a blacklist.
 - **Assembly Table:** a Build tab with every part, and an Upgrade tab with the drill in the middle and a slot for each chip.
 - **Ten augments:** you can see them on the drill, in your hand, in the dock and on the table.
 - **Battery Packs:** four tiers, from 25,000,000 to 500,000,000 FE. Carry one and the drill tops itself up while you mine.
 - **Drill settings** (sneak and use): Safe Mining, sound volume, cut size, and a filter that voids or keeps up to nine items.
 - **Safe Mining:** on by default, so chests and machines are left alone.
+
+![Arc Wireless Charger](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/gallery/wireless_charger.png)
 
 ![How it works](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/h_how.png)
 
@@ -50,7 +53,7 @@ Docs and the numbers: [itmecasey.com/wiki/arcdriller](https://itmecasey.com/wiki
 | 1.21.1 | yes | yes | yes |
 | 1.20.1 | | yes | yes |
 
-Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core). Fabric also needs Fabric API.
+Requires [Barely Core](https://www.curseforge.com/minecraft/mc-mods/barely-core) and [Arc Effects](https://www.curseforge.com/minecraft/mc-mods/arc-effects). Fabric also needs Fabric API.
 
 Optional, where that mod has a build for your version and loader: Assembly Table recipes in **JEI** (every build), **BEI** (NeoForge and Forge) and **REI** (NeoForge, 26.1.2 to 26.3 and 1.21.1), the docked drill in **SMWTI** (NeoForge and Forge) and **Jade** (NeoForge, 26.1.2 to 26.3 and 1.21.1), and an `ArcDriller` global for **ModJS** scripts. Assembly recipes are datapack JSON.
 

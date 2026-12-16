@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      # Maven Central answers 429 when every build starts at once
+      max-parallel: 4
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
       IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
@@ -41,9 +43,19 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+      - name: Gradle settings for CI (plugins and libraries come from our Maven first)
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
       - run: chmod +x gradlew
       - name: Build and unit tests
-        run: ./gradlew build --no-daemon
+        run: |
+          for attempt in 1 2 3 4; do
+            ./gradlew build --no-daemon && break
+            [ "$attempt" = 4 ] && exit 1
+            sleep $((attempt * 60))
+          done
       - uses: actions/upload-artifact@v5
         with:
           name: jar-${{ matrix.module }}

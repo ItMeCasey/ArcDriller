@@ -114,6 +114,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
                 Block.popResource(level, pos.above(), docked);
             }
         }
-        return InteractionResult.SUCCESS;
+        // no arm swing: the tool is in the hand by now and would swing as it arrives
+        return InteractionResult.CONSUME;
     }
 }

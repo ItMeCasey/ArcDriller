@@ -1,5 +1,6 @@
 package com.itmecasey.arcdriller.dev;
 
+import com.itmecasey.arcdriller.WirelessRules;
 import com.itmecasey.barelycore.api.compat.BarelyCoreEnergyStorage;
 import com.itmecasey.barelycore.api.compat.BarelyCoreTransfers;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
@@ -156,6 +157,7 @@ public final class SelfTest {
         table(level, player, base.offset(-4, 0, 0));
         settings(level, player, base.offset(0, 0, 8));
         generator(level, base.offset(8, 0, 0));
+        wireless(level, player, base.offset(12, 0, 0));
         check("names_match_content", new java.util.HashSet<>(com.itmecasey.arcdriller.Names.ITEMS).equals(ModContent.items().keySet())
                 && new java.util.HashSet<>(com.itmecasey.arcdriller.Names.SOUNDS).equals(ModContent.sounds().keySet()));
         String probe = ModJsProbe.run();
@@ -280,6 +282,78 @@ public final class SelfTest {
         GeneratorBlockEntity.serverTick(level, pos, level.getBlockState(pos), generator);
     }
 
+    private static void wireless(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        level.setBlock(pos, ModContent.WIRELESS.defaultBlockState(), 3);
+        var charger = (com.itmecasey.arcdriller.block.WirelessChargerBlockEntity) level.getBlockEntity(pos);
+        var recipes = level.getServer().getRecipeManager();
+        for (String name : new String[] {"wireless_charger", "parallel_upgrade"}) {
+            check("recipe_" + name, recipes.byKey(ModContent.id("assembly/" + name)).isPresent());
+        }
+        check("wireless_input_limit", BarelyCoreTransfers.energy(level, pos, null).insert(1_000_000, false) == WirelessRules.INPUT);
+        check("wireless_ranks", charger.rank(new ItemStack(Items.IRON_HELMET)) == 0 && charger.rank(new ItemStack(ModContent.DRILL)) == 1
+                && charger.rank(new ItemStack(ModContent.BATTERIES.get(0))) == 2 && charger.rank(new ItemStack(Items.STICK)) == 3);
+
+        player.getInventory().clearContent();
+        // the pack sits ahead of the drill in the inventory, and the drill must still charge first
+        player.getInventory().setItem(10, new ItemStack(ModContent.BATTERIES.get(0)));
+        player.getInventory().setItem(20, new ItemStack(ModContent.DRILL));
+        ItemStack pack = player.getInventory().getItem(10);
+        ItemStack drill = player.getInventory().getItem(20);
+        charger.setEnergy(1_000_000);
+        check("wireless_one_at_a_time", charger.charge(player) == 1);
+        check("wireless_weapon_before_cell", ArcDrillItem.energy(drill) == WirelessRules.rate(0) && ArcDrillItem.energy(pack) == 0);
+        check("wireless_loss", charger.energy() == 1_000_000 - WirelessRules.cost(WirelessRules.rate(0), 0));
+        ArcDrillItem.setEnergy(drill, ArcDrillItem.capacity(drill));
+        check("wireless_next_in_line", charger.charge(player) == 1 && ArcDrillItem.energy(pack) == WirelessRules.rate(0));
+
+        ArcDrillItem.setEnergy(drill, 0);
+        charger.setItem(4, chips("parallel", 1));
+        check("wireless_parallel_two", charger.charge(player) == 2 && ArcDrillItem.energy(drill) == WirelessRules.rate(0));
+        for (int slot = 0; slot < 6; slot++) {
+            player.getInventory().setItem(slot, new ItemStack(ModContent.DRILL));
+        }
+        charger.setItem(4, chips("parallel", 4));
+        check("wireless_parallel_five", charger.charge(player) == 5);
+
+        player.getInventory().clearContent();
+        player.getInventory().setItem(10, new ItemStack(ModContent.BATTERIES.get(0)));
+        player.getInventory().setItem(20, new ItemStack(ModContent.DRILL));
+        pack = player.getInventory().getItem(10);
+        drill = player.getInventory().getItem(20);
+        charger.setItem(4, ItemStack.EMPTY);
+        charger.movePriority(2, -1);
+        check("wireless_priority_moves", java.util.Arrays.equals(charger.order(), new int[] {0, 2, 1, 3}));
+        check("wireless_priority_charges_cell_first", charger.charge(player) == 1
+                && ArcDrillItem.energy(pack) == WirelessRules.rate(0) && ArcDrillItem.energy(drill) == 0);
+        charger.setBlacklisted(0, pack);
+        check("wireless_blacklist", charger.charge(player) == 1
+                && ArcDrillItem.energy(pack) == WirelessRules.rate(0) && ArcDrillItem.energy(drill) == WirelessRules.rate(0));
+        var saved = charger.saveWithoutMetadata(level.registryAccess());
+        charger.setBlacklisted(0, ItemStack.EMPTY);
+        charger.movePriority(2, -1);
+        charger.loadCustomOnly(saved, level.registryAccess());
+        check("wireless_settings_saved", java.util.Arrays.equals(charger.order(), new int[] {0, 2, 1, 3})
+                && charger.charge(player) == 1 && ArcDrillItem.energy(pack) == WirelessRules.rate(0));
+        charger.setBlacklisted(0, ItemStack.EMPTY);
+
+        charger.setItem(0, chips("range", 5));
+        charger.setItem(1, chips("capacity", 5));
+        charger.setItem(2, chips("speed", 5));
+        charger.setItem(3, chips("efficiency", 5));
+        check("wireless_chips", charger.range() == 48 && charger.capacity() == 250_000_000 && charger.rate() == 100_000);
+        charger.setEnergy(0);
+        check("wireless_empty_charges_nothing", charger.charge(player) == 0);
+        var block = com.itmecasey.arcdriller.block.WirelessChargerBlock.STATUS;
+        com.itmecasey.arcdriller.block.WirelessChargerBlockEntity.serverTick(level, pos, level.getBlockState(pos), charger);
+        check("wireless_no_power_state", level.getBlockState(pos).getValue(block) == com.itmecasey.arcdriller.block.WirelessChargerBlock.Status.NO_POWER);
+        charger.setEnergy(charger.capacity());
+        com.itmecasey.arcdriller.block.WirelessChargerBlockEntity.serverTick(level, pos, level.getBlockState(pos), charger);
+        BlockState full = level.getBlockState(pos);
+        check("wireless_idle_full", full.getValue(block) == com.itmecasey.arcdriller.block.WirelessChargerBlock.Status.IDLE
+                && full.getValue(com.itmecasey.arcdriller.block.WirelessChargerBlock.CHARGE) == 4);
+        player.getInventory().clearContent();
+    }
+
     private static void settings(ServerLevel level, ServerPlayer player, BlockPos target) {
         player.getInventory().clearContent();
         ItemStack open = new ItemStack(ModContent.DRILL);
@@ -325,7 +399,7 @@ public final class SelfTest {
             }
         }
         // 16 parts, 3 assemblies, the drill and a chip for each of the 10 augments
-        check("assembly_recipe_count_" + count, count == 30);
+        check("assembly_recipe_count_" + count, count == 32);
         check("chips_stack_to_their_levels", new ItemStack(BuiltInRegistries.ITEM.get(ModContent.id("speed_upgrade"))).getMaxStackSize() == 5
                 && new ItemStack(BuiltInRegistries.ITEM.get(ModContent.id("silk_touch_upgrade"))).getMaxStackSize() == 1);
         check("assembly_recipes_build " + wrong, wrong.isEmpty());

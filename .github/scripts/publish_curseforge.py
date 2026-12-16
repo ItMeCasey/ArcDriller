@@ -71,7 +71,7 @@ def main():
         sys.exit("PROJECT_ID is 0: create the CurseForge project and put its id in this script first")
 
     for jar, loader, mc, ids in uploads:
-        projects = [{"slug": "barely-core", "type": "requiredDependency"}]
+        projects = [{"slug": "barely-core", "type": "requiredDependency"}, {"slug": "arc-effects", "type": "requiredDependency"}]
         if loader == "fabric":
             projects.append({"slug": "fabric-api", "type": "requiredDependency"})
         metadata = json.dumps({

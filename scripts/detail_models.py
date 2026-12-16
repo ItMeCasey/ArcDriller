@@ -36,6 +36,7 @@ MATERIALS = {
     "cell_2": ((110, 255, 110), 8, "soft", False),
     "cell_3": ((205, 130, 255), 8, "soft", False),
     "cell_4": ((255, 90, 80), 8, "soft", False),
+    "off": ((44, 58, 66), 3, "soft", False),
 }
 
 
@@ -393,6 +394,79 @@ def generator(lit):
     for y in (3.8, 5.0, 6.2):
         e.append(box([5, y, 15], [11, y + 0.6, 15.2], "gold"))
     return e
+
+
+# ---- the wireless charger: a tesla coil on the dock's plinth
+
+def ring(y0, y1, radius, material, glows=False):
+    """octagon() turned upright: a rounded collar around the vertical axis."""
+    out = []
+    for e in octagon(y0, y1, radius, material, glows):
+        a, b = e["from"], e["to"]
+        out.append(box([a[0], a[2], a[1]], [b[0], b[2], b[1]], material, glows))
+    return out
+
+
+def wireless(status):
+    """One model per status; the gauge bars are separate parts."""
+    on = status == "charging"
+
+    def lit(material):
+        return (material, True) if on else ("off", False)
+
+    e = [box([0.25, 0, 0.25], [15.75, 0.5, 15.75], "black"), box([0, 0.5, 0], [16, 1.6, 16], "metal"),
+         box([0.6, 1.6, 0.6], [15.4, 2, 15.4], "dark")]
+    for x in (0, 13.6):
+        for z in (0, 13.6):
+            e.append(box([x, 1.6, z], [x + 2.4, 2.3, z + 2.4], "trim"))
+    e += [box([1.2, 2, 1.2], [14.8, 6.2, 14.8], "metal"), box([1, 6.2, 1], [15, 6.9, 15], "trim")]
+    e += [box([2.6, 2.7, 0.75], [13.4, 5.9, 1.2], "black"),
+          box([2.2, 5.6, 0.4], [13.8, 6.2, 1.2], "trim"), box([2.2, 2.2, 0.4], [13.8, 2.9, 1.2], "trim"),
+          box([13.1, 2.9, 0.4], [13.8, 5.6, 1.2], "trim"), box([2.2, 2.9, 0.4], [2.9, 5.6, 1.2], "trim")]
+    for level in range(1, 5):
+        x = 13.0 - level * 1.45
+        e.append(box([x, 3.25, 0.55], [x + 1.05, 5.25, 0.75], "off"))
+    red = status != "idle"
+    e.append(box([4.9, 3.3, 0.45], [5.6, 5.2, 0.75], "lamp" if red else "off", red))
+    e.append(box([3.4, 3.3, 0.45], [4.1, 5.2, 0.75], "off" if red else "cyan", not red))
+    for y in (2.9, 3.8, 4.7):
+        for x in (14.8, 0.95):
+            e.append(box([x, y, 6.5], [x + 0.25, y + 0.45, 9.5], "gold"))
+    e.append(box([3.4, 6.9, 3.4], [12.6, 7.4, 12.6], "dark"))
+    for x in (1.5, 12.3):
+        for z in (1.5, 12.3):
+            cx, cz = x + 1.1, z + 1.1
+            e.append(box([x, 6.9, z], [x + 2.2, 9.6, z + 2.2], "bronze"))
+            e.append(box([x - 0.15, 7.7, z - 0.15], [x + 2.35, 8.2, z + 2.35], "copper"))
+            e.append(box([x - 0.15, 8.6, z - 0.15], [x + 2.35, 9.1, z + 2.35], "copper"))
+            material, glows = lit("cyan")
+            e.append(box([cx - 0.55, 9.6, cz - 0.55], [cx + 0.55, 10.2, cz + 0.55], material, glows))
+    material, glows = lit("cyan")
+    e += ring(7.4, 8.1, 3.4, "trim")
+    e.append(box([6.6, 8.1, 6.6], [9.4, 12.2, 9.4], material, glows))
+    for i in range(5):
+        y = 8.35 + i * 0.78
+        e += ring(y, y + 0.42, 2.25, "copper")
+    for x, z in ((5.45, 5.45), (10.05, 5.45), (5.45, 10.05), (10.05, 10.05)):
+        e.append(box([x, 8.1, z], [x + 0.5, 12.2, z + 0.5], "steel"))
+    e += ring(12.2, 12.8, 3.2, "bronze")
+    e += ring(12.8, 14.0, 4.5, "steel")
+    e += ring(13.1, 13.7, 4.62, "hazard")
+    material, glows = lit("violet")
+    e += ring(14.0, 15.3, 2.0, material, glows)
+    material, glows = lit("white")
+    e.append(box([7.15, 15.3, 7.15], [8.85, 16, 8.85], material, glows))
+    for x, z in ((3.9, 7.6), (11.5, 7.6), (7.6, 3.9), (7.6, 11.5)):
+        e.append(box([x, 14.0, z], [x + 0.6, 15.0, z + 0.6], "trim"))
+    return e
+
+
+def wireless_parts():
+    models = {f"wireless_charger_{status}": wireless(status) for status in ("idle", "charging", "no_power")}
+    for level in range(1, 5):
+        x = 13.0 - level * 1.45
+        models[f"wireless_bar_{level}"] = [box([x, 3.25, 0.45], [x + 1.05, 5.25, 0.75], "cyan", True)]
+    return models
 
 
 # ---- augments: extra pieces stacked on the drill, one model per augment and tier

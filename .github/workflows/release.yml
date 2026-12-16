@@ -40,7 +40,9 @@ jobs:
     if: needs.plan.outputs.any == 'true'
     runs-on: ubuntu-latest
     strategy:
-      fail-fast: true
+      fail-fast: false
+      # Maven Central answers 429 when every build starts at once
+      max-parallel: 4
       matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     env:
       IMC_MAVEN_USER: ${{ secrets.IMC_MAVEN_USER }}
@@ -51,6 +53,11 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
+      - name: Gradle settings for CI (plugins and libraries come from our Maven first)
+        working-directory: .
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/scripts/mirror.init.gradle ~/.gradle/init.d/
       - name: Check the version
         run: |
           version=$(sed -n 's/^mod_version=//p' ${{ matrix.module }}/gradle.properties)
@@ -61,7 +68,11 @@ jobs:
         working-directory: ${{ matrix.module }}
         run: |
           chmod +x gradlew
-          ./gradlew build --no-daemon
+          for attempt in 1 2 3 4; do
+            ./gradlew build --no-daemon && break
+            [ "$attempt" = 4 ] && exit 1
+            sleep $((attempt * 60))
+          done
           mkdir -p ../dist
           cp build/libs/arcdriller-*.jar ../dist/
           mkdir -p run; echo "eula=true" > run/eula.txt
