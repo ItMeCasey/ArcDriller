@@ -105,6 +105,9 @@ public final class ModContent {
     public static final GeneratorBlock GENERATOR;
     public static final BlockEntityType<GeneratorBlockEntity> GENERATOR_ENTITY;
 
+    public static final com.itmecasey.arcdriller.block.WirelessChargerBlock WIRELESS;
+    public static final BlockEntityType<com.itmecasey.arcdriller.block.WirelessChargerBlockEntity> WIRELESS_ENTITY;
+
     static {
         DRILL = LoaderHooks.drillFactory.apply(itemProps("arc_drill").stacksTo(1)
                 .component(DataComponents.USE_EFFECTS, new UseEffects(true, true, 1.0F)));
@@ -130,6 +133,13 @@ public final class ModContent {
                 .lightLevel(state -> state.getValue(GeneratorBlock.LIT) ? 10 : 0));
         ITEMS.put("generator", new BlockItem(GENERATOR, itemProps("generator").useBlockDescriptionPrefix()));
         GENERATOR_ENTITY = new BlockEntityType<>(GeneratorBlockEntity::new, Set.of(GENERATOR));
+        WIRELESS = new com.itmecasey.arcdriller.block.WirelessChargerBlock(BlockBehaviour.Properties.of()
+                .setId(ResourceKey.create(Registries.BLOCK, id("wireless_charger")))
+                .mapColor(MapColor.METAL).strength(3.0F, 6.0F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()
+                .lightLevel(state -> state.getValue(com.itmecasey.arcdriller.block.WirelessChargerBlock.STATUS)
+                        == com.itmecasey.arcdriller.block.WirelessChargerBlock.Status.CHARGING ? 12 : 0));
+        ITEMS.put("wireless_charger", new BlockItem(WIRELESS, itemProps("wireless_charger").useBlockDescriptionPrefix()));
+        WIRELESS_ENTITY = new BlockEntityType<>(com.itmecasey.arcdriller.block.WirelessChargerBlockEntity::new, Set.of(WIRELESS));
         for (String name : new String[] {"copper_coil", "quartz_lens", "insulated_casing", "arc_exciter", "flux_resonator",
                 "capacitor_bank_cell", "singularity_lens", "cryo_coil", "drill_chassis", "pistol_grip", "trigger_assembly", "power_conduit", "control_board",
                 "emitter_barrel", "focusing_prongs", "emitter_head", "grip_assembly", "power_pack"}) {
@@ -138,6 +148,7 @@ public final class ModContent {
         // a stack of chips is one level a chip
         TIERED_AUGMENTS.forEach(augment -> chip(augment, 5));
         SINGLE_AUGMENTS.forEach(augment -> chip(augment, 1));
+        chip("parallel", WirelessRules.MAX_PARALLEL_CHIPS);
     }
 
     private ModContent() {

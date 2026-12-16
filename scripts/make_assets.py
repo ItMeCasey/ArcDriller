@@ -131,6 +131,36 @@ def generator_models():
     write(RES / f"assets/{MOD}/items/generator.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/generator"}})
 
 
+def wireless_models():
+    name = "wireless_charger"
+    atlas, models = detail_models.bake(detail_models.wireless_parts())
+    atlas.save(ASSETS / f"textures/block/{name}.png")
+    texture = f"{MOD}:block/{name}"
+    for model_name, elements in models.items():
+        model = {"textures": {"atlas": texture, "particle": texture}, "elements": elements}
+        if "bar" not in model_name:
+            model["parent"] = "minecraft:block/block"
+        write(ASSETS / f"models/block/{model_name}.json", model)
+    parts = []
+    for facing, turn in (("north", 0), ("east", 90), ("south", 180), ("west", 270)):
+        def part(model, **when):
+            apply = {"model": f"{MOD}:block/{model}"}
+            if turn:
+                apply["y"] = turn
+            parts.append({"when": {"facing": facing, **when}, "apply": apply})
+        for status in ("idle", "charging", "no_power"):
+            part(f"{name}_{status}", status=status)
+        for level in range(1, 5):
+            part(f"wireless_bar_{level}", charge="|".join(str(v) for v in range(level, 5)))
+    write(ASSETS / f"blockstates/{name}.json", {"multipart": parts})
+    write(RES / f"assets/{MOD}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{MOD}:block/{name}_idle"}})
+    write(RES / f"data/{MOD}/loot_table/blocks/{name}.json", {
+        "type": "minecraft:block",
+        "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
+                   "entries": [{"type": "minecraft:item", "name": f"{MOD}:{name}"}]}],
+        "random_sequence": f"{MOD}:blocks/{name}"})
+
+
 def dock_models():
     atlas, models = detail_models.bake({"charging_station": detail_models.dock(), **detail_models.dock_parts()})
     atlas.save(ASSETS / "textures/block/charging_station.png")
@@ -195,6 +225,8 @@ drill_model()
 dock_models()
 table_model()
 generator_models()
+wireless_models()
+item("parallel_upgrade", "minecraft:item/generated", f"{MOD}:item/parallel_upgrade")
 write(RES / f"assets/{MOD}/items/charging_station.json",
       {"model": {"type": "minecraft:model", "model": f"{MOD}:block/charging_station"}})
 
@@ -226,7 +258,11 @@ write(ASSETS / "lang/en_us.json", {
     "block.arcdriller.charging_station": "Charging Station",
     "block.arcdriller.assembly_table": "Assembly Table",
     "block.arcdriller.generator": "Arc Generator",
+    "block.arcdriller.wireless_charger": "Arc Wireless Charger",
+    "item.arcdriller.parallel_upgrade": "Parallel Upgrade",
     "gui.arcdriller.rate": "%s FE/t",
+    "gui.arcdriller.charging_items": "Items: %s",
+    "gui.arcdriller.charger_range": "Range: %s",
     "gui.arcdriller.eject": "Eject",
     "gui.arcdriller.fuel": "Arc Generator Fuel",
     "item.arcdriller.copper_coil": "Copper Coil",
@@ -337,6 +373,9 @@ def assembly_recipes():
     for augment, ingredients in own.items():
         core = "cryo_coil" if augment in cooled else "singularity_lens"
         assembly(f"{augment}_upgrade", "upgrade", (1, "control_board"), (4, redstone), (1, core), *ingredients)
+    assembly("wireless_charger", "assembly", (1, "insulated_casing"), (4, "copper_coil"), (1, "arc_exciter"), (1, "flux_resonator"),
+             (2, "capacitor_bank_cell"), (1, "control_board"))
+    assembly("parallel_upgrade", "upgrade", (1, "control_board"), (4, redstone), (1, "cryo_coil"), (3, "power_conduit"))
     assembly("silk_touch_upgrade", "upgrade", (1, "control_board"), (1, "quartz_lens"), (4, m + "feather"), (2, m + "emerald"))
     assembly("auto_smelt_upgrade", "upgrade", (1, "control_board"), (1, m + "blast_furnace"), (2, m + "blaze_rod"),
              (2, m + "magma_cream"))
@@ -349,4 +388,4 @@ write(RES / f"data/{MOD}/loot_table/blocks/charging_station.json", {
     "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"},
                "entries": [{"type": "minecraft:item", "name": f"{MOD}:charging_station"}]}],
     "random_sequence": f"{MOD}:blocks/charging_station"})
-write(COMMON / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:charging_station", f"{MOD}:assembly_table", f"{MOD}:generator"]})
+write(COMMON / "data/minecraft/tags/block/mineable/pickaxe.json", {"values": [f"{MOD}:charging_station", f"{MOD}:assembly_table", f"{MOD}:generator", f"{MOD}:wireless_charger"]})

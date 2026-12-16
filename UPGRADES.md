@@ -59,3 +59,16 @@ Coal, 1600 furnace ticks, gives 160,000 FE bare. A lava bucket leaves the bucket
 Recipe (crafting table): iron ingots in the corners, redstone above and below, copper ingots left and right, a furnace
 in the middle.
 
+## Arc Wireless Charger
+
+Charges the items of every player in range: armor first (worn first), then weapons and Arc tools, then Battery Packs, then
+anything else that takes FE. Arc items charge from anywhere in the inventory; another mod's item charges while it is held.
+It takes in up to 100,000 FE/tick. Chips go in its own five slots. Built on the Assembly Table.
+
+| Chip | 0 | I | II | III | IV | V |
+|---|---|---|---|---|---|---|
+| Range: blocks | 8 | 12 | 16 | 24 | 32 | 48 |
+| Capacity: FE stored | 5,000,000 | 10,000,000 | 25,000,000 | 50,000,000 | 100,000,000 | 250,000,000 |
+| Speed: FE a tick into each item | 5,000 | 10,000 | 25,000 | 50,000 | 75,000 | 100,000 |
+| Efficiency: FE lost in the air | 25% | 20% | 15% | 10% | 5% | 0% |
+| Parallel: items at once, per player | 1 | 2 | 3 | 4 | 5 | |
