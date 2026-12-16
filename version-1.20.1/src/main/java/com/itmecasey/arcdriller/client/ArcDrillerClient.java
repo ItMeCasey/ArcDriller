@@ -17,5 +17,6 @@ public final class ArcDrillerClient {
         BarelyCoreClient.blockEntityRenderer(() -> ModContent.STATION_ENTITY, context -> new DockRenderer());
         ChargingStationBlockEntity.clientTick = MachineSounds::dock;
         BarelyCoreClient.tick(minecraft -> MachineSounds.tick());
+        ArcBeams.install();
     }
 }

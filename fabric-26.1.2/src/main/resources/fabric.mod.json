@@ -17,6 +17,7 @@
   "accessWidener": "arcdriller.accesswidener",
   "mixins": ["arcdriller.mixins.json"],
   "depends": {
+    "arceffects": ">=2026.12.1",
     "fabricloader": ">=0.20.1",
     "minecraft": "~${minecraft}",
     "java": ">=25",

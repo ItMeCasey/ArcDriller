@@ -116,6 +116,7 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 dependencies {
+    implementation 'com.itmecasey:arceffects:1.21.1-forge-2026.12.1'
     implementation 'com.itmecasey:barelycore:1.21.1-forge-2026.12.3'
     compileOnly 'com.itmecasey:bei-api:1.21.1-forge-2026.11.7'
     compileOnly 'com.itmecasey:smwti-api:1.21.1-forge-2026.11.2'

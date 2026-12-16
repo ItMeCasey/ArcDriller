@@ -28,6 +28,10 @@ public final class ReturningItems {
         }
         MachineSounds.pops(payload.pos(), payload.blocks(),
                 minecraft.level.getEntity(payload.playerId()) instanceof Player player ? MachineSounds.volume(player) : 1.0F);
+        if (BeamRenderer.external) {
+            BeamRenderer.externalItems.accept(payload);
+            return;
+        }
         double now = minecraft.level.getGameTime();
         for (int i = 0; i < payload.drops().size(); i++) {
             // stagger several drops so they string out along the stream

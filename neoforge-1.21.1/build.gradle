@@ -106,6 +106,7 @@ repositories {
     }
 }
 dependencies {
+    implementation 'com.itmecasey:arceffects:1.21.1-neoforge-2026.12.1'
     implementation 'com.itmecasey:barelycore:1.21.1-neoforge-2026.12.3'
     // optional in-world info, like the viewers below
     compileOnly 'com.itmecasey:smwti-api:1.21.1-neoforge-2026.11.2'

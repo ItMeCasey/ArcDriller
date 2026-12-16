@@ -121,6 +121,7 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 dependencies {
+    implementation fg.deobf('com.itmecasey:arceffects:1.20.1-forge-2026.12.1')
     implementation fg.deobf('com.itmecasey:barelycore:1.20.1-forge-2026.12.3')
     compileOnly fg.deobf('com.itmecasey:bei-api:1.20.1-forge-2026.11.7')
     compileOnly fg.deobf('com.itmecasey:smwti-api:1.20.1-forge-2026.11.2')

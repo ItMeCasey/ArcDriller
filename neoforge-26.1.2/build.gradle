@@ -104,6 +104,7 @@ repositories {
     }
 }
 dependencies {
+    implementation 'com.itmecasey:arceffects:26.1.2-neoforge-2026.12.1'
     implementation 'com.itmecasey:barelycore:26.1.2-neoforge-2026.12.3'
     // optional in-world info, like the viewers below
     compileOnly 'curse.maven:jade-324717:8755115'

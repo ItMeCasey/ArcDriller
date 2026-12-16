@@ -39,3 +39,10 @@ mandatory = false
 versionRange = "[2026.12.12,)"
 ordering = "BEFORE"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="arceffects"
+    mandatory=true
+    versionRange="[2026.12.1,)"
+    ordering="AFTER"
+    side="BOTH"

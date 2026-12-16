@@ -45,6 +45,12 @@ public final class BeamRenderer {
     /** More bolts than this turn into a solid sheet. */
     private static final int MAX_SIDE_BOLTS = 14;
 
+    /** Set where the drill's beam and returning items are drawn by Arc Effects instead. Addon layers are drawn either way. */
+    public static boolean external;
+    /** Takes a harvest's returning items while {@link #external} is set. */
+    public static java.util.function.Consumer<com.itmecasey.arcdriller.net.HarvestPayload> externalItems = payload -> {
+    };
+
     private BeamRenderer() {
     }
 
@@ -54,6 +60,9 @@ public final class BeamRenderer {
             return;
         }
         double time = minecraft.level.getGameTime() + partialTick;
+        if (external) {
+            return;
+        }
         for (Player player : minecraft.level.players()) {
             BlockHitResult block = target(player, partialTick);
             if (block == null) {
