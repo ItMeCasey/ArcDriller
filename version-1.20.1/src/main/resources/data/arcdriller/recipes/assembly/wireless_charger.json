@@ -1,0 +1,46 @@
+{
+  "type": "arcdriller:assembly",
+  "category": "assembly",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "arcdriller:insulated_casing"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:copper_coil"
+      },
+      "count": 4
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:arc_exciter"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:flux_resonator"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:capacitor_bank_cell"
+      },
+      "count": 2
+    },
+    {
+      "ingredient": {
+        "item": "arcdriller:control_board"
+      },
+      "count": 1
+    }
+  ],
+  "result": {
+    "item": "arcdriller:wireless_charger",
+    "count": 1
+  }
+}
