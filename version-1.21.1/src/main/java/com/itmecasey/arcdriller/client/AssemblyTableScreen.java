@@ -1,6 +1,8 @@
 package com.itmecasey.arcdriller.client;
 
+import com.itmecasey.arcdriller.Augments;
 import com.itmecasey.arcdriller.ModContent;
+import com.itmecasey.arcdriller.item.ArcTool;
 import com.itmecasey.arcdriller.compat.AssemblyPages;
 import com.itmecasey.arcdriller.menu.AssemblyTableMenu;
 import com.itmecasey.arcdriller.net.BuildPayload;
@@ -165,7 +167,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
 
     /** A faded chip in each empty augment slot says what belongs there. */
     private void drawEmptyChips(Canvas canvas) {
-        for (int i = 0; i < AssemblyTableMenu.AUGMENTS.size(); i++) {
+        for (int i = 0; i < menu.augments().size(); i++) {
             Slot slot = menu.slots.get(AssemblyTableMenu.FIRST_CHIP + i);
             if (!slot.hasItem()) {
                 int x = panelLeft() + slot.x;
@@ -177,14 +179,14 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
         }
     }
 
-    private static ItemStack chip(int index) {
-        return new ItemStack(ModContent.items().get(AssemblyTableMenu.AUGMENTS.get(index) + "_upgrade"));
+    private ItemStack chip(int index) {
+        return new ItemStack(Augments.chip(menu.augments().get(index)));
     }
 
     @Override
     protected void renderSlot(GuiGraphics graphics, Slot slot) {
         int index = menu.slots.indexOf(slot);
-        boolean chip = index >= AssemblyTableMenu.FIRST_CHIP && index < AssemblyTableMenu.FIRST_CHIP + AssemblyTableMenu.AUGMENTS.size();
+        boolean chip = index >= AssemblyTableMenu.FIRST_CHIP && index < AssemblyTableMenu.FIRST_CHIP + menu.augments().size();
         if (!chip || !slot.hasItem()) {
             super.renderSlot(graphics, slot);
             return;
@@ -202,10 +204,9 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         super.renderBg(graphics, partialTick, mouseX, mouseY);
         ItemStack drill = menu.slots.get(AssemblyTableMenu.DRILL_SLOT).getItem();
-        if (menu.upgrading() && !drill.isEmpty()) {
-            // the drill as held, with every augment on it, drawn large (the marker picks the large models)
-            ItemStack preview = drill.copy();
-            preview.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1));
+        ItemStack preview = drill.getItem() instanceof ArcTool tool ? tool.previewStack(drill) : null;
+        if (menu.upgrading() && preview != null) {
+            // the tool as held, with every augment on it, drawn large
             graphics.pose().pushPose();
             graphics.pose().translate(panelLeft() + 88, panelTop() + 74, 0);
                         graphics.renderItem(preview, -8, -8);
@@ -217,7 +218,7 @@ public class AssemblyTableScreen extends CoreContainerScreen<AssemblyTableMenu> 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         Canvas canvas = Canvas.of(graphics);
-        for (int i = 0; menu.upgrading() && i < AssemblyTableMenu.AUGMENTS.size(); i++) {
+        for (int i = 0; menu.upgrading() && i < menu.augments().size(); i++) {
             Slot slot = menu.slots.get(AssemblyTableMenu.FIRST_CHIP + i);
             int x = panelLeft() + slot.x;
             int y = panelTop() + slot.y;

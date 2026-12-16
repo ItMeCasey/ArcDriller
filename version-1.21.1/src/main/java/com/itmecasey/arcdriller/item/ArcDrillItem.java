@@ -23,7 +23,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /** The handheld drill. Holding use mines the block in front of the player with stored FE. */
-public class ArcDrillItem extends Item {
+public class ArcDrillItem extends Item implements ArcTool {
     public ArcDrillItem(Properties properties) {
         super(properties);
     }
@@ -51,9 +51,50 @@ public class ArcDrillItem extends Item {
         return stack.getOrDefault(ModContent.SETTINGS, DrillSettings.DEFAULT);
     }
 
-    /** How much a drill or battery pack can hold. */
+    /** How much a drill, another tool or a battery pack can hold. */
     public static int capacity(ItemStack stack) {
-        return stack.getItem() instanceof BatteryPackItem battery ? battery.capacity() : upgrades(stack).capacity();
+        if (stack.getItem() instanceof BatteryPackItem battery) {
+            return battery.capacity();
+        }
+        return stack.getItem() instanceof ArcTool tool ? tool.toolCapacity(stack) : upgrades(stack).capacity();
+    }
+
+    /** The augments in chip slot order. */
+    public static final List<String> SLOTS = List.of("speed", "capacity", "efficiency", "fortune", "width", "height",
+            "depth", "range", "silk_touch", "auto_smelt");
+
+    @Override
+    public List<String> augmentSlots() {
+        return SLOTS;
+    }
+
+    @Override
+    public Map<String, Integer> fittedAugments(ItemStack stack) {
+        return stack.getOrDefault(ModContent.AUGMENTS, Map.of());
+    }
+
+    @Override
+    public void applyAugments(ItemStack stack, Map<String, Integer> augments, net.minecraft.core.HolderLookup.Provider registries) {
+        setAugments(stack, augments);
+    }
+
+    @Override
+    public int toolCapacity(ItemStack stack) {
+        return upgrades(stack).capacity();
+    }
+
+    /** Silk Touch and Fortune exclude each other. */
+    @Override
+    public boolean conflicts(String augment, String other) {
+        return augment.equals("silk_touch") && other.equals("fortune") || augment.equals("fortune") && other.equals("silk_touch");
+    }
+
+    /** The drill as held, with every augment on it; the marker picks the large models. */
+    @Override
+    public ItemStack previewStack(ItemStack stack) {
+        ItemStack preview = stack.copy();
+        preview.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1));
+        return preview;
     }
 
     public static void setEnergy(ItemStack stack, int energy) {

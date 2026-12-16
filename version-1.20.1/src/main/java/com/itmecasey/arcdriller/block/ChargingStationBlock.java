@@ -95,7 +95,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         ItemStack stack = player.getItemInHand(hand);
         boolean empty = !state.getValue(DOCKED) && state.getValue(BATTERY) == 0;
-        if (empty && (stack.is(ModContent.DRILL) || stack.getItem() instanceof BatteryPackItem)) {
+        if (empty && (stack.getItem() instanceof com.itmecasey.arcdriller.item.ArcTool || stack.getItem() instanceof BatteryPackItem)) {
             if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ChargingStationBlockEntity station) {
                 station.dock(stack.split(1));
             }

@@ -100,7 +100,7 @@ public class ChargingStationBlock extends BaseEntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(ModContent.DRILL) && !(stack.getItem() instanceof BatteryPackItem) || state.getValue(DOCKED) || state.getValue(BATTERY) > 0) {
+        if (!(stack.getItem() instanceof com.itmecasey.arcdriller.item.ArcTool) && !(stack.getItem() instanceof BatteryPackItem) || state.getValue(DOCKED) || state.getValue(BATTERY) > 0) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ChargingStationBlockEntity station) {

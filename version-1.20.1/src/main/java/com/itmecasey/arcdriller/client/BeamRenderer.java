@@ -44,6 +44,15 @@ public final class BeamRenderer {
     /** More bolts than this turn into a solid sheet. */
     private static final int MAX_SIDE_BOLTS = 14;
 
+    /** An addon's beam, drawn each frame with the drill's, into the same buffers. */
+    @FunctionalInterface
+    public interface Layer {
+        void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers, Vec3 camera, float partialTick);
+    }
+
+    /** What an addon adds, once, while it starts on the client. */
+    public static final List<Layer> LAYERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     private BeamRenderer() {
     }
 
@@ -51,6 +60,9 @@ public final class BeamRenderer {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;
+        }
+        for (Layer layer : LAYERS) {
+            layer.render(poseStack, buffers, camera, partialTick);
         }
         double time = minecraft.level.getGameTime() + partialTick;
         for (Player player : minecraft.level.players()) {
@@ -218,10 +230,15 @@ public final class BeamRenderer {
     }
 
     /** Where the drill's emitter is in the world. The held item is drawn separately, so this is matched by eye. */
-    private static Vec3 muzzle(Player player, float partialTick) {
+    public static Vec3 muzzle(Player player, float partialTick) {
+        return muzzle(player, player.getUsedItemHand(), partialTick);
+    }
+
+    /** The same for the item in a given hand, which a shot that is not held down needs. */
+    public static Vec3 muzzle(Player player, InteractionHand hand, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean firstPerson = player == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
-        HumanoidArm arm = player.getUsedItemHand() == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
+        HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
         double sign = arm == HumanoidArm.RIGHT ? 1.0 : -1.0;
         Vec3 look = player.getViewVector(partialTick);
         float yaw = player.getViewYRot(partialTick) * ((float) Math.PI / 180.0F);
@@ -236,7 +253,7 @@ public final class BeamRenderer {
         return eye.add(look.scale(0.995)).add(right.scale(0.56 * sign * spread)).add(up.scale(-0.395 * spread));
     }
 
-    private static Vec local(Vec3 world, Vec3 camera) {
+    public static Vec local(Vec3 world, Vec3 camera) {
         return new Vec(world.x - camera.x, world.y - camera.y, world.z - camera.z);
     }
 }

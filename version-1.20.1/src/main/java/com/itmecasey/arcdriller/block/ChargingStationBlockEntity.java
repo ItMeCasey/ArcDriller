@@ -59,6 +59,10 @@ public class ChargingStationBlockEntity extends BlockEntity {
     private void changed() {
         setChanged();
         refresh(false);
+        // the block state may not change when one tool replaces another, so tell clients what is docked
+        if (level != null && !level.isClientSide()) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
     }
 
     /** Puts what the dock shows (drill, gauge, lamps and arcs) into the block state, which clients already receive. */
@@ -89,6 +93,17 @@ public class ChargingStationBlockEntity extends BlockEntity {
             station.setChanged();
         }
         station.refresh(moved > 0);
+    }
+
+    /** Clients get what is docked, so the dock can show the tool that is in it. */
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
     }
 
     /** Drops the docked drill when the block goes. */

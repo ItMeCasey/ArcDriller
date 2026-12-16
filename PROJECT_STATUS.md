@@ -47,6 +47,7 @@ Spend: ElevenLabs sound effects, 82 credits
 - [x] ModJS global with docs and tests (w:4)
 - [x] KubeJS support: datapack recipes and a helper script; no 26.3 KubeJS build to run it against (w:2)
 - [x] Addon support on 26.3: other handhelds can use the Assembly Table, Charging Station, chips and beam renderer (2026.12.6) (w:3)
+- [~] Addon support on 1.21.1 and 1.20.1 (2026.12.8): code done, all five builds pass unit tests and self test locally; not committed or released, not checked in a client (w:3)
 
 ## Ports
 - [x] Move to Barely Core 2026.12.3 (w:2)

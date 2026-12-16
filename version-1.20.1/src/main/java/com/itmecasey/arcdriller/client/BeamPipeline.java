@@ -26,6 +26,7 @@ public final class BeamPipeline {
         }
     }
 
+    /** The render type beams are drawn with; an addon's beam uses it too. */
     public static final RenderType TYPE = States.create();
 
     private BeamPipeline() {

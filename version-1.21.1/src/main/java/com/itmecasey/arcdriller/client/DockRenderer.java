@@ -5,6 +5,7 @@ import com.itmecasey.arcdriller.beam.BeamMath;
 import com.itmecasey.arcdriller.beam.Vec;
 import com.itmecasey.arcdriller.block.ChargingStationBlock;
 import com.itmecasey.arcdriller.block.ChargingStationBlockEntity;
+import com.itmecasey.arcdriller.item.ArcTool;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.List;
@@ -39,8 +40,14 @@ public final class DockRenderer implements BlockEntityRenderer<ChargingStationBl
         // emitter to the front, rear resting higher against the back stop
         poseStack.translate(0.0F, 9.2F / 16.0F, -1.0F / 16.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(-14.0F));
-        poseStack.scale(0.85F, 0.85F, 0.85F);
-        Minecraft.getInstance().getItemRenderer().renderStatic(drill, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY,
+        // the drill is drawn as the plain drill; another tool, such as the rifle, is drawn as it is, with its chips
+        ItemStack docked = station.drill();
+        ItemStack shown = docked.getItem() instanceof ArcTool && !docked.is(ModContent.DRILL) ? docked : drill;
+        float scale = shown.getItem() instanceof ArcTool tool ? tool.dockScale() : 0.85F;
+        float shift = shown.getItem() instanceof ArcTool tool ? tool.dockShift() : 0.0F;
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(0.0F, 0.0F, -shift / 16.0F);
+        Minecraft.getInstance().getItemRenderer().renderStatic(shown, ItemDisplayContext.NONE, light, OverlayTexture.NO_OVERLAY,
                 poseStack, buffers, station.getLevel(), 0);
         poseStack.popPose();
 

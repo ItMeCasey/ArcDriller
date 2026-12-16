@@ -10,11 +10,11 @@ import java.util.function.DoubleUnaryOperator;
  * Additive, soft-edged quads that always face the camera. All points are relative to the camera, so the camera is at the
  * origin. Colors are 0xRRGGBB; brightness fades to nothing at the edges.
  */
-final class BeamQuads {
+public final class BeamQuads {
     private final PoseStack.Pose pose;
     private final VertexConsumer buffer;
 
-    BeamQuads(PoseStack.Pose pose, VertexConsumer buffer) {
+    public BeamQuads(PoseStack.Pose pose, VertexConsumer buffer) {
         this.pose = pose;
         this.buffer = buffer;
     }
@@ -26,7 +26,7 @@ final class BeamQuads {
      * @param alpha  brightness at t
      * @param toward how far to pull the ribbon toward the camera, so a thin core sorts in front of its own halo
      */
-    void ribbon(List<Vec> points, int rgb, DoubleUnaryOperator width, DoubleUnaryOperator alpha, double toward) {
+    public void ribbon(List<Vec> points, int rgb, DoubleUnaryOperator width, DoubleUnaryOperator alpha, double toward) {
         int count = points.size();
         Vec[] center = new Vec[count];
         Vec[] side = new Vec[count];
@@ -52,7 +52,7 @@ final class BeamQuads {
      * A jagged bolt, drawn segment by segment so sharp corners neither pinch nor tear. Segments overlap a little, which
      * leaves a bright knot at each kink.
      */
-    void streak(List<Vec> points, int rgb, DoubleUnaryOperator width, double alpha, double toward) {
+    public void streak(List<Vec> points, int rgb, DoubleUnaryOperator width, double alpha, double toward) {
         int count = points.size();
         int bright = channel(alpha);
         for (int i = 0; i < count - 1; i++) {
@@ -74,7 +74,7 @@ final class BeamQuads {
     }
 
     /** A soft round glow. */
-    void glow(Vec at, int rgb, double radius, double alpha) {
+    public void glow(Vec at, int rgb, double radius, double alpha) {
         Vec toCamera = at.scale(-1).normalize();
         Vec helper = Math.abs(toCamera.y()) > 0.95 ? new Vec(1, 0, 0) : new Vec(0, 1, 0);
         Vec right = toCamera.cross(helper).normalize().scale(radius);

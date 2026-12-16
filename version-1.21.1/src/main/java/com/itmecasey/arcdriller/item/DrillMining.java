@@ -149,9 +149,9 @@ public final class DrillMining {
     }
 
     /** Moves energy from carried battery packs into the drill, so it stays full while they last. */
-    private static void refill(ServerPlayer player, ItemStack drill) {
+    public static void refill(ServerPlayer player, ItemStack drill) {
         int energy = ArcDrillItem.energy(drill);
-        int wanted = Math.min(DrillRules.BATTERY_RATE, ArcDrillItem.upgrades(drill).capacity() - energy);
+        int wanted = Math.min(DrillRules.BATTERY_RATE, ArcDrillItem.capacity(drill) - energy);
         Inventory inventory = player.getInventory();
         int taken = 0;
         for (int slot = 0; slot < inventory.getContainerSize() && taken < wanted; slot++) {
