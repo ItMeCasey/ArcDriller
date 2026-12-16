@@ -1,0 +1,61 @@
+{
+  "id": "arcdriller",
+  "name": "Arc Driller",
+  "curseforge": {
+    "project_id": 1876050,
+    "requires": [
+      "barely-core"
+    ],
+    "requires_by_loader": {
+      "fabric": [
+        "fabric-api"
+      ]
+    }
+  },
+  "selftest": {
+    "task": "runGameTestServer",
+    "args": [
+      "-PdevTools"
+    ],
+    "modules": {
+      "fabric-1.21.1": {
+        "task": "runSelfTest"
+      },
+      "fabric-1.20.1": {
+        "task": "runSelfTest"
+      },
+      "neoforge-1.21.1": {
+        "task": "runSelfTest"
+      },
+      "neoforge-1.20.1": {
+        "task": "runSelfTest"
+      },
+      "fabric-26.1.2": {
+        "task": "runSelfTest"
+      },
+      "fabric-26.2": {
+        "task": "runSelfTest"
+      },
+      "fabric-26.3": {
+        "task": "runSelfTest"
+      },
+      "fabric-26.4": {
+        "task": "runSelfTest"
+      },
+      "forge-1.21.1": {
+        "task": "runServer",
+        "args": [
+          "-PselfTest",
+          "-PdevTools"
+        ]
+      },
+      "forge-1.20.1": {
+        "task": "runServer",
+        "args": [
+          "-PselfTest",
+          "-PdevTools"
+        ]
+      }
+    }
+  }
+}
