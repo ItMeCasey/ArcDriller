@@ -1,5 +1,7 @@
 ![Arc Driller](https://raw.githubusercontent.com/ItMeCasey/ArcDriller/main/branding/banners/banner.png)
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/HB7KVBDSmB) [![Wiki](https://img.shields.io/badge/Wiki-Read-2ea44f)](https://itmecasey.com/wiki/arcdriller/)
+
 **A handheld drill that mines with an electric arc, pulls the drops back to you, and recharges in its own docking station.**
 
 Build the drill from parts on the Assembly Table, charge it from your power setup, and fit augment chips until one squeeze of the trigger clears a wall. The beam grows with the drill: wider and taller cuts arc over the whole face.
