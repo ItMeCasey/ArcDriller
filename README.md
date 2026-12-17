@@ -1,5 +1,7 @@
 # Arc Driller
 
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white)](https://discord.gg/HB7KVBDSmB)
+
 A Minecraft tech mod: a handheld laser drill that breaks blocks with an electric arc and pulls the drops back in a plasma
 stream, a charging station it docks into and a generator that burns furnace fuel.
 
