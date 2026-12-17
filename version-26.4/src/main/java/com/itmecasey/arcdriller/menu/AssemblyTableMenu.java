@@ -1,8 +1,10 @@
 package com.itmecasey.arcdriller.menu;
 
+import com.itmecasey.arcdriller.Augments;
 import com.itmecasey.arcdriller.Menus;
 import com.itmecasey.arcdriller.ModContent;
 import com.itmecasey.arcdriller.item.ArcDrillItem;
+import com.itmecasey.arcdriller.item.ArcTool;
 import com.itmecasey.arcdriller.item.UpgradeChipItem;
 import com.itmecasey.arcdriller.recipe.AssemblyInput;
 import com.itmecasey.barelycore.api.inventory.MenuTransfers;
@@ -33,17 +35,16 @@ import net.minecraft.world.item.ItemStack;
  * slot. The chip slots mirror the drill's augments, so the drill carries them and the table keeps nothing.
  */
 public class AssemblyTableMenu extends AbstractContainerMenu {
-    /** The augments in chip slot order. */
-    public static final List<String> AUGMENTS = List.of("speed", "capacity", "efficiency", "fortune", "width", "height",
-            "depth", "range", "silk_touch", "auto_smelt");
+    /** The drill's augments in chip slot order; another tool in the bay brings its own, see {@link #augments()}. */
+    public static final List<String> AUGMENTS = ArcDrillItem.SLOTS;
     /** Where each chip slot sits on the Upgrade tab, in the same order. */
     private static final int[][] CHIP_AT = {{20, 42}, {20, 62}, {20, 82}, {20, 102}, {140, 42}, {140, 62}, {140, 82},
-            {140, 102}, {50, 112}, {110, 112}};
+            {140, 102}, {50, 112}, {110, 112}, {20, 122}, {140, 122}};
     public static final int DRILL_SLOT = 0;
     /** The button number of Eject. */
     public static final int EJECT = 1;
     public static final int FIRST_CHIP = 1;
-    private static final int FIRST_INVENTORY = 1 + 10;
+    private static final int FIRST_INVENTORY = 1 + ArcTool.MAX_SLOTS;
     public static final int INVENTORY_X = 8;
     public static final int INVENTORY_Y = 150;
 
@@ -64,7 +65,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         addSlot(new Slot(table, DRILL_SLOT, 80, 112, Slot.Section.INPUT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return stack.getItem() instanceof ArcDrillItem;
+                return stack.getItem() instanceof ArcTool;
             }
 
             @Override
@@ -72,17 +73,17 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
                 return upgrading;
             }
         });
-        for (int i = 0; i < AUGMENTS.size(); i++) {
-            String augment = AUGMENTS.get(i);
+        for (int i = 0; i < ArcTool.MAX_SLOTS; i++) {
+            int which = i;
             addSlot(new Slot(table, FIRST_CHIP + i, CHIP_AT[i][0], CHIP_AT[i][1], Slot.Section.CONTAINER) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
-                    return fits(stack, augment);
+                    return fits(stack, which);
                 }
 
                 @Override
                 public boolean isActive() {
-                    return upgrading;
+                    return upgrading && which < augments().size();
                 }
             });
         }
@@ -97,15 +98,31 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         return upgrading;
     }
 
-    private boolean fits(ItemStack stack, String augment) {
-        if (table.getItem(DRILL_SLOT).isEmpty() || !(stack.getItem() instanceof UpgradeChipItem chip) || !chip.augment().equals(augment)) {
+    /** The tool in the bay, or null. */
+    public ArcTool tool() {
+        return table.getItem(DRILL_SLOT).getItem() instanceof ArcTool tool ? tool : null;
+    }
+
+    /** The augments of the tool in the bay, in chip slot order; the drill's while the bay is empty. */
+    public List<String> augments() {
+        ArcTool tool = tool();
+        return tool == null ? AUGMENTS : tool.augmentSlots();
+    }
+
+    private boolean fits(ItemStack stack, int slot) {
+        ArcTool tool = tool();
+        List<String> augments = augments();
+        if (tool == null || slot >= augments.size() || !(stack.getItem() instanceof UpgradeChipItem chip)
+                || !chip.augment().equals(augments.get(slot))) {
             return false;
         }
-        // Silk Touch and Fortune exclude each other
-        if (augment.equals("silk_touch")) {
-            return table.getItem(FIRST_CHIP + AUGMENTS.indexOf("fortune")).isEmpty();
+        // some augments exclude each other
+        for (int i = 0; i < augments.size(); i++) {
+            if (i != slot && !table.getItem(FIRST_CHIP + i).isEmpty() && tool.conflicts(augments.get(slot), augments.get(i))) {
+                return false;
+            }
         }
-        return !augment.equals("fortune") || table.getItem(FIRST_CHIP + AUGMENTS.indexOf("silk_touch")).isEmpty();
+        return true;
     }
 
     /** Builds one recipe from what the player carries. False, and nothing taken, if something is missing. */
@@ -197,13 +214,13 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         }
     }
 
-    /** The drill and the ten chip slots, kept in step with each other. */
+    /** The drill and the chip slots, kept in step with each other. */
     private final class Table extends SimpleContainer {
         private ItemStack shown = ItemStack.EMPTY;
         private boolean syncing;
 
         Table() {
-            super(1 + 10);
+            super(1 + ArcTool.MAX_SLOTS);
         }
 
         @Override
@@ -226,10 +243,10 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
 
         private void load(ItemStack drill) {
             Map<String, Integer> fitted = drill.getOrDefault(ModContent.AUGMENTS, Map.of());
-            for (int i = 0; i < AUGMENTS.size(); i++) {
-                int level = drill.isEmpty() ? 0 : fitted.getOrDefault(AUGMENTS.get(i), 0);
-                setItem(FIRST_CHIP + i, level > 0
-                        ? new ItemStack(ModContent.items().get(AUGMENTS.get(i) + "_upgrade"), level) : ItemStack.EMPTY);
+            List<String> augments = augments();
+            for (int i = 0; i < ArcTool.MAX_SLOTS; i++) {
+                int level = drill.isEmpty() || i >= augments.size() ? 0 : fitted.getOrDefault(augments.get(i), 0);
+                setItem(FIRST_CHIP + i, level > 0 ? new ItemStack(Augments.chip(augments.get(i)), level) : ItemStack.EMPTY);
             }
         }
 
@@ -237,20 +254,21 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
             Map<String, Integer> before = drill.getOrDefault(ModContent.AUGMENTS, Map.of());
             Map<String, Integer> now = new HashMap<>();
             boolean more = false;
-            for (int i = 0; i < AUGMENTS.size(); i++) {
+            List<String> augments = augments();
+            for (int i = 0; i < augments.size(); i++) {
                 int level = getItem(FIRST_CHIP + i).getCount();
                 if (level > 0) {
-                    now.put(AUGMENTS.get(i), level);
-                    if (level > before.getOrDefault(AUGMENTS.get(i), 0)) {
+                    now.put(augments.get(i), level);
+                    if (level > before.getOrDefault(augments.get(i), 0)) {
                         more = true;
-                        fire("upgraded", owner, owner.blockPosition(), AUGMENTS.get(i), level);
+                        fire("upgraded", owner, owner.blockPosition(), augments.get(i), level);
                     }
                 }
             }
             if (now.equals(before)) {
                 return;
             }
-            ArcDrillItem.setAugments(drill, now);
+            ((ArcTool) drill.getItem()).applyAugments(drill, now, owner.level().registryAccess());
             // a smaller Capacity holds less
             ArcDrillItem.setEnergy(drill, ArcDrillItem.energy(drill));
             if (more) {
