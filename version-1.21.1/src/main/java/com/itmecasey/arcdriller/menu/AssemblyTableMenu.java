@@ -125,6 +125,11 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
 
     /** Builds one recipe from what the player carries. False, and nothing taken, if something is missing. */
     public static boolean build(ServerPlayer player, ResourceLocation id) {
+        return build(player, id, ContainerLevelAccess.NULL);
+    }
+
+    /** As above, at a table: chips fitted to a tool the recipe uses up drop out of that table, or at the player without one. */
+    public static boolean build(ServerPlayer player, ResourceLocation id, ContainerLevelAccess table) {
         var holder = player.getServer().getRecipeManager().byKey(id);
         if (holder.isEmpty() || !(holder.get().value() instanceof AssemblyRecipe recipe)) {
             return false;
@@ -134,8 +139,21 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
         if (plan == null) {
             return false;
         }
+        List<ItemStack> chips = new java.util.ArrayList<>();
         for (int slot = 0; slot < plan.length; slot++) {
-            carried.get(slot).shrink(plan[slot]);
+            ItemStack used = carried.get(slot);
+            if (plan[slot] > 0 && used.getItem() instanceof ArcTool tool) {
+                tool.fittedAugments(used).forEach((augment, level) -> {
+                    if (level > 0) {
+                        chips.add(new ItemStack(Augments.chip(augment), level));
+                    }
+                });
+            }
+            used.shrink(plan[slot]);
+        }
+        BlockPos out = table.evaluate((level, pos) -> pos.above(), player.blockPosition());
+        for (ItemStack chip : chips) {
+            net.minecraft.world.Containers.dropItemStack(player.level(), out.getX(), out.getY(), out.getZ(), chip);
         }
         player.getInventory().placeItemBackInInventory(recipe.result().copy());
         player.containerMenu.broadcastChanges();
@@ -146,7 +164,7 @@ public class AssemblyTableMenu extends AbstractContainerMenu {
     }
 
     public void requestBuild(ServerPlayer player, ResourceLocation recipe) {
-        if (stillValid(player) && build(player, recipe)) {
+        if (stillValid(player) && build(player, recipe, access)) {
             playWork();
         }
     }
