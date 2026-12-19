@@ -21,3 +21,23 @@ __pycache__/
 laser_miner_mod_complete/graphics/reference_beam.png
 forge-*/build.log
 forge-*/server.log
+
+# Build, IDE, and runtime outputs
+bin/
+*.launch
+
+# Agent worktrees, scratchpads, temp scripts, and review artifacts
+.claude/
+worktrees/
+local-maven/
+scratch/
+scratchpad/
+tmp/
+temp/
+*.tmp
+*.bak
+*_tmp.py
+*_scratch.py
+docs/frames/
+frames/
+sound-review/
