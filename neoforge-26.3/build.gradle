@@ -122,7 +122,7 @@ configurations {
 }
 def devMods = (project.findProperty('devMods') ?: '').toString().split(',').collect { it.trim() }
 dependencies {
-    compileOnly files('libs/bei-api-26.3-neoforge-2026.11.7.jar')
+    compileOnly 'com.itmecasey:bei-api:26.3-neoforge-2026.11.7'
     compileOnly 'curse.maven:jei-238222:9453343'
     compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
