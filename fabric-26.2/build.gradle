@@ -101,7 +101,6 @@ repositories {
 def devMods = (project.findProperty('devMods') ?: '').toString().split(',').collect { it.trim() }
 dependencies {
     implementation 'com.itmecasey:barelycore:26.2-fabric-2026.12.3'
-    include 'com.itmecasey:barelycore:26.2-fabric-2026.12.3'
     compileOnly 'mezz.jei:jei-26.2-common-api:30.48.0.244'
 }
 // BEI and SMWTI have no Fabric builds, so their plugins stay out of this one.
